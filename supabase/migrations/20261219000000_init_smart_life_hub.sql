@@ -141,6 +141,7 @@ create table if not exists public.user_favorites (
   unique (user_id, vocabulary_id)
 );
 create index if not exists idx_user_favorites_user_id on public.user_favorites(user_id);
+create index if not exists idx_user_favorites_vocab_id on public.user_favorites(vocabulary_id);
 
 -- 9. learning_history
 create table if not exists public.learning_history (
@@ -152,6 +153,7 @@ create table if not exists public.learning_history (
   created_at timestamptz not null default now()
 );
 create index if not exists idx_learning_history_user_date on public.learning_history(user_id, learned_date);
+create index if not exists idx_learning_history_vocab_id on public.learning_history(vocabulary_id);
 
 -- 10. quiz_results
 create table if not exists public.quiz_results (
