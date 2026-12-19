@@ -1,0 +1,429 @@
+import React, { useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  Camera,
+  Download,
+  Edit2,
+  Eye,
+  FileText,
+  Folder,
+  FolderPlus,
+  Search,
+  ShieldCheck,
+  Trash2,
+  Upload,
+  X,
+} from 'lucide-react';
+import { AppShell } from '@/components/navigation/AppShell';
+import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { useAppStore } from '@/stores/useAppStore';
+import { formatBytes } from '@/utils/imageProcessor';
+import { getVaultBlob } from '@/utils/vaultDb';
+import { isSupabaseConfigured, supabase } from '@/services/supabase';
+import type { VaultDocument } from '@/types';
+
+export const Vault: React.FC = () => {
+  const user = useAppStore((s) => s.user);
+  const folders = useAppStore((s) => s.folders);
+  const documents = useAppStore((s) => s.documents);
+  const createFolder = useAppStore((s) => s.createFolder);
+  const uploadDocument = useAppStore((s) => s.uploadDocument);
+  const renameDocument = useAppStore((s) => s.renameDocument);
+  const moveDocument = useAppStore((s) => s.moveDocument);
+  const deleteDocument = useAppStore((s) => s.deleteDocument);
+
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFolder, setSelectedFolder] = useState<string>('all');
+  const [search, setSearch] = useState('');
+  const [newFolderName, setNewFolderName] = useState('');
+  const [showNewFolder, setShowNewFolder] = useState(false);
+
+  const [previewDoc, setPreviewDoc] = useState<{ doc: VaultDocument; url: string } | null>(null);
+  const [renameTarget, setRenameTarget] = useState<VaultDocument | null>(null);
+  const [renameVal, setRenameVal] = useState('');
+  const [deleteTarget, setDeleteTarget] = useState<VaultDocument | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+
+  const filteredDocs = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    return documents.filter((d) => {
+      const folderOk = selectedFolder === 'all' || d.folder_id === selectedFolder;
+      const searchOk = !q || d.title.toLowerCase().includes(q);
+      return folderOk && searchOk;
+    });
+  }, [documents, selectedFolder, search]);
+
+  const totalStorage = documents.reduce((acc, d) => acc + d.file_size_bytes, 0);
+
+  const showToast = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast(null), 3000);
+  };
+
+  const resolveDocUrl = async (doc: VaultDocument): Promise<string | null> => {
+    if (isSupabaseConfigured && supabase && user?.auth_mode === 'supabase' && !doc.has_local_blob) {
+      const { data } = await supabase.storage
+        .from('documents')
+        .createSignedUrl(doc.storage_path, 300);
+      if (data?.signedUrl) return data.signedUrl;
+    }
+    const blob = await getVaultBlob(doc.id);
+    if (!blob) return null;
+    return URL.createObjectURL(blob);
+  };
+
+  const handlePreview = async (doc: VaultDocument) => {
+    const url = await resolveDocUrl(doc);
+    if (!url) {
+      showToast('File binary could not be located on this device.');
+      return;
+    }
+    setPreviewDoc({ doc, url });
+  };
+
+  const handleDownload = async (doc: VaultDocument) => {
+    const url = await resolveDocUrl(doc);
+    if (!url) {
+      showToast('File binary could not be located on this device.');
+      return;
+    }
+    const a = document.createElement('a');
+    a.href = url;
+    const ext = doc.mime_type.includes('pdf') ? 'pdf' : 'jpg';
+    a.download = `${doc.title.replace(/\s+/g, '_')}.${ext}`;
+    a.click();
+    if (url.startsWith('blob:')) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  };
+
+  const handleUploadFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files ?? []);
+    const targetFolder = selectedFolder === 'all' ? folders[0]?.id ?? null : selectedFolder;
+    for (const file of files) {
+      await uploadDocument({
+        title: file.name.replace(/\.[^.]+$/, ''),
+        folderId: targetFolder,
+        blob: file,
+        mimeType: file.type || 'application/pdf',
+        pageCount: 1,
+        source: 'upload',
+      });
+    }
+    if (files.length) showToast(`Uploaded ${files.length} document(s) securely.`);
+    e.target.value = '';
+  };
+
+  return (
+    <AppShell>
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <p className="font-mono-tech text-[11px] tracking-[0.22em] text-emerald-300">
+              ENCRYPTED DOCUMENT VAULT
+            </p>
+            <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-white">
+              Private Cloud Vault
+            </h1>
+            <p className="mt-1 text-sm text-slate-400 flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+              {user?.auth_mode === 'supabase'
+                ? 'Protected by Supabase private bucket RLS & signed URLs'
+                : 'Stored privately in local IndexedDB (add Supabase keys for cloud sync)'}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept="application/pdf,image/*"
+              multiple
+              onChange={handleUploadFiles}
+              className="hidden"
+            />
+            <Link
+              to="/scanner"
+              className="glass-panel inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium text-cyan-200 hover:border-cyan-400/50"
+            >
+              <Camera className="h-4 w-4" /> Scan New
+            </Link>
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-2.5 text-xs font-semibold text-slate-950"
+            >
+              <Upload className="h-4 w-4" /> Upload File
+            </button>
+          </div>
+        </div>
+
+        {toast && (
+          <div className="glass-panel-strong rounded-xl border border-emerald-400/40 px-4 py-2.5 text-xs text-emerald-200">
+            {toast}
+          </div>
+        )}
+
+        <div className="grid gap-6 lg:grid-cols-4">
+          {/* Folders Sidebar */}
+          <aside className="glass-panel rounded-3xl p-4 space-y-2 h-fit">
+            <div className="flex items-center justify-between px-2 pb-2 border-b border-white/10">
+              <span className="font-display text-xs font-semibold uppercase tracking-wider text-slate-300">
+                Folders
+              </span>
+              <button
+                type="button"
+                aria-label="Create folder"
+                onClick={() => setShowNewFolder((v) => !v)}
+                className="rounded-lg p-1 text-cyan-300 hover:bg-white/10"
+              >
+                <FolderPlus className="h-4 w-4" />
+              </button>
+            </div>
+
+            {showNewFolder && (
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  if (!newFolderName.trim()) return;
+                  await createFolder(newFolderName);
+                  setNewFolderName('');
+                  setShowNewFolder(false);
+                }}
+                className="flex gap-1.5 pb-2"
+              >
+                <input
+                  type="text"
+                  value={newFolderName}
+                  onChange={(e) => setNewFolderName(e.target.value)}
+                  placeholder="Folder name"
+                  className="flex-1 min-w-0 rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-1.5 text-xs text-white"
+                />
+                <button type="submit" className="rounded-lg bg-cyan-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950">
+                  Add
+                </button>
+              </form>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setSelectedFolder('all')}
+              className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs transition ${
+                selectedFolder === 'all'
+                  ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
+                  : 'text-slate-300 hover:bg-white/5 border border-transparent'
+              }`}
+            >
+              <span className="flex items-center gap-2"><Folder className="h-4 w-4" /> All Documents</span>
+              <span className="font-mono-tech text-[10px]">{documents.length}</span>
+            </button>
+
+            {folders.map((f) => {
+              const count = documents.filter((d) => d.folder_id === f.id).length;
+              return (
+                <button
+                  key={f.id}
+                  type="button"
+                  onClick={() => setSelectedFolder(f.id)}
+                  className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs transition ${
+                    selectedFolder === f.id
+                      ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
+                      : 'text-slate-300 hover:bg-white/5 border border-transparent'
+                  }`}
+                >
+                  <span className="flex items-center gap-2 truncate"><Folder className="h-4 w-4 shrink-0" /> {f.name}</span>
+                  <span className="font-mono-tech text-[10px]">{count}</span>
+                </button>
+              );
+            })}
+
+            <div className="pt-3 mt-2 border-t border-white/10 px-2 text-[11px] text-slate-400">
+              Total stored: <strong className="text-white">{formatBytes(totalStorage)}</strong>
+            </div>
+          </aside>
+
+          {/* Documents Grid */}
+          <div className="lg:col-span-3 space-y-4">
+            <div className="relative">
+              <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search vault documents by title..."
+                className="glass-panel w-full rounded-2xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+              />
+            </div>
+
+            {filteredDocs.length === 0 ? (
+              <div className="glass-panel rounded-3xl p-12 text-center space-y-3">
+                <FileText className="mx-auto h-10 w-10 text-emerald-400/60" />
+                <h2 className="font-display text-lg font-semibold text-white">No documents here yet</h2>
+                <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                  Scan a multi-page PDF with your camera or upload existing PDFs and images to store them safely.
+                </p>
+              </div>
+            ) : (
+              <div className="grid gap-3 sm:grid-cols-2">
+                {filteredDocs.map((doc) => {
+                  const folderName = folders.find((f) => f.id === doc.folder_id)?.name ?? 'Unfiled';
+                  return (
+                    <div
+                      key={doc.id}
+                      className="glass-panel-strong rounded-2xl p-4 flex flex-col gap-3 hover:border-emerald-400/45 transition"
+                    >
+                      <div className="flex items-start gap-3">
+                        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300">
+                          <FileText className="h-5 w-5" />
+                        </div>
+                        <div className="min-w-0 flex-1">
+                          <h3 className="font-display text-sm font-bold text-white truncate">
+                            {doc.title}
+                          </h3>
+                          <p className="text-[11px] text-slate-400">
+                            {folderName} · {doc.page_count}p · {formatBytes(doc.file_size_bytes)}
+                          </p>
+                          <p className="font-mono-tech text-[10px] text-emerald-300/80 uppercase mt-0.5">
+                            {doc.source === 'scanner' ? 'Scanned PDF' : 'Uploaded'}
+                          </p>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                        <select
+                          aria-label="Move folder"
+                          value={doc.folder_id ?? ''}
+                          onChange={(e) => moveDocument(doc.id, e.target.value || null)}
+                          className="max-w-[130px] rounded-lg border border-white/10 bg-slate-950/70 px-2 py-1 text-[11px] text-slate-300"
+                        >
+                          {folders.map((f) => (
+                            <option key={f.id} value={f.id}>
+                              {f.name}
+                            </option>
+                          ))}
+                        </select>
+                        <div className="flex items-center gap-1">
+                          <button
+                            type="button"
+                            title="Preview"
+                            onClick={() => handlePreview(doc)}
+                            className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-cyan-300"
+                          >
+                            <Eye className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Rename"
+                            onClick={() => {
+                              setRenameTarget(doc);
+                              setRenameVal(doc.title);
+                            }}
+                            className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+                          >
+                            <Edit2 className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Download"
+                            onClick={() => handleDownload(doc)}
+                            className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-emerald-300"
+                          >
+                            <Download className="h-4 w-4" />
+                          </button>
+                          <button
+                            type="button"
+                            title="Delete"
+                            onClick={() => setDeleteTarget(doc)}
+                            className="rounded-lg p-1.5 text-slate-300 hover:bg-rose-500/20 hover:text-rose-300"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Preview Modal */}
+      {previewDoc && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 backdrop-blur-sm p-4">
+          <div className="glass-panel-strong w-full max-w-4xl h-[86dvh] flex flex-col rounded-3xl overflow-hidden">
+            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
+              <h2 className="font-display text-sm font-bold text-white truncate">
+                {previewDoc.doc.title}
+              </h2>
+              <button
+                type="button"
+                aria-label="Close preview"
+                onClick={() => {
+                  if (previewDoc.url.startsWith('blob:')) URL.revokeObjectURL(previewDoc.url);
+                  setPreviewDoc(null);
+                }}
+                className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"
+              >
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="flex-1 bg-slate-950 overflow-auto grid place-items-center p-2">
+              {previewDoc.doc.mime_type.includes('pdf') ? (
+                <iframe src={previewDoc.url} title={previewDoc.doc.title} className="h-full w-full rounded-xl" />
+              ) : (
+                <img src={previewDoc.url} alt={previewDoc.doc.title} className="max-h-full max-w-full rounded-xl object-contain" />
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Rename Modal */}
+      {renameTarget && (
+        <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 backdrop-blur-sm p-4">
+          <div className="glass-panel-strong w-full max-w-sm rounded-3xl p-6 space-y-4">
+            <h2 className="font-display text-lg font-bold text-white">Rename Document</h2>
+            <input
+              type="text"
+              value={renameVal}
+              onChange={(e) => setRenameVal(e.target.value)}
+              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-sm text-white"
+            />
+            <div className="flex justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => setRenameTarget(null)}
+                className="rounded-xl border border-white/15 px-4 py-2 text-xs text-slate-200"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={async () => {
+                  if (renameVal.trim()) await renameDocument(renameTarget.id, renameVal);
+                  setRenameTarget(null);
+                  showToast('Document renamed.');
+                }}
+                className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950"
+              >
+                Save
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Delete Document?"
+        description={`"${deleteTarget?.title ?? ''}" will be permanently deleted from your private vault.`}
+        confirmLabel="Delete"
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={async () => {
+          if (deleteTarget) await deleteDocument(deleteTarget.id);
+          setDeleteTarget(null);
+          showToast('Document removed.');
+        }}
+      />
+    </AppShell>
+  );
+};

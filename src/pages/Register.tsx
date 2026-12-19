@@ -1,0 +1,245 @@
+import React, { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
+import { AlertCircle, Bell, Clock, Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
+import { useAppStore } from '@/stores/useAppStore';
+import { type LanguageCode } from '@/types';
+import { LanguagePicker } from '@/components/common/LanguagePicker';
+import { requestBrowserNotificationPermission } from '@/utils/notifications';
+
+const registerSchema = z
+  .object({
+    fullName: z.string().min(2, 'Enter your full name'),
+    email: z.string().email('Enter a valid email address'),
+    password: z.string().min(6, 'Password must be at least 6 characters'),
+    confirmPassword: z.string(),
+    dailyReminderTime: z.string().regex(/^\d{2}:\d{2}$/, 'Choose a reminder time'),
+  })
+  .refine((d) => d.password === d.confirmPassword, {
+    message: 'Passwords do not match',
+    path: ['confirmPassword'],
+  });
+
+type RegisterForm = z.infer<typeof registerSchema>;
+
+export const Register: React.FC = () => {
+  const navigate = useNavigate();
+  const registerUser = useAppStore((s) => s.registerUser);
+  const [selectedLangs, setSelectedLangs] = useState<LanguageCode[]>([
+    'en',
+    'hi',
+    'kn',
+    'ml',
+    'ta',
+    'te',
+  ]);
+  const [notifPref, setNotifPref] = useState(true);
+  const [showPwd, setShowPwd] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<RegisterForm>({
+    resolver: zodResolver(registerSchema),
+    defaultValues: { dailyReminderTime: '08:00' },
+  });
+
+  const onSubmit = async (values: RegisterForm) => {
+    setAuthError(null);
+    let notificationsGranted = false;
+    if (notifPref) {
+      const perm = await requestBrowserNotificationPermission();
+      notificationsGranted = perm === 'granted';
+    }
+    const res = await registerUser({
+      fullName: values.fullName,
+      email: values.email,
+      password: values.password,
+      selectedLanguages: selectedLangs,
+      dailyReminderTime: values.dailyReminderTime,
+      notificationsEnabled: notificationsGranted,
+    });
+    if (!res.ok) {
+      setAuthError(res.error ?? 'Could not create account.');
+      return;
+    }
+    navigate('/hub', { replace: true });
+  };
+
+  return (
+    <div className="relative min-h-dvh grid place-items-center bg-[#020617] px-4 py-8 overflow-hidden">
+      <img
+        src="/assets/neural-brain.jpg"
+        alt=""
+        className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-25 mix-blend-screen"
+      />
+      <div className="pointer-events-none fixed inset-0 bg-gradient-to-br from-[#020617]/82 via-[#020617]/70 to-[#140a2a]/85" />
+
+      <div className="relative z-10 w-full max-w-2xl glass-panel-strong rounded-3xl p-6 sm:p-8 neon-border-purple">
+        <Link to="/" className="flex items-center gap-2.5 justify-center">
+          <img src="/icons/icon.svg" alt="" className="h-9 w-9 rounded-xl" />
+          <span className="font-display text-lg font-bold tracking-wider text-white">
+            SMART LIFE <span className="text-cyan-400">HUB</span>
+          </span>
+        </Link>
+
+        <div className="mt-4 text-center">
+          <h1 className="font-display text-2xl font-bold text-white">Create your account</h1>
+          <p className="mt-1 text-xs text-slate-400">
+            Choose from all 22 official Indian languages + English
+          </p>
+        </div>
+
+        {authError && (
+          <div
+            role="alert"
+            className="mt-4 flex items-start gap-2 rounded-xl border border-rose-500/40 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-200"
+          >
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{authError}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="reg-name" className="block text-xs font-medium text-slate-300 mb-1">
+                Full name
+              </label>
+              <div className="relative">
+                <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <input
+                  id="reg-name"
+                  type="text"
+                  placeholder="Aarav Nair"
+                  {...register('fullName')}
+                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+              {errors.fullName && <p className="mt-1 text-xs text-rose-400">{errors.fullName.message}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-email" className="block text-xs font-medium text-slate-300 mb-1">
+                Email address
+              </label>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <input
+                  id="reg-email"
+                  type="email"
+                  autoComplete="email"
+                  placeholder="you@example.com"
+                  {...register('email')}
+                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+              {errors.email && <p className="mt-1 text-xs text-rose-400">{errors.email.message}</p>}
+            </div>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="reg-password" className="block text-xs font-medium text-slate-300 mb-1">
+                Password
+              </label>
+              <div className="relative">
+                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <input
+                  id="reg-password"
+                  type={showPwd ? 'text' : 'password'}
+                  placeholder="Min 6 chars"
+                  {...register('password')}
+                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPwd((v) => !v)}
+                  aria-label={showPwd ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                >
+                  {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
+              {errors.password && <p className="mt-1 text-xs text-rose-400">{errors.password.message}</p>}
+            </div>
+
+            <div>
+              <label htmlFor="reg-confirm" className="block text-xs font-medium text-slate-300 mb-1">
+                Confirm password
+              </label>
+              <input
+                id="reg-confirm"
+                type={showPwd ? 'text' : 'password'}
+                placeholder="Repeat password"
+                {...register('confirmPassword')}
+                className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+              />
+              {errors.confirmPassword && (
+                <p className="mt-1 text-xs text-rose-400">{errors.confirmPassword.message}</p>
+              )}
+            </div>
+          </div>
+
+          {/* All 23 Indian languages picker */}
+          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
+            <span className="block text-xs font-semibold text-slate-200 mb-2">
+              Preferred Indian Languages
+            </span>
+            <LanguagePicker selected={selectedLangs} onChange={setSelectedLangs} compact />
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label htmlFor="reg-reminder" className="block text-xs font-medium text-slate-300 mb-1">
+                Daily reminder time
+              </label>
+              <div className="relative">
+                <Clock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                <input
+                  id="reg-reminder"
+                  type="time"
+                  {...register('dailyReminderTime')}
+                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="flex items-end">
+              <label className="w-full flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 cursor-pointer hover:bg-white/10 transition">
+                <input
+                  type="checkbox"
+                  checked={notifPref}
+                  onChange={(e) => setNotifPref(e.target.checked)}
+                  className="h-4 w-4 accent-cyan-400"
+                />
+                <Bell className="h-4 w-4 text-cyan-300 shrink-0" />
+                <span className="text-xs text-slate-200">Enable daily reminders</span>
+              </label>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(168,85,247,0.85)] transition hover:brightness-110 disabled:opacity-60"
+          >
+            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+            {isSubmitting ? 'Creating workspace...' : 'Create Account & Launch 3D Hub'}
+          </button>
+        </form>
+
+        <p className="mt-5 text-center text-xs text-slate-400">
+          Already have an account?{' '}
+          <Link to="/login" className="font-semibold text-cyan-400 hover:underline">
+            Sign in
+          </Link>
+        </p>
+      </div>
+    </div>
+  );
+};

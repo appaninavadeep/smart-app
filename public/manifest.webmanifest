@@ -1,0 +1,40 @@
+{
+  "name": "SMART LIFE HUB",
+  "short_name": "Life Hub",
+  "description": "3D Interactive Productivity, Multi-Language Learning & Camera-to-PDF Document Vault",
+  "start_url": "/hub",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#030712",
+  "theme_color": "#06b6d4",
+  "categories": ["productivity", "education", "utilities"],
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Smart Planner",
+      "short_name": "Planner",
+      "url": "/planner",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Language Matrix",
+      "short_name": "Languages",
+      "url": "/language",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+    },
+    {
+      "name": "Document Scanner",
+      "short_name": "Scanner",
+      "url": "/scanner",
+      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+    }
+  ]
+}

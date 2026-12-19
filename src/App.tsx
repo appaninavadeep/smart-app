@@ -1,0 +1,115 @@
+import React, { useEffect } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { LandingPage } from '@/pages/LandingPage';
+import { Login } from '@/pages/Login';
+import { Register } from '@/pages/Register';
+import { ForgotPassword } from '@/pages/ForgotPassword';
+import { Onboarding } from '@/pages/Onboarding';
+import { Hub } from '@/pages/Hub';
+import { Planner } from '@/pages/Planner';
+import { Language } from '@/pages/Language';
+import { Scanner } from '@/pages/Scanner';
+import { Vault } from '@/pages/Vault';
+import { Profile } from '@/pages/Profile';
+import { Settings } from '@/pages/Settings';
+import { ProtectedRoute } from '@/components/common/ProtectedRoute';
+import { PwaInstallPrompt } from '@/components/common/PwaInstallPrompt';
+import { useAppStore } from '@/stores/useAppStore';
+import { registerServiceWorker } from '@/utils/notifications';
+
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: { staleTime: 60_000, retry: 1 },
+  },
+});
+
+export function App() {
+  const initAuth = useAppStore((s) => s.initAuth);
+
+  useEffect(() => {
+    void initAuth();
+    void registerServiceWorker();
+  }, [initAuth]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
+          <Route
+            path="/onboarding"
+            element={
+              <ProtectedRoute>
+                <Onboarding />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/hub"
+            element={
+              <ProtectedRoute>
+                <Hub />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/planner"
+            element={
+              <ProtectedRoute>
+                <Planner />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/language"
+            element={
+              <ProtectedRoute>
+                <Language />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/scanner"
+            element={
+              <ProtectedRoute>
+                <Scanner />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/vault"
+            element={
+              <ProtectedRoute>
+                <Vault />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/settings"
+            element={
+              <ProtectedRoute>
+                <Settings />
+              </ProtectedRoute>
+            }
+          />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+        <PwaInstallPrompt />
+      </BrowserRouter>
+    </QueryClientProvider>
+  );
+}
+
+export default App;
