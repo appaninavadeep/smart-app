@@ -30,10 +30,13 @@ export const Settings: React.FC = () => {
   const setTheme = useAppStore((s) => s.setTheme);
   const setViewMode = useAppStore((s) => s.setViewMode);
   const updateProfile = useAppStore((s) => s.updateProfile);
+  const updatePassword = useAppStore((s) => s.updatePassword);
   const logout = useAppStore((s) => s.logout);
   const deleteAccount = useAppStore((s) => s.deleteAccount);
 
   const [fullName, setFullName] = useState(user?.full_name ?? '');
+  const [newPwd, setNewPwd] = useState('');
+  const [confirmPwd, setConfirmPwd] = useState('');
   const [reminderTime, setReminderTime] = useState(user?.daily_reminder_time ?? '08:00');
   const [langs, setLangs] = useState<LanguageCode[]>(
     user?.selected_languages ?? ['en', 'kn', 'ml', 'hi']
@@ -107,6 +110,53 @@ export const Settings: React.FC = () => {
             className="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs font-semibold text-white"
           >
             Save Preferences
+          </button>
+        </form>
+
+        {/* Change Password */}
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            if (newPwd.length < 6) {
+              notify('New password must be at least 6 characters.');
+              return;
+            }
+            if (newPwd !== confirmPwd) {
+              notify('Passwords do not match.');
+              return;
+            }
+            const res = await updatePassword(newPwd);
+            if (!res.ok) notify(res.error ?? 'Could not update password.');
+            else {
+              setNewPwd('');
+              setConfirmPwd('');
+              notify('Password updated successfully!');
+            }
+          }}
+          className="glass-panel rounded-3xl p-6 space-y-4"
+        >
+          <h2 className="font-display text-base font-bold text-white">Security &amp; Password</h2>
+          <div className="grid sm:grid-cols-2 gap-3">
+            <input
+              type="password"
+              value={newPwd}
+              onChange={(e) => setNewPwd(e.target.value)}
+              placeholder="New password (min 6 chars)"
+              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
+            />
+            <input
+              type="password"
+              value={confirmPwd}
+              onChange={(e) => setConfirmPwd(e.target.value)}
+              placeholder="Confirm new password"
+              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
+            />
+          </div>
+          <button
+            type="submit"
+            className="rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+          >
+            Update Password
           </button>
         </form>
 

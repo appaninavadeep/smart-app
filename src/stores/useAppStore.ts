@@ -120,7 +120,11 @@ interface AppState {
   }) => Promise<{ ok: boolean; error?: string }>;
   loginUser: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   loginWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
+  sendPhoneOtp: (phone: string) => Promise<{ ok: boolean; error?: string }>;
+  verifyPhoneOtp: (phone: string, token: string, fullName?: string) => Promise<{ ok: boolean; error?: string }>;
+  updatePassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
   sendPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
+  persistLearningProgress: () => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (patch: Partial<UserProfile>) => Promise<void>;
   deleteAccount: () => Promise<void>;
@@ -212,6 +216,7 @@ export const useAppStore = create<AppState>()(
             { data: folderRows },
             { data: docRows },
             { data: notifPref },
+            { data: ulpRow },
           ] = await Promise.all([
             supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
             supabase.from('user_languages').select('language_code').eq('user_id', uid),
@@ -222,13 +227,15 @@ export const useAppStore = create<AppState>()(
             supabase.from('document_folders').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
             supabase.from('documents').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
             supabase.from('notification_preferences').select('*').eq('user_id', uid).maybeSingle(),
+            supabase.from('user_learning_progress').select('*').eq('user_id', uid).maybeSingle(),
           ]);
 
-          const langs = (langRows?.map((r) => r.language_code as LanguageCode) ?? ['en', 'hi', 'kn', 'ml', 'ta', 'te', 'bn', 'mr']);
+          const langs = (langRows?.map((r) => r.language_code as LanguageCode) ?? ['en', 'hi', 'kn', 'ml', 'ta', 'te']).slice(0, 6);
           const profile: UserProfile = {
             id: uid,
             full_name: profileRow?.full_name ?? fallbackName,
-            email,
+            email: profileRow?.email ?? email,
+            phone: profileRow?.phone ?? null,
             avatar_url: profileRow?.avatar_url ?? null,
             selected_languages: langs.length ? langs : ['en', 'hi', 'kn', 'ml'],
             daily_reminder_time: profileRow?.daily_reminder_time?.slice(0, 5) ?? '08:00',
@@ -254,6 +261,16 @@ export const useAppStore = create<AppState>()(
                 ? (folderRows as DocumentFolder[])
                 : createInitialFolders(uid),
             documents: (docRows as VaultDocument[]) ?? [],
+            langXp: ulpRow?.lang_xp ?? 0,
+            currentCombo: ulpRow?.current_combo ?? 0,
+            bestCombo: ulpRow?.best_combo ?? 0,
+            comboPacks: ulpRow?.combo_packs ?? 0,
+            unlockedLevel: ulpRow?.unlocked_level ?? 1,
+            completedLevels: (ulpRow?.completed_levels as number[]) ?? [],
+            levelStars: (ulpRow?.level_stars as Record<number, number>) ?? {},
+            favorites: (ulpRow?.favorite_slugs as string[]) ?? [],
+            learnedWords: (ulpRow?.learned_slugs as string[]) ?? [],
+            searchHistory: (ulpRow?.search_history as string[]) ?? [],
             lastSyncError: null,
             authInitialized: true,
           });
@@ -501,6 +518,24 @@ export const useAppStore = create<AppState>()(
         return { ok: true };
       },
 
+      persistLearningProgress: async () => {
+        const s = get();
+        if (!isSupabaseConfigured || !supabase || s.user?.auth_mode !== 'supabase') return;
+        await supabase.from('user_learning_progress').upsert({
+          user_id: s.user.id,
+          lang_xp: s.langXp,
+          current_combo: s.currentCombo,
+          best_combo: s.bestCombo,
+          combo_packs: s.comboPacks,
+          unlocked_level: s.unlockedLevel,
+          completed_levels: s.completedLevels,
+          level_stars: s.levelStars,
+          favorite_slugs: s.favorites,
+          learned_slugs: s.learnedWords,
+          search_history: s.searchHistory,
+        });
+      },
+
       loginWithGoogle: async () => {
         if (!isSupabaseConfigured || !supabase) {
           return { ok: false, error: 'Google OAuth requires Supabase configuration.' };
@@ -509,6 +544,61 @@ export const useAppStore = create<AppState>()(
           provider: 'google',
           options: { redirectTo: `${window.location.origin}/hub` },
         });
+        if (error) {
+          if (error.message.toLowerCase().includes('provider')) {
+            return {
+              ok: false,
+              error:
+                'Google Sign-In is not enabled yet in Supabase Dashboard. Enable it under Authentication → Sign In / Providers → Google with your Google Client ID & Secret.',
+            };
+          }
+          return { ok: false, error: error.message };
+        }
+        return { ok: true };
+      },
+
+      sendPhoneOtp: async (phone) => {
+        if (!isSupabaseConfigured || !supabase) {
+          return { ok: false, error: 'Phone OTP requires Supabase SMS configuration.' };
+        }
+        const cleaned = phone.replace(/\s+/g, '');
+        const { error } = await supabase.auth.signInWithOtp({ phone: cleaned });
+        if (error) {
+          if (error.message.toLowerCase().includes('provider') || error.message.toLowerCase().includes('sms')) {
+            return {
+              ok: false,
+              error:
+                'Phone SMS login is not enabled yet in Supabase Dashboard. Turn on Phone provider and connect Twilio / MessageBird / Vonage under Authentication → Sign In / Providers → Phone.',
+            };
+          }
+          return { ok: false, error: error.message };
+        }
+        return { ok: true };
+      },
+
+      verifyPhoneOtp: async (phone, token, fullName) => {
+        if (!isSupabaseConfigured || !supabase) {
+          return { ok: false, error: 'Phone OTP requires Supabase configuration.' };
+        }
+        const cleaned = phone.replace(/\s+/g, '');
+        const { data, error } = await supabase.auth.verifyOtp({
+          phone: cleaned,
+          token: token.trim(),
+          type: 'sms',
+        });
+        if (error) return { ok: false, error: error.message };
+        if (data.user && fullName?.trim()) {
+          await supabase.from('profiles').update({ full_name: fullName.trim() }).eq('id', data.user.id);
+        }
+        await get().initAuth();
+        return { ok: true };
+      },
+
+      updatePassword: async (newPassword) => {
+        if (!isSupabaseConfigured || !supabase) {
+          return { ok: false, error: 'Password updates require Supabase Auth.' };
+        }
+        const { error } = await supabase.auth.updateUser({ password: newPassword });
         if (error) return { ok: false, error: error.message };
         return { ok: true };
       },
@@ -517,10 +607,13 @@ export const useAppStore = create<AppState>()(
         const cleanEmail = email.trim().toLowerCase();
         if (isSupabaseConfigured && supabase) {
           const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-            redirectTo: `${window.location.origin}/settings`,
+            redirectTo: `${window.location.origin}/reset-password`,
           });
           if (error) return { ok: false, error: error.message };
-          return { ok: true, message: 'Password reset link sent to your email.' };
+          return {
+            ok: true,
+            message: 'Password reset link sent! Open the NEWEST email in your inbox or Spam folder.',
+          };
         }
         return {
           ok: true,
@@ -532,7 +625,26 @@ export const useAppStore = create<AppState>()(
         if (isSupabaseConfigured && supabase) {
           await supabase.auth.signOut().catch(() => undefined);
         }
-        set({ user: null });
+        set({
+          user: null,
+          goals: [],
+          dailyTasks: [],
+          progressLogs: [],
+          favorites: [],
+          learnedWords: [],
+          searchHistory: [],
+          quizResults: [],
+          folders: [],
+          documents: [],
+          langXp: 0,
+          currentCombo: 0,
+          bestCombo: 0,
+          comboPacks: 0,
+          unlockedLevel: 1,
+          completedLevels: [],
+          levelStars: {},
+          lastSyncError: null,
+        });
       },
 
       updateProfile: async (patch) => {
@@ -859,19 +971,23 @@ export const useAppStore = create<AppState>()(
         }
       },
 
-      toggleFavoriteWord: (vocabId) =>
+      toggleFavoriteWord: (vocabId) => {
         set((s) => ({
           favorites: s.favorites.includes(vocabId)
             ? s.favorites.filter((id) => id !== vocabId)
             : [vocabId, ...s.favorites],
-        })),
+        }));
+        void get().persistLearningProgress();
+      },
 
-      markWordLearned: (vocabId) =>
+      markWordLearned: (vocabId) => {
         set((s) => ({
           learnedWords: s.learnedWords.includes(vocabId)
             ? s.learnedWords
             : [vocabId, ...s.learnedWords],
-        })),
+        }));
+        void get().persistLearningProgress();
+      },
 
       addSearchTerm: (term) => {
         const clean = term.trim();
@@ -879,6 +995,7 @@ export const useAppStore = create<AppState>()(
         set((s) => ({
           searchHistory: [clean, ...s.searchHistory.filter((t) => t.toLowerCase() !== clean.toLowerCase())].slice(0, 12),
         }));
+        void get().persistLearningProgress();
       },
 
       recordQuizResult: (result) => {
@@ -924,6 +1041,7 @@ export const useAppStore = create<AppState>()(
         const state = get();
         if (!correct) {
           set({ currentCombo: 0 });
+          void get().persistLearningProgress();
           return { pointsEarned: 0, comboPackUnlocked: false, newCombo: 0 };
         }
         const newCombo = state.currentCombo + 1;
@@ -937,6 +1055,7 @@ export const useAppStore = create<AppState>()(
           bestCombo: Math.max(state.bestCombo, newCombo),
           comboPacks: state.comboPacks + (comboPackUnlocked ? 1 : 0),
         });
+        void get().persistLearningProgress();
         return { pointsEarned, comboPackUnlocked, newCombo };
       },
 
@@ -966,6 +1085,7 @@ export const useAppStore = create<AppState>()(
             ...state.notifications,
           ],
         });
+        void get().persistLearningProgress();
       },
 
       createFolder: async (name) => {

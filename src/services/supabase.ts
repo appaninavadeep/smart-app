@@ -22,8 +22,8 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
     })
   : null;
 
-export const isGoogleAuthEnabled =
-  isSupabaseConfigured && import.meta.env.VITE_ENABLE_GOOGLE_AUTH === 'true';
+export const isGoogleAuthEnabled = isSupabaseConfigured;
+export const isPhoneAuthEnabled = isSupabaseConfigured;
 
 export const vapidPublicKey = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || '';
 export const isPushConfigured =

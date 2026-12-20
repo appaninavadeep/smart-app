@@ -81,6 +81,7 @@ export interface UserProfile {
   id: string;
   full_name: string;
   email: string;
+  phone?: string | null;
   avatar_url?: string | null;
   selected_languages: LanguageCode[];
   daily_reminder_time: string;

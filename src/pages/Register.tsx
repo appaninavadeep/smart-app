@@ -3,10 +3,23 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { AlertCircle, Bell, Clock, Eye, EyeOff, Loader2, Lock, Mail, User } from 'lucide-react';
+import {
+  AlertCircle,
+  Bell,
+  Clock,
+  Eye,
+  EyeOff,
+  Loader2,
+  Lock,
+  Mail,
+  Phone,
+  ShieldCheck,
+  User,
+} from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
 import { type LanguageCode } from '@/types';
 import { LanguagePicker } from '@/components/common/LanguagePicker';
+import { GoogleIcon } from '@/pages/Login';
 import { requestBrowserNotificationPermission } from '@/utils/notifications';
 
 const registerSchema = z
@@ -27,6 +40,11 @@ type RegisterForm = z.infer<typeof registerSchema>;
 export const Register: React.FC = () => {
   const navigate = useNavigate();
   const registerUser = useAppStore((s) => s.registerUser);
+  const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
+  const sendPhoneOtp = useAppStore((s) => s.sendPhoneOtp);
+  const verifyPhoneOtp = useAppStore((s) => s.verifyPhoneOtp);
+
+  const [mode, setMode] = useState<'email' | 'phone'>('email');
   const [selectedLangs, setSelectedLangs] = useState<LanguageCode[]>([
     'en',
     'hi',
@@ -38,6 +56,15 @@ export const Register: React.FC = () => {
   const [notifPref, setNotifPref] = useState(true);
   const [showPwd, setShowPwd] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
+  const [infoMsg, setInfoMsg] = useState<string | null>(null);
+
+  // Phone signup state
+  const [phoneName, setPhoneName] = useState('');
+  const [countryCode, setCountryCode] = useState('+91');
+  const [phoneNum, setPhoneNum] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [otpSent, setOtpSent] = useState(false);
+  const [phoneLoading, setPhoneLoading] = useState(false);
 
   const {
     register,
@@ -50,6 +77,7 @@ export const Register: React.FC = () => {
 
   const onSubmit = async (values: RegisterForm) => {
     setAuthError(null);
+    setInfoMsg(null);
     let notificationsGranted = false;
     if (notifPref) {
       const perm = await requestBrowserNotificationPermission();
@@ -68,6 +96,44 @@ export const Register: React.FC = () => {
       return;
     }
     navigate('/hub', { replace: true });
+  };
+
+  const handlePhoneSignup = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    setInfoMsg(null);
+    if (phoneName.trim().length < 2) {
+      setAuthError('Enter your full name.');
+      return;
+    }
+    const digits = phoneNum.replace(/\D/g, '');
+    if (digits.length < 8) {
+      setAuthError('Enter a valid phone number.');
+      return;
+    }
+    setPhoneLoading(true);
+    const res = await sendPhoneOtp(`${countryCode}${digits}`);
+    setPhoneLoading(false);
+    if (!res.ok) {
+      setAuthError(res.error ?? 'Failed to send SMS OTP.');
+      return;
+    }
+    setOtpSent(true);
+    setInfoMsg(`Verification code sent to ${countryCode}${digits}.`);
+  };
+
+  const handleVerifyPhone = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAuthError(null);
+    const digits = phoneNum.replace(/\D/g, '');
+    setPhoneLoading(true);
+    const res = await verifyPhoneOtp(`${countryCode}${digits}`, otpCode, phoneName.trim());
+    setPhoneLoading(false);
+    if (!res.ok) {
+      setAuthError(res.error ?? 'Invalid OTP code.');
+      return;
+    }
+    navigate('/onboarding', { replace: true });
   };
 
   return (
@@ -90,9 +156,63 @@ export const Register: React.FC = () => {
         <div className="mt-4 text-center">
           <h1 className="font-display text-2xl font-bold text-white">Create your account</h1>
           <p className="mt-1 text-xs text-slate-400">
-            Choose from all 22 official Indian languages + English
+            Sign up with Google, Phone OTP, or Email &amp; pick up to 6 Indian languages
           </p>
         </div>
+
+        {/* Google Sign-Up */}
+        <button
+          type="button"
+          onClick={async () => {
+            setAuthError(null);
+            const res = await loginWithGoogle();
+            if (!res.ok) setAuthError(res.error ?? 'Google sign-up failed.');
+          }}
+          className="mt-5 w-full flex items-center justify-center gap-2.5 rounded-xl border border-white/20 bg-white/10 py-2.5 text-sm font-medium text-white transition hover:bg-white/15"
+        >
+          <GoogleIcon />
+          Sign up with Google
+        </button>
+
+        <div className="my-4 flex items-center gap-3 text-[11px] text-slate-500">
+          <div className="h-px flex-1 bg-white/10" />
+          <span>or</span>
+          <div className="h-px flex-1 bg-white/10" />
+        </div>
+
+        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-950/60 p-1 border border-white/10">
+          <button
+            type="button"
+            onClick={() => {
+              setMode('email');
+              setAuthError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold ${
+              mode === 'email' ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40' : 'text-slate-400'
+            }`}
+          >
+            <Mail className="h-3.5 w-3.5" /> Email &amp; Password
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setMode('phone');
+              setAuthError(null);
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold ${
+              mode === 'phone' ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40' : 'text-slate-400'
+            }`}
+          >
+            <Phone className="h-3.5 w-3.5" /> Phone Number (OTP)
+          </button>
+        </div>
+
+        {infoMsg && (
+          <div className="mt-4 flex items-start gap-2 rounded-xl border border-emerald-400/35 bg-emerald-500/15 px-3.5 py-2.5 text-xs text-emerald-200">
+            <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{infoMsg}</span>
+          </div>
+        )}
 
         {authError && (
           <div
@@ -104,134 +224,202 @@ export const Register: React.FC = () => {
           </div>
         )}
 
-        <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="reg-name" className="block text-xs font-medium text-slate-300 mb-1">
-                Full name
-              </label>
-              <div className="relative">
-                <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  id="reg-name"
-                  type="text"
-                  placeholder="Aarav Nair"
-                  {...register('fullName')}
-                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
-                />
+        {mode === 'email' ? (
+          <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="reg-name" className="block text-xs font-medium text-slate-300 mb-1">
+                  Full name
+                </label>
+                <div className="relative">
+                  <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <input
+                    id="reg-name"
+                    type="text"
+                    placeholder="Aarav Nair"
+                    {...register('fullName')}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+                {errors.fullName && <p className="mt-1 text-xs text-rose-400">{errors.fullName.message}</p>}
               </div>
-              {errors.fullName && <p className="mt-1 text-xs text-rose-400">{errors.fullName.message}</p>}
+
+              <div>
+                <label htmlFor="reg-email" className="block text-xs font-medium text-slate-300 mb-1">
+                  Email address
+                </label>
+                <div className="relative">
+                  <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <input
+                    id="reg-email"
+                    type="email"
+                    autoComplete="email"
+                    placeholder="you@example.com"
+                    {...register('email')}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+                {errors.email && <p className="mt-1 text-xs text-rose-400">{errors.email.message}</p>}
+              </div>
             </div>
 
-            <div>
-              <label htmlFor="reg-email" className="block text-xs font-medium text-slate-300 mb-1">
-                Email address
-              </label>
-              <div className="relative">
-                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                <input
-                  id="reg-email"
-                  type="email"
-                  autoComplete="email"
-                  placeholder="you@example.com"
-                  {...register('email')}
-                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
-                />
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="reg-password" className="block text-xs font-medium text-slate-300 mb-1">
+                  Password
+                </label>
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <input
+                    id="reg-password"
+                    type={showPwd ? 'text' : 'password'}
+                    placeholder="Min 6 chars"
+                    {...register('password')}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPwd((v) => !v)}
+                    aria-label={showPwd ? 'Hide password' : 'Show password'}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
+                  >
+                    {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {errors.password && <p className="mt-1 text-xs text-rose-400">{errors.password.message}</p>}
               </div>
-              {errors.email && <p className="mt-1 text-xs text-rose-400">{errors.email.message}</p>}
-            </div>
-          </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label htmlFor="reg-password" className="block text-xs font-medium text-slate-300 mb-1">
-                Password
-              </label>
-              <div className="relative">
-                <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <div>
+                <label htmlFor="reg-confirm" className="block text-xs font-medium text-slate-300 mb-1">
+                  Confirm password
+                </label>
                 <input
-                  id="reg-password"
+                  id="reg-confirm"
                   type={showPwd ? 'text' : 'password'}
-                  placeholder="Min 6 chars"
-                  {...register('password')}
-                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-9 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                  placeholder="Repeat password"
+                  {...register('confirmPassword')}
+                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPwd((v) => !v)}
-                  aria-label={showPwd ? 'Hide password' : 'Show password'}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white"
-                >
-                  {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
+                {errors.confirmPassword && (
+                  <p className="mt-1 text-xs text-rose-400">{errors.confirmPassword.message}</p>
+                )}
               </div>
-              {errors.password && <p className="mt-1 text-xs text-rose-400">{errors.password.message}</p>}
             </div>
 
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
+              <span className="block text-xs font-semibold text-slate-200 mb-2">
+                Preferred Indian Languages (max 6)
+              </span>
+              <LanguagePicker selected={selectedLangs} onChange={setSelectedLangs} compact />
+            </div>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label htmlFor="reg-reminder" className="block text-xs font-medium text-slate-300 mb-1">
+                  Daily reminder time
+                </label>
+                <div className="relative">
+                  <Clock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                  <input
+                    id="reg-reminder"
+                    type="time"
+                    {...register('dailyReminderTime')}
+                    className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-end">
+                <label className="w-full flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 cursor-pointer hover:bg-white/10 transition">
+                  <input
+                    type="checkbox"
+                    checked={notifPref}
+                    onChange={(e) => setNotifPref(e.target.checked)}
+                    className="h-4 w-4 accent-cyan-400"
+                  />
+                  <Bell className="h-4 w-4 text-cyan-300 shrink-0" />
+                  <span className="text-xs text-slate-200">Enable daily reminders</span>
+                </label>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(168,85,247,0.85)] transition hover:brightness-110 disabled:opacity-60"
+            >
+              {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+              {isSubmitting ? 'Creating workspace...' : 'Create Account & Launch 3D Hub'}
+            </button>
+          </form>
+        ) : !otpSent ? (
+          <form onSubmit={handlePhoneSignup} className="mt-5 space-y-4">
             <div>
-              <label htmlFor="reg-confirm" className="block text-xs font-medium text-slate-300 mb-1">
-                Confirm password
-              </label>
+              <label className="block text-xs font-medium text-slate-300 mb-1">Full name</label>
               <input
-                id="reg-confirm"
-                type={showPwd ? 'text' : 'password'}
-                placeholder="Repeat password"
-                {...register('confirmPassword')}
-                className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 px-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                type="text"
+                required
+                value={phoneName}
+                onChange={(e) => setPhoneName(e.target.value)}
+                placeholder="Aarav Nair"
+                className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
               />
-              {errors.confirmPassword && (
-                <p className="mt-1 text-xs text-rose-400">{errors.confirmPassword.message}</p>
-              )}
             </div>
-          </div>
-
-          {/* All 23 Indian languages picker */}
-          <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
-            <span className="block text-xs font-semibold text-slate-200 mb-2">
-              Preferred Indian Languages
-            </span>
-            <LanguagePicker selected={selectedLangs} onChange={setSelectedLangs} compact />
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label htmlFor="reg-reminder" className="block text-xs font-medium text-slate-300 mb-1">
-                Daily reminder time
-              </label>
-              <div className="relative">
-                <Clock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <label className="block text-xs font-medium text-slate-300 mb-1">Mobile number</label>
+              <div className="flex gap-2">
+                <select
+                  aria-label="Country code"
+                  value={countryCode}
+                  onChange={(e) => setCountryCode(e.target.value)}
+                  className="rounded-xl border border-white/15 bg-slate-950/80 px-2.5 py-2.5 text-sm text-white"
+                >
+                  <option value="+91">+91 (IN)</option>
+                  <option value="+1">+1 (US)</option>
+                  <option value="+44">+44 (UK)</option>
+                  <option value="+971">+971 (AE)</option>
+                </select>
                 <input
-                  id="reg-reminder"
-                  type="time"
-                  {...register('dailyReminderTime')}
-                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3 text-sm text-white focus:border-cyan-400 focus:outline-none"
+                  type="tel"
+                  required
+                  value={phoneNum}
+                  onChange={(e) => setPhoneNum(e.target.value)}
+                  placeholder="9876543210"
+                  className="flex-1 min-w-0 rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
                 />
               </div>
             </div>
-
-            <div className="flex items-end">
-              <label className="w-full flex items-center gap-2.5 rounded-xl border border-white/15 bg-white/5 px-3.5 py-2.5 cursor-pointer hover:bg-white/10 transition">
-                <input
-                  type="checkbox"
-                  checked={notifPref}
-                  onChange={(e) => setNotifPref(e.target.checked)}
-                  className="h-4 w-4 accent-cyan-400"
-                />
-                <Bell className="h-4 w-4 text-cyan-300 shrink-0" />
-                <span className="text-xs text-slate-200">Enable daily reminders</span>
-              </label>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            disabled={isSubmitting}
-            className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 py-3 text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(168,85,247,0.85)] transition hover:brightness-110 disabled:opacity-60"
-          >
-            {isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-            {isSubmitting ? 'Creating workspace...' : 'Create Account & Launch 3D Hub'}
-          </button>
-        </form>
+            <button
+              type="submit"
+              disabled={phoneLoading}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 py-3 text-sm font-semibold text-white disabled:opacity-60"
+            >
+              {phoneLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              Send Verification OTP
+            </button>
+          </form>
+        ) : (
+          <form onSubmit={handleVerifyPhone} className="mt-5 space-y-4">
+            <input
+              type="text"
+              inputMode="numeric"
+              maxLength={6}
+              required
+              value={otpCode}
+              onChange={(e) => setOtpCode(e.target.value)}
+              placeholder="Enter 6-digit OTP"
+              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-3 text-center font-mono-tech text-lg tracking-[0.35em] text-white"
+            />
+            <button
+              type="submit"
+              disabled={phoneLoading}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-semibold text-slate-950"
+            >
+              {phoneLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              Verify OTP &amp; Continue
+            </button>
+          </form>
+        )}
 
         <p className="mt-5 text-center text-xs text-slate-400">
           Already have an account?{' '}
