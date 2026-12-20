@@ -323,11 +323,20 @@ export const useAppStore = create<AppState>()(
             return { ok: false, error: 'Account created — please verify your email before logging in.' };
           }
 
+          // Supabase returns an empty identities array when the email is already registered
+          if (Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+            return {
+              ok: false,
+              error:
+                'An account with this email already exists! Please go to Sign In (or use Forgot Password to reset your password).',
+            };
+          }
+
           if (!data.session) {
             return {
               ok: false,
               error:
-                'Verification email sent! Please check your inbox and confirm your email address before signing in.',
+                'Account created! Check your inbox & Spam folder for the confirmation email. If nothing arrives, disable "Confirm email" in Supabase Dashboard → Authentication → Providers → Email for instant signup.',
             };
           }
 
