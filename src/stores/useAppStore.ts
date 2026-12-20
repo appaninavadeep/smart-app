@@ -16,7 +16,7 @@ import type {
 } from '@/types';
 import { DEFAULT_VAULT_FOLDERS } from '@/data/vocabulary';
 import { addDays, recalculateGoalSchedule, todayKey } from '@/utils/planner';
-import { isSupabaseConfigured, supabase } from '@/services/supabase';
+import { getAuthProviderStatus, isSupabaseConfigured, supabase } from '@/services/supabase';
 import { deleteVaultBlob, putVaultBlob } from '@/utils/vaultDb';
 import { safeHashPassword, safeUUID } from '@/utils/safeCrypto';
 
@@ -540,18 +540,19 @@ export const useAppStore = create<AppState>()(
         if (!isSupabaseConfigured || !supabase) {
           return { ok: false, error: 'Google OAuth requires Supabase configuration.' };
         }
+        const status = await getAuthProviderStatus();
+        if (status && !status.google) {
+          return {
+            ok: false,
+            error:
+              'Google login is currently OFF on Supabase. Enable it in Supabase Dashboard → Authentication → Providers → Google (add your Google Cloud Client ID & Secret).',
+          };
+        }
         const { error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: { redirectTo: `${window.location.origin}/hub` },
         });
         if (error) {
-          if (error.message.toLowerCase().includes('provider')) {
-            return {
-              ok: false,
-              error:
-                'Google Sign-In is not enabled yet in Supabase Dashboard. Enable it under Authentication → Sign In / Providers → Google with your Google Client ID & Secret.',
-            };
-          }
           return { ok: false, error: error.message };
         }
         return { ok: true };
@@ -561,18 +562,17 @@ export const useAppStore = create<AppState>()(
         if (!isSupabaseConfigured || !supabase) {
           return { ok: false, error: 'Phone OTP requires Supabase SMS configuration.' };
         }
+        const status = await getAuthProviderStatus();
+        if (status && !status.phone) {
+          return {
+            ok: false,
+            error:
+              'Phone SMS login is currently OFF on Supabase. Enable it in Supabase Dashboard → Authentication → Providers → Phone and connect Twilio / MessageBird / Vonage.',
+          };
+        }
         const cleaned = phone.replace(/\s+/g, '');
         const { error } = await supabase.auth.signInWithOtp({ phone: cleaned });
-        if (error) {
-          if (error.message.toLowerCase().includes('provider') || error.message.toLowerCase().includes('sms')) {
-            return {
-              ok: false,
-              error:
-                'Phone SMS login is not enabled yet in Supabase Dashboard. Turn on Phone provider and connect Twilio / MessageBird / Vonage under Authentication → Sign In / Providers → Phone.',
-            };
-          }
-          return { ok: false, error: error.message };
-        }
+        if (error) return { ok: false, error: error.message };
         return { ok: true };
       },
 

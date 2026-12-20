@@ -245,8 +245,8 @@ export const LandingPage: React.FC = () => {
         <span className="font-mono-tech text-xs tracking-[0.28em] text-cyan-300">
           2D FALLBACK MODE · SMART LIFE HUB
         </span>
-        <h1 className="mt-4 font-display text-4xl sm:text-6xl font-bold tracking-tight text-white">
-          Your <span className="font-editorial italic font-normal text-cyan-300">neural</span> command hub
+        <h1 className="mt-4 font-display text-4xl sm:text-6xl font-normal tracking-tight text-white">
+          Your <span className="font-editorial text-cyan-300">neural</span> command hub
         </h1>
         <p className="mt-4 max-w-2xl text-base text-slate-300 leading-relaxed">
           Adaptive goal planning, up to 6 Indian languages simultaneously, camera-to-PDF scanning, and encrypted private document storage.
@@ -480,9 +480,9 @@ export const LandingPage: React.FC = () => {
                   </div>
 
                   <h1
-                    className={`mt-3 font-editorial italic font-normal leading-[0.98] tracking-tight text-white ${
+                    className={`mt-3 font-editorial font-normal leading-[1.06] tracking-wide text-white ${
                       chapterIndex === 0
-                        ? 'text-[clamp(3rem,2rem+4.2vw,5.4rem)] drop-shadow-[0_4px_24px_rgba(34,211,238,0.28)]'
+                        ? 'text-[clamp(2.9rem,1.9rem+4.2vw,5.4rem)] drop-shadow-[0_4px_24px_rgba(34,211,238,0.28)]'
                         : 'text-[clamp(2rem,1.4rem+2.4vw,3.3rem)]'
                     }`}
                   >

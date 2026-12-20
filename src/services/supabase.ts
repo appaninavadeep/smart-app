@@ -22,6 +22,30 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
     })
   : null;
 
+export async function getAuthProviderStatus(): Promise<{
+  email: boolean;
+  google: boolean;
+  phone: boolean;
+} | null> {
+  if (!isSupabaseConfigured || !supabaseUrl || !supabaseAnonKey) return null;
+  try {
+    const res = await fetch(`${supabaseUrl}/auth/v1/settings`, {
+      headers: { apikey: supabaseAnonKey },
+    });
+    if (!res.ok) return null;
+    const json = (await res.json()) as {
+      external?: { email?: boolean; google?: boolean; phone?: boolean };
+    };
+    return {
+      email: Boolean(json.external?.email),
+      google: Boolean(json.external?.google),
+      phone: Boolean(json.external?.phone),
+    };
+  } catch {
+    return null;
+  }
+}
+
 export const isGoogleAuthEnabled = isSupabaseConfigured;
 export const isPhoneAuthEnabled = isSupabaseConfigured;
 

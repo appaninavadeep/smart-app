@@ -10,9 +10,9 @@
     color-scheme: light;
   }
 
-  --font-sans: 'Inter', system-ui, -apple-system, sans-serif;
-  --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
-  --font-editorial: 'Instrument Serif', Georgia, serif;
+  --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+  --font-display: 'UnifrakturMaguntia', 'Instrument Serif', Georgia, serif;
+  --font-editorial: 'UnifrakturMaguntia', 'Instrument Serif', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --surface-base-dark: #020617;
@@ -56,6 +56,17 @@
     overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    font-weight: 400;
+    letter-spacing: 0.015em;
+  }
+
+  p {
+    font-family: var(--font-sans);
+    font-weight: 500;
   }
 
   * {
