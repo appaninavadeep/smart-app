@@ -11,7 +11,9 @@ import {
   Home,
   Layers,
   LogOut,
+  Moon,
   Settings,
+  Sun,
   Trash2,
   User,
   X,
@@ -33,6 +35,8 @@ interface AppShellProps {
 
 export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false }) => {
   const user = useAppStore((s) => s.user);
+  const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
   const viewMode = useAppStore((s) => s.viewMode);
   const setViewMode = useAppStore((s) => s.setViewMode);
   const logout = useAppStore((s) => s.logout);
@@ -46,6 +50,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
   const navigate = useNavigate();
 
   const unreadCount = notifications.filter((n) => !n.read).length;
+  const resolvedDark =
+    theme === 'dark' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   const handleLogout = async () => {
     await logout();
@@ -60,12 +69,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
           <div className="glass-panel flex items-center gap-3 rounded-2xl px-3 py-1.5">
             <Link to="/hub" className="flex items-center gap-2.5">
               <img src="/icons/icon.svg" alt="" className="h-7 w-7 rounded-lg" />
-              <span className="font-display text-sm font-bold tracking-wide hidden sm:inline">
-                SMART LIFE <span className="text-cyan-400">HUB</span>
+              <span className="font-display text-sm font-bold tracking-wide hidden sm:inline text-[var(--fg-primary)]">
+                SMART LIFE <span className="text-sky-600 dark:text-cyan-400">HUB</span>
               </span>
             </Link>
             {user?.auth_mode === 'local' && (
-              <span className="hidden lg:inline-flex items-center rounded-full border border-amber-400/30 bg-amber-500/10 px-2 py-0.5 font-mono-tech text-[10px] text-amber-300">
+              <span className="hidden lg:inline-flex items-center rounded-full border border-amber-500/40 bg-amber-500/10 px-2 py-0.5 font-mono-tech text-[10px] text-amber-700 dark:text-amber-300">
                 LOCAL
               </span>
             )}
@@ -83,8 +92,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
                 className={({ isActive }) =>
                   `flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-medium transition ${
                     isActive
-                      ? 'bg-cyan-500/20 text-cyan-300 border border-cyan-400/35 shadow-[0_0_16px_-6px_rgba(34,211,238,0.8)]'
-                      : 'text-slate-300 hover:bg-white/5 hover:text-white border border-transparent'
+                      ? 'bg-sky-500/15 dark:bg-cyan-500/20 text-sky-700 dark:text-cyan-300 border border-sky-500/35 dark:border-cyan-400/35 shadow-[0_0_16px_-6px_rgba(34,211,238,0.65)]'
+                      : 'text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/5 hover:text-slate-950 dark:hover:text-white border border-transparent'
                   }`
                 }
               >
@@ -98,9 +107,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
           <div className="glass-panel flex items-center gap-1 rounded-2xl p-1">
             <button
               type="button"
+              onClick={() => setTheme(resolvedDark ? 'light' : 'dark')}
+              aria-label="Toggle light and dark theme"
+              title={`Switch to ${resolvedDark ? 'Light' : 'Dark'} theme`}
+              className="rounded-xl p-2 text-slate-600 dark:text-slate-300 transition hover:bg-sky-500/15 dark:hover:bg-cyan-500/15 hover:text-sky-700 dark:hover:text-cyan-400"
+            >
+              {resolvedDark ? <Sun className="h-4 w-4 text-amber-300" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setViewMode(viewMode === '3d' ? '2d' : '3d')}
               title={`Switch to ${viewMode === '3d' ? '2D' : '3D'} mode`}
-              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-mono-tech text-[11px] font-medium text-cyan-300 transition hover:bg-white/10"
+              className="flex items-center gap-1 rounded-xl px-2.5 py-1.5 font-mono-tech text-[11px] font-medium text-sky-700 dark:text-cyan-300 transition hover:bg-sky-500/15 dark:hover:bg-cyan-500/15"
             >
               {viewMode === '3d' ? <Box className="h-3.5 w-3.5" /> : <Layers className="h-3.5 w-3.5" />}
               <span className="hidden sm:inline">{viewMode.toUpperCase()}</span>
@@ -110,11 +129,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               type="button"
               onClick={() => setNotifOpen((v) => !v)}
               aria-label={`Notifications (${unreadCount} unread)`}
-              className="relative rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
+              className="relative rounded-xl p-2 text-slate-600 dark:text-slate-300 transition hover:bg-slate-900/5 dark:hover:bg-white/10 hover:text-slate-950 dark:hover:text-white"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
-                <span className="absolute right-1.5 top-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-cyan-400 px-1 text-[9px] font-bold text-slate-950">
+                <span className="absolute right-1.5 top-1.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-cyan-500 dark:bg-cyan-400 px-1 text-[9px] font-bold text-slate-950">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -123,7 +142,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             <Link
               to="/profile"
               aria-label="Profile"
-              className="rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
+              className="rounded-xl p-2 text-slate-600 dark:text-slate-300 transition hover:bg-slate-900/5 dark:hover:bg-white/10 hover:text-slate-950 dark:hover:text-white"
             >
               <User className="h-4 w-4" />
             </Link>
@@ -131,7 +150,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             <Link
               to="/settings"
               aria-label="Settings"
-              className="rounded-xl p-2 text-slate-300 transition hover:bg-white/10 hover:text-white"
+              className="rounded-xl p-2 text-slate-600 dark:text-slate-300 transition hover:bg-slate-900/5 dark:hover:bg-white/10 hover:text-slate-950 dark:hover:text-white"
             >
               <Settings className="h-4 w-4" />
             </Link>
@@ -141,7 +160,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               onClick={handleLogout}
               aria-label="Log out"
               title="Log out"
-              className="rounded-xl p-2 text-slate-300 transition hover:bg-rose-500/20 hover:text-rose-300"
+              className="rounded-xl p-2 text-slate-600 dark:text-slate-300 transition hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -157,17 +176,17 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             onClick={() => setNotifOpen(false)}
           />
           <aside className="fixed right-3 top-20 z-50 w-[min(92vw,380px)] glass-panel-strong rounded-2xl overflow-hidden shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+            <div className="flex items-center justify-between border-b border-slate-900/10 dark:border-white/10 px-4 py-3">
               <div>
-                <h2 className="font-display text-sm font-semibold">Notifications</h2>
-                <p className="text-[11px] text-slate-400">{unreadCount} unread updates</p>
+                <h2 className="font-display text-sm font-semibold text-[var(--fg-primary)]">Notifications</h2>
+                <p className="text-[11px] text-[var(--fg-secondary)]">{unreadCount} unread updates</p>
               </div>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
                   onClick={markAllNotificationsRead}
                   title="Mark all read"
-                  className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-cyan-300"
+                  className="rounded-lg p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10 hover:text-sky-600 dark:hover:text-cyan-300"
                 >
                   <CheckCheck className="h-4 w-4" />
                 </button>
@@ -175,7 +194,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
                   type="button"
                   onClick={clearNotifications}
                   title="Clear all"
-                  className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-rose-300"
+                  className="rounded-lg p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10 hover:text-rose-600 dark:hover:text-rose-300"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -183,15 +202,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
                   type="button"
                   onClick={() => setNotifOpen(false)}
                   aria-label="Close notifications"
-                  className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"
+                  className="rounded-lg p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-900/5 dark:hover:bg-white/10"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
             </div>
-            <div className="max-h-80 overflow-y-auto divide-y divide-white/5">
+            <div className="max-h-80 overflow-y-auto divide-y divide-slate-900/5 dark:divide-white/5">
               {notifications.length === 0 ? (
-                <div className="p-8 text-center text-sm text-slate-400">
+                <div className="p-8 text-center text-sm text-[var(--fg-secondary)]">
                   All caught up! Goal reminders and challenge alerts appear here.
                 </div>
               ) : (
@@ -206,15 +225,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
                         navigate(n.link);
                       }
                     }}
-                    className={`w-full text-left px-4 py-3 transition hover:bg-white/5 ${
-                      n.read ? 'opacity-65' : 'bg-cyan-500/5'
+                    className={`w-full text-left px-4 py-3 transition hover:bg-slate-900/5 dark:hover:bg-white/5 ${
+                      n.read ? 'opacity-65' : 'bg-sky-500/8 dark:bg-cyan-500/5'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-xs font-semibold text-white">{n.title}</span>
-                      {!n.read && <span className="h-2 w-2 rounded-full bg-cyan-400 shrink-0" />}
+                      <span className="text-xs font-semibold text-[var(--fg-primary)]">{n.title}</span>
+                      {!n.read && <span className="h-2 w-2 rounded-full bg-sky-500 dark:bg-cyan-400 shrink-0" />}
                     </div>
-                    <p className="mt-1 text-xs leading-relaxed text-slate-300">{n.body}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--fg-secondary)]">{n.body}</p>
                   </button>
                 ))
               )}
@@ -256,7 +275,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               to={to}
               className={({ isActive }) =>
                 `flex flex-col items-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-medium transition ${
-                  isActive ? 'bg-cyan-500/20 text-cyan-300' : 'text-slate-400 hover:text-white'
+                  isActive
+                    ? 'bg-sky-500/15 dark:bg-cyan-500/20 text-sky-700 dark:text-cyan-300'
+                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white'
                 }`
               }
             >

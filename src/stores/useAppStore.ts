@@ -29,8 +29,16 @@ interface LocalCredential {
 const hashPassword = safeHashPassword;
 
 function applyThemeToDocument(theme: ThemePreference) {
+  const prefersDark =
+    typeof window !== 'undefined' &&
+    window.matchMedia?.('(prefers-color-scheme: dark)').matches;
+  const resolved = theme === 'system' ? (prefersDark ? 'dark' : 'light') : theme;
   const meta = document.querySelector('meta[name="color-scheme"]');
-  if (meta) meta.setAttribute('content', theme === 'system' ? 'dark light' : theme);
+  if (meta) meta.setAttribute('content', resolved);
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  if (themeMeta) themeMeta.setAttribute('content', resolved === 'light' ? '#f1f5f9' : '#030712');
+  document.documentElement.classList.toggle('dark', resolved === 'dark');
+  document.documentElement.classList.toggle('light', resolved === 'light');
   try {
     if (theme === 'system') localStorage.removeItem('slh-color-scheme');
     else localStorage.setItem('slh-color-scheme', theme);

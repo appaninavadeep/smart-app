@@ -7,7 +7,10 @@
     <script>
       try {
         var s = localStorage.getItem('slh-color-scheme');
-        document.querySelector('meta[name="color-scheme"]').content = s === 'light' || s === 'dark' ? s : 'dark';
+        var resolved = s === 'light' || s === 'dark' ? s : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        document.querySelector('meta[name="color-scheme"]').content = resolved;
+        document.documentElement.classList.toggle('dark', resolved === 'dark');
+        document.documentElement.classList.toggle('light', resolved === 'light');
       } catch (e) {}
     </script>
     <meta name="theme-color" content="#030712" />

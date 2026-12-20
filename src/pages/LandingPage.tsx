@@ -11,9 +11,12 @@ import {
   Camera,
   FolderLock,
   Globe2,
+  Infinity as InfinityIcon,
   Layers,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
 } from 'lucide-react';
 import * as THREE from 'three';
 import {
@@ -49,7 +52,7 @@ const CHAPTERS: Chapter[] = [
     tag: 'NEURAL WORKSPACE',
     title: 'Smart Life',
     italicLine: 'command hub',
-    body: 'One luminous 3D platform uniting adaptive goal planning, simultaneous multilingual mastery, camera-to-PDF scanning, and encrypted private storage.',
+    body: 'One luminous 3D platform uniting adaptive goal planning, simultaneous multilingual mastery across 23 Indian languages, camera-to-PDF scanning, and encrypted private storage.',
     meta: ['REACT THREE FIBER', 'SUPABASE RLS', 'PWA READY'],
     camPos: [0, 0.7, 9.2],
     lookAt: [0, 0.25, -0.5],
@@ -75,7 +78,7 @@ const CHAPTERS: Chapter[] = [
     tag: 'LANGUAGE MATRIX',
     title: 'Six scripts,',
     italicLine: 'one glance',
-    body: 'Choose up to 6 from all 22 official Indian languages plus English and learn from scratch with English captions, voice assistant, progressive levels, and combo packs.',
+    body: 'Choose up to 6 from all 22 official Indian languages plus English and learn from scratch with English captions, voice assistant, Indian script charts, progressive levels, and combo packs.',
     meta: ['23 INDIAN LANGUAGES', 'WEB SPEECH API', '100% FREE'],
     camPos: [0.3, 1.35, 4.9],
     lookAt: [0, 0.2, 0.3],
@@ -103,7 +106,7 @@ const CHAPTERS: Chapter[] = [
     tag: 'ENCRYPTED VAULT',
     title: 'Private storage,',
     italicLine: 'zero leakage',
-    body: 'Organize identity proofs, study notes, certificates, and bills inside private per-user buckets protected by Postgres Row Level Security and signed URLs — plus offline IndexedDB caching when working locally.',
+    body: 'Organize identity proofs, study notes, certificates, and bills inside private per-user buckets protected by Postgres Row Level Security and signed URLs — plus offline IndexedDB caching.',
     meta: ['PRIVATE BUCKETS', 'SIGNED URLS', '6 SMART FOLDERS'],
     camPos: [4.1, 0.45, 4.9],
     lookAt: [3.4, -0.15, 0],
@@ -117,14 +120,21 @@ const CHAPTERS: Chapter[] = [
     tag: 'INSTALL & SYNC',
     title: 'Designed for',
     italicLine: 'every screen',
-    body: 'Smooth adaptive rendering on desktops, laptops, tablets, and smartphones with an instant 2D Mode toggle, installable PWA shell, and scheduled reminder infrastructure.',
-    meta: ['DESKTOP & MOBILE', 'OFFLINE SHELL', '2D / 3D TOGGLE'],
+    body: 'Smooth adaptive rendering on desktops, laptops, tablets, and smartphones with Light & Dark themes, an instant 2D Mode toggle, installable PWA shell, and real cloud sync.',
+    meta: ['LIGHT & DARK THEMES', 'OFFLINE SHELL', '2D / 3D TOGGLE'],
     camPos: [0, 3.2, 10.6],
     lookAt: [0, -0.1, -1.2],
-    ctaLabel: 'Create Free Account',
-    ctaTo: '/register',
+    ctaLabel: 'Launch Instant Hub',
+    ctaTo: '/hub?guest=1',
     accent: 'purple',
   },
+];
+
+const HERO_BADGES = [
+  { icon: Globe2, label: '23 Indian Languages', color: 'text-purple-600 dark:text-purple-300' },
+  { icon: InfinityIcon, label: '100% Free Unlimited', color: 'text-emerald-600 dark:text-emerald-300' },
+  { icon: Camera, label: 'A4 PDF Studio', color: 'text-sky-600 dark:text-cyan-300' },
+  { icon: CalendarCheck2, label: 'Smart Goal AI Math', color: 'text-indigo-600 dark:text-indigo-300' },
 ];
 
 const CameraRig: React.FC<{
@@ -157,13 +167,17 @@ export const LandingPage: React.FC = () => {
   const user = useAppStore((s) => s.user);
   const viewMode = useAppStore((s) => s.viewMode);
   const setViewMode = useAppStore((s) => s.setViewMode);
+  const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
+  const continueAsGuest = useAppStore((s) => s.continueAsGuest);
 
-  // Original 2-stage loader + origami blueprint unfold intro
   const [loadProgress, setLoadProgress] = useState(12);
   const [stage, setStage] = useState<'loading' | 'unfolding' | 'ready'>('loading');
   const [unfoldProgress, setUnfoldProgress] = useState(0);
   const [chapterIndex, setChapterIndex] = useState(0);
   const [freeOrbit, setFreeOrbit] = useState(false);
+  const [pointer, setPointer] = useState({ x: 35, y: 40 });
+  const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
     const start = performance.now();
@@ -184,84 +198,99 @@ export const LandingPage: React.FC = () => {
     const start = performance.now();
     let raf = 0;
     const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / 1450);
+      const p = Math.min(1, (now - start) / 1400);
       setUnfoldProgress(p);
-      if (p < 1) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        setStage('ready');
-      }
+      if (p < 1) raf = requestAnimationFrame(tick);
+      else setStage('ready');
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
   }, [stage]);
 
-  // Wheel & keyboard chapter navigation when not in Free Orbit
+  // Wheel, keyboard & touch swipe chapter navigation
   useEffect(() => {
-    if (stage !== 'ready' || freeOrbit) return;
+    if (stage !== 'ready' || freeOrbit || viewMode === '2d') return;
     let locked = false;
 
-    const onWheel = (e: WheelEvent) => {
-      if (viewMode === '2d') return;
-      if (locked || Math.abs(e.deltaY) < 28) return;
+    const advance = (dir: 1 | -1) => {
+      if (locked) return;
       locked = true;
-      setChapterIndex((prev) =>
-        e.deltaY > 0
-          ? Math.min(CHAPTERS.length - 1, prev + 1)
-          : Math.max(0, prev - 1)
-      );
+      setChapterIndex((prev) => Math.max(0, Math.min(CHAPTERS.length - 1, prev + dir)));
       window.setTimeout(() => {
         locked = false;
-      }, 650);
+      }, 620);
     };
 
+    const onWheel = (e: WheelEvent) => {
+      if (Math.abs(e.deltaY) < 28) return;
+      advance(e.deltaY > 0 ? 1 : -1);
+    };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') {
-        setChapterIndex((p) => Math.min(CHAPTERS.length - 1, p + 1));
-      } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
-        setChapterIndex((p) => Math.max(0, p - 1));
-      }
+      if (e.key === 'ArrowDown' || e.key === 'PageDown') advance(1);
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') advance(-1);
+    };
+    const onTouchStart = (e: TouchEvent) => {
+      touchStartY.current = e.touches[0]?.clientY ?? null;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      if (touchStartY.current === null) return;
+      const endY = e.changedTouches[0]?.clientY ?? touchStartY.current;
+      const delta = touchStartY.current - endY;
+      touchStartY.current = null;
+      if (Math.abs(delta) > 48) advance(delta > 0 ? 1 : -1);
     };
 
     window.addEventListener('wheel', onWheel, { passive: true });
     window.addEventListener('keydown', onKeyDown);
+    window.addEventListener('touchstart', onTouchStart, { passive: true });
+    window.addEventListener('touchend', onTouchEnd, { passive: true });
     return () => {
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('touchstart', onTouchStart);
+      window.removeEventListener('touchend', onTouchEnd);
     };
   }, [stage, freeOrbit, viewMode]);
 
   const activeChapter = CHAPTERS[chapterIndex];
+  const isLight =
+    theme === 'light' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      !window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   const fallback2D = (
-    <div className="relative min-h-dvh overflow-hidden bg-[#020617]">
+    <div className={`relative min-h-dvh overflow-hidden ${isLight ? 'bg-slate-50 text-slate-900' : 'bg-[#020617] text-white'}`}>
       <img
         src="/assets/neural-brain.jpg"
         alt="Glowing blue neural network brain"
-        className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-45"
+        className={`pointer-events-none fixed inset-0 h-full w-full object-cover ${isLight ? 'opacity-15' : 'opacity-45'}`}
       />
-      <div className="pointer-events-none fixed inset-0 bg-gradient-to-b from-[#020617]/70 via-[#020617]/55 to-[#020617]" />
+      <div className={`pointer-events-none fixed inset-0 bg-gradient-to-b ${isLight ? 'from-white/75 via-sky-50/75 to-white' : 'from-[#020617]/70 via-[#020617]/55 to-[#020617]'}`} />
       <div className="relative z-10 mx-auto max-w-6xl px-5 pt-28 pb-20">
-        <span className="font-mono-tech text-xs tracking-[0.28em] text-cyan-300">
+        <span className="font-mono-tech text-xs tracking-[0.28em] text-cyan-500">
           2D FALLBACK MODE · SMART LIFE HUB
         </span>
-        <h1 className="mt-4 font-display text-4xl sm:text-6xl font-normal tracking-tight text-white">
-          Your <span className="font-editorial text-cyan-300">neural</span> command hub
+        <h1 className="mt-4 font-display text-4xl sm:text-6xl font-bold tracking-wide">
+          Your <span className="text-gradient-neural">neural</span> command hub
         </h1>
-        <p className="mt-4 max-w-2xl text-base text-slate-300 leading-relaxed">
+        <p className={`mt-4 max-w-2xl text-base leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
           Adaptive goal planning, up to 6 Indian languages simultaneously, camera-to-PDF scanning, and encrypted private document storage.
         </p>
         <div className="mt-8 flex flex-wrap gap-3">
-          <Link
-            to={user ? '/hub' : '/register'}
-            className="inline-flex items-center gap-2 rounded-full bg-cyan-500 px-6 py-3 text-sm font-semibold text-slate-950 transition hover:bg-cyan-400"
+          <button
+            type="button"
+            onClick={() => {
+              continueAsGuest();
+              navigate('/hub');
+            }}
+            className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 text-sm font-semibold text-white"
           >
-            {user ? 'Open 3D Hub' : 'Create Account'}
-            <ArrowRight className="h-4 w-4" />
-          </Link>
+            Open Instant Hub <ArrowRight className="h-4 w-4" />
+          </button>
           <Link
             to="/login"
-            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/5 px-6 py-3 text-sm font-medium text-white backdrop-blur transition hover:bg-white/10"
+            className="glass-panel inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium"
           >
             Sign In
           </Link>
@@ -274,9 +303,9 @@ export const LandingPage: React.FC = () => {
             { icon: FolderLock, title: 'Document Vault', desc: 'Private RLS-protected storage with folders.' },
           ].map(({ icon: Icon, title, desc }) => (
             <div key={title} className="glass-panel rounded-2xl p-5">
-              <Icon className="h-6 w-6 text-cyan-400" />
-              <h2 className="mt-3 font-display text-base font-semibold text-white">{title}</h2>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{desc}</p>
+              <Icon className="h-6 w-6 text-cyan-500" />
+              <h2 className="mt-3 text-lg font-bold">{title}</h2>
+              <p className={`mt-1.5 text-xs leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>{desc}</p>
             </div>
           ))}
         </div>
@@ -285,12 +314,22 @@ export const LandingPage: React.FC = () => {
   );
 
   return (
-    <div className="relative h-dvh w-full overflow-hidden bg-[#020617] text-slate-100 select-none">
+    <div
+      onMouseMove={(e) => {
+        setPointer({
+          x: Math.round((e.clientX / window.innerWidth) * 100),
+          y: Math.round((e.clientY / window.innerHeight) * 100),
+        });
+      }}
+      className={`relative h-dvh w-full overflow-hidden select-none ${
+        isLight ? 'bg-[#f4f9ff] text-slate-900' : 'bg-[#020617] text-slate-100'
+      }`}
+    >
       {/* Top Minimal Editorial Header */}
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 sm:px-8 pt-safe h-16">
         <Link to="/" className="flex items-center gap-2.5 glass-panel rounded-full px-3.5 py-1.5">
           <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-md" />
-          <span className="font-display text-xs font-bold tracking-[0.16em] text-white">
+          <span className="font-display text-xs font-bold tracking-[0.16em]">
             SMART LIFE <span className="text-cyan-400">HUB</span>
           </span>
         </Link>
@@ -298,25 +337,37 @@ export const LandingPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <button
             type="button"
+            onClick={() => setTheme(isLight ? 'dark' : 'light')}
+            aria-label="Toggle light and dark theme"
+            className="glass-panel rounded-full p-2 transition hover:border-cyan-400/50"
+          >
+            {isLight ? <Moon className="h-3.5 w-3.5 text-indigo-600" /> : <Sun className="h-3.5 w-3.5 text-amber-300" />}
+          </button>
+          <button
+            type="button"
             onClick={() => setViewMode(viewMode === '3d' ? '2d' : '3d')}
-            className="glass-panel flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono-tech text-[11px] text-cyan-200 transition hover:border-cyan-400/50"
+            className="glass-panel flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono-tech text-[11px] text-sky-700 dark:text-cyan-200 transition hover:border-cyan-400/50"
           >
             {viewMode === '3d' ? <Layers className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}
-            <span>{viewMode === '3d' ? '2D Mode' : '3D Mode'}</span>
+            <span>{viewMode === '3d' ? '2D' : '3D'}</span>
           </button>
           <Link
             to={user ? '/hub' : '/login'}
-            className="glass-panel rounded-full px-4 py-1.5 text-xs font-medium text-white transition hover:border-cyan-400/50"
+            className="glass-panel rounded-full px-4 py-1.5 text-xs font-medium transition hover:border-cyan-400/50"
           >
             {user ? 'Open Hub' : 'Sign In'}
           </Link>
           {!user && (
-            <Link
-              to="/register"
-              className="hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-4 py-1.5 text-xs font-semibold text-white shadow-[0_0_24px_-6px_rgba(34,211,238,0.8)] transition hover:brightness-110"
+            <button
+              type="button"
+              onClick={() => {
+                continueAsGuest();
+                navigate('/hub');
+              }}
+              className="btn-shimmer hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 px-4 py-1.5 text-xs font-semibold text-white shadow-[0_0_24px_-6px_rgba(34,211,238,0.9)] transition hover:brightness-110"
             >
-              Get Started <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
+              Try Free <ArrowRight className="h-3.5 w-3.5" />
+            </button>
           )}
         </div>
       </header>
@@ -327,28 +378,41 @@ export const LandingPage: React.FC = () => {
       ) : (
         <SceneErrorBoundary fallback={<div className="h-dvh overflow-y-auto">{fallback2D}</div>}>
           <div className="absolute inset-0">
+            {/* Cursor-reactive luxury ambient aurora glow */}
+            <div
+              className="pointer-events-none absolute inset-0 transition-opacity duration-500"
+              style={{
+                background: isLight
+                  ? `radial-gradient(620px circle at ${pointer.x}% ${pointer.y}%, rgba(14,165,233,0.18), rgba(168,85,247,0.10) 40%, transparent 72%)`
+                  : `radial-gradient(680px circle at ${pointer.x}% ${pointer.y}%, rgba(34,211,238,0.20), rgba(168,85,247,0.14) 38%, transparent 72%)`,
+              }}
+            />
+
             <img
               src="/assets/neural-brain.jpg"
               alt=""
-              className="pointer-events-none absolute inset-0 h-full w-full object-cover opacity-28 mix-blend-screen"
+              className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${
+                isLight ? 'opacity-12 mix-blend-multiply' : 'opacity-30 mix-blend-screen'
+              }`}
             />
+
             <Canvas
               camera={{ position: CHAPTERS[0].camPos, fov: 46 }}
               dpr={[1, 1.75]}
               gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
             >
-              <color attach="background" args={['#020617']} />
-              <fog attach="fog" args={['#020617', 10, 26]} />
-              <ambientLight intensity={0.45} />
-              <pointLight position={[-6, 5, 6]} intensity={2.4} color="#22d3ee" />
-              <pointLight position={[6, 4, 5]} intensity={2.0} color="#a855f7" />
-              <pointLight position={[0, -3, 3]} intensity={1.2} color="#3b82f6" />
+              <color attach="background" args={[isLight ? '#eef6ff' : '#020617']} />
+              <fog attach="fog" args={[isLight ? '#eef6ff' : '#020617', 10, 26]} />
+              <ambientLight intensity={isLight ? 0.8 : 0.45} />
+              <pointLight position={[-6, 5, 6]} intensity={2.6} color="#22d3ee" />
+              <pointLight position={[6, 4, 5]} intensity={2.2} color="#a855f7" />
+              <pointLight position={[0, -3, 3]} intensity={1.3} color="#3b82f6" />
 
               <Suspense fallback={null}>
                 <NeuralBrainBackdrop
                   position={[0.6, 0.55, -4.4]}
                   scale={[13.2, 7.4, 1]}
-                  opacity={0.92}
+                  opacity={isLight ? 0.55 : 0.94}
                   unfoldProgress={stage === 'loading' ? 0 : unfoldProgress}
                 />
                 <NeuralParticles count={300} />
@@ -392,7 +456,7 @@ export const LandingPage: React.FC = () => {
         </SceneErrorBoundary>
       )}
 
-      {/* Stage 1: Video-Inspired Loading Screen */}
+      {/* Stage 1: Loading Screen */}
       <AnimatePresence>
         {stage === 'loading' && (
           <motion.div
@@ -423,7 +487,7 @@ export const LandingPage: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Stage 2: Blueprint Unfold Pill + Skip Button */}
+      {/* Stage 2: Blueprint Unfold Pill */}
       <AnimatePresence>
         {stage === 'unfolding' && (
           <motion.div
@@ -434,7 +498,7 @@ export const LandingPage: React.FC = () => {
             className="fixed bottom-8 inset-x-0 z-40 flex justify-center px-4"
           >
             <div className="glass-panel-strong flex items-center gap-4 rounded-full px-5 py-2.5 border border-cyan-400/35">
-              <span className="font-mono-tech text-[11px] tracking-[0.18em] text-cyan-200">
+              <span className="font-mono-tech text-[11px] tracking-[0.18em] text-cyan-300">
                 {unfoldProgress < 0.5 ? '01 · NEURAL BLUEPRINT' : '02 · SYNAPSE FOLD'}
               </span>
               <div className="h-[2px] w-20 sm:w-28 overflow-hidden rounded-full bg-white/15">
@@ -449,7 +513,7 @@ export const LandingPage: React.FC = () => {
                   setUnfoldProgress(1);
                   setStage('ready');
                 }}
-                className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium text-white transition hover:bg-white/20"
+                className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium hover:bg-white/20"
               >
                 Skip
               </button>
@@ -458,31 +522,33 @@ export const LandingPage: React.FC = () => {
         )}
       </AnimatePresence>
 
-      {/* Stage 3: Editorial Scroll Chapters Overlay */}
+      {/* Stage 3: Client-Impressing Editorial Scroll Chapters Overlay */}
       {stage === 'ready' && viewMode === '3d' && !freeOrbit && (
         <>
-          <div className="pointer-events-none fixed inset-y-0 left-0 z-20 flex items-center px-5 sm:px-10 lg:px-14 max-w-[min(92vw,560px)]">
+          <div className="pointer-events-none fixed inset-y-0 left-0 z-20 flex items-center px-5 sm:px-10 lg:px-14 max-w-[min(92vw,600px)]">
             <AnimatePresence mode="wait">
               <motion.div
                 key={activeChapter.id}
-                initial={{ opacity: 0, y: 22 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -18 }}
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
+                initial={{ opacity: 0, y: 24, scale: 0.98 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -18, scale: 0.98 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="pointer-events-auto"
               >
                 <div className={chapterIndex === 0 ? '' : 'glass-panel-strong rounded-3xl p-6 sm:p-7'}>
-                  <div className="flex items-center gap-3 font-mono-tech text-[11px] tracking-[0.24em] text-cyan-300/90">
-                    <span className="h-px w-6 bg-cyan-400/70" />
+                  <div className="flex items-center gap-3 font-mono-tech text-[11px] tracking-[0.24em] text-sky-700 dark:text-cyan-300/90">
+                    <span className="h-px w-8 bg-gradient-to-r from-cyan-400 to-purple-400" />
                     <span>
                       {activeChapter.num} / 06 · {activeChapter.tag}
                     </span>
                   </div>
 
                   <h1
-                    className={`mt-3 font-editorial font-bold uppercase leading-[1.08] tracking-[0.06em] text-white ${
+                    className={`mt-3 font-editorial font-bold uppercase leading-[1.08] tracking-[0.06em] ${
+                      isLight ? 'text-slate-900' : 'text-white'
+                    } ${
                       chapterIndex === 0
-                        ? 'text-[clamp(2.2rem,1.4rem+3.2vw,4.3rem)] drop-shadow-[0_4px_24px_rgba(34,211,238,0.28)]'
+                        ? 'text-[clamp(2.25rem,1.45rem+3.4vw,4.6rem)] drop-shadow-[0_6px_28px_rgba(34,211,238,0.28)]'
                         : 'text-[clamp(1.65rem,1.2rem+1.8vw,2.75rem)]'
                     }`}
                   >
@@ -491,41 +557,63 @@ export const LandingPage: React.FC = () => {
                     <span className="text-gradient-neural">{activeChapter.italicLine}</span>
                   </h1>
 
-                  <p className="mt-4 text-sm sm:text-[15px] leading-relaxed text-slate-200/90 max-w-md">
+                  <p className={`mt-4 text-sm sm:text-[15px] leading-relaxed max-w-md ${isLight ? 'text-slate-700' : 'text-slate-200/90'}`}>
                     {activeChapter.body}
                   </p>
+
+                  {/* Impressive capability strip on hero */}
+                  {chapterIndex === 0 && (
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {HERO_BADGES.map(({ icon: Icon, label, color }) => (
+                        <span
+                          key={label}
+                          className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold"
+                        >
+                          <Icon className={`h-3.5 w-3.5 ${color}`} />
+                          <span>{label}</span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
                     {chapterIndex === 0 ? (
                       <>
                         <button
                           type="button"
+                          onClick={() => {
+                            continueAsGuest();
+                            navigate('/hub');
+                          }}
+                          className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-[0_0_28px_-4px_rgba(34,211,238,0.85)] transition hover:scale-[1.03]"
+                        >
+                          <Sparkles className="h-4 w-4" />
+                          {user ? 'Enter 3D Hub' : 'Launch Hub Free'}
+                        </button>
+                        <button
+                          type="button"
                           onClick={() => setChapterIndex(1)}
-                          className="glass-panel-strong inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium text-white border border-cyan-400/40 transition hover:bg-cyan-500/20"
+                          className="glass-panel-strong inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium border border-cyan-400/40 transition hover:bg-cyan-500/20"
                         >
                           Explore tour <ArrowDown className="h-3.5 w-3.5" />
                         </button>
                         <button
                           type="button"
                           onClick={() => setFreeOrbit(true)}
-                          className="glass-panel inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium text-slate-100 transition hover:bg-white/10"
+                          className="glass-panel inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium transition hover:bg-white/10"
                         >
-                          <Globe2 className="h-3.5 w-3.5 text-cyan-300" />
+                          <Globe2 className="h-3.5 w-3.5 text-cyan-400" />
                           Free orbit
                         </button>
-                        <Link
-                          to={user ? '/hub' : '/register'}
-                          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-[0_0_24px_-6px_rgba(34,211,238,0.9)] transition hover:brightness-110"
-                        >
-                          <Sparkles className="h-3.5 w-3.5" />
-                          {user ? 'Enter 3D Hub' : 'Launch Hub'}
-                        </Link>
                       </>
                     ) : (
                       <>
                         <Link
-                          to={user ? activeChapter.ctaTo ?? '/hub' : '/register'}
-                          className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:brightness-110"
+                          to={activeChapter.ctaTo ?? '/hub?guest=1'}
+                          onClick={() => {
+                            if (!user) continueAsGuest();
+                          }}
+                          className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:brightness-110"
                         >
                           {activeChapter.ctaLabel ?? 'Open Feature'}
                           <ArrowRight className="h-3.5 w-3.5" />
@@ -534,7 +622,7 @@ export const LandingPage: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setChapterIndex((p) => p + 1)}
-                            className="glass-panel rounded-full px-4 py-2.5 text-xs font-medium text-slate-200 hover:bg-white/10"
+                            className="glass-panel rounded-full px-4 py-2.5 text-xs font-medium hover:bg-white/10"
                           >
                             Next chapter
                           </button>
@@ -543,12 +631,12 @@ export const LandingPage: React.FC = () => {
                     )}
                   </div>
 
-                  <div className="mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-[10px] tracking-[0.2em] text-slate-300/80">
-                    <ShieldCheck className="h-3 w-3 text-cyan-400" />
+                  <div className={`mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-[10px] tracking-[0.2em] ${isLight ? 'text-slate-600' : 'text-slate-300/80'}`}>
+                    <ShieldCheck className="h-3 w-3 text-cyan-500" />
                     {activeChapter.meta.map((m, i) => (
                       <React.Fragment key={m}>
                         <span>{m}</span>
-                        {i < activeChapter.meta.length - 1 && <span className="text-slate-600">·</span>}
+                        {i < activeChapter.meta.length - 1 && <span className="opacity-40">·</span>}
                       </React.Fragment>
                     ))}
                   </div>
@@ -571,12 +659,12 @@ export const LandingPage: React.FC = () => {
                   onClick={() => setChapterIndex(idx)}
                   aria-label={`Chapter ${ch.num}: ${ch.tag}`}
                   className={`flex items-center gap-1.5 rounded-full px-1.5 py-1 font-mono-tech text-[10px] transition ${
-                    active ? 'text-cyan-300 font-semibold' : 'text-slate-400 hover:text-white'
+                    active ? 'text-cyan-400 font-semibold' : 'text-slate-400 hover:text-cyan-300'
                   }`}
                 >
                   <span
                     className={`h-[1.5px] transition-all ${
-                      active ? 'w-3.5 bg-cyan-300' : 'w-1.5 bg-slate-500'
+                      active ? 'w-4 bg-cyan-400' : 'w-1.5 bg-slate-500'
                     }`}
                   />
                   <span>{ch.num}</span>
@@ -586,14 +674,14 @@ export const LandingPage: React.FC = () => {
           </aside>
 
           {/* Bottom-left Scroll Cue */}
-          <div className="fixed bottom-6 left-5 sm:left-10 lg:left-14 z-20 flex items-center gap-2.5 font-mono-tech text-[10px] tracking-[0.26em] text-slate-300/80">
+          <div className="fixed bottom-6 left-5 sm:left-10 lg:left-14 z-20 flex items-center gap-2.5 font-mono-tech text-[10px] tracking-[0.26em] text-slate-400">
             <span className="h-4 w-px bg-cyan-400/70" />
             <button
               type="button"
               onClick={() => setChapterIndex((p) => (p + 1) % CHAPTERS.length)}
-              className="hover:text-cyan-300 transition"
+              className="hover:text-cyan-400 transition"
             >
-              {chapterIndex < CHAPTERS.length - 1 ? 'SCROLL TO EXPLORE' : 'BACK TO CHAPTER 01'}
+              {chapterIndex < CHAPTERS.length - 1 ? 'SCROLL / SWIPE TO EXPLORE' : 'BACK TO CHAPTER 01'}
             </button>
           </div>
         </>
@@ -603,14 +691,14 @@ export const LandingPage: React.FC = () => {
       {freeOrbit && viewMode === '3d' && (
         <div className="fixed bottom-7 inset-x-0 z-30 flex justify-center px-4">
           <div className="glass-panel-strong flex items-center gap-3 rounded-full px-5 py-2.5 border border-cyan-400/45">
-            <Globe2 className="h-4 w-4 text-cyan-300" />
-            <span className="text-xs text-slate-200">
+            <Globe2 className="h-4 w-4 text-cyan-400" />
+            <span className="text-xs">
               Drag to orbit · Scroll to zoom · Click any 3D station
             </span>
             <button
               type="button"
               onClick={() => setFreeOrbit(false)}
-              className="rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30"
+              className="rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/30"
             >
               Exit orbit
             </button>
