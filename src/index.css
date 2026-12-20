@@ -11,8 +11,9 @@
   }
 
   --font-sans: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
-  --font-display: 'UnifrakturMaguntia', 'Instrument Serif', Georgia, serif;
-  --font-editorial: 'UnifrakturMaguntia', 'Instrument Serif', Georgia, serif;
+  --font-display: 'Cinzel Decorative', 'Cormorant Garamond', Georgia, serif;
+  --font-editorial: 'Cinzel Decorative', 'Cormorant Garamond', Georgia, serif;
+  --font-serif-soft: 'Cormorant Garamond', Georgia, serif;
   --font-mono: 'JetBrains Mono', ui-monospace, monospace;
 
   --surface-base-dark: #020617;
@@ -58,10 +59,17 @@
     -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3 {
+  h1 {
     font-family: var(--font-display);
-    font-weight: 400;
-    letter-spacing: 0.015em;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  h2, h3 {
+    font-family: var(--font-serif-soft);
+    font-weight: 700;
+    letter-spacing: 0.04em;
   }
 
   p {

@@ -480,10 +480,10 @@ export const LandingPage: React.FC = () => {
                   </div>
 
                   <h1
-                    className={`mt-3 font-editorial font-normal leading-[1.06] tracking-wide text-white ${
+                    className={`mt-3 font-editorial font-bold uppercase leading-[1.08] tracking-[0.06em] text-white ${
                       chapterIndex === 0
-                        ? 'text-[clamp(2.9rem,1.9rem+4.2vw,5.4rem)] drop-shadow-[0_4px_24px_rgba(34,211,238,0.28)]'
-                        : 'text-[clamp(2rem,1.4rem+2.4vw,3.3rem)]'
+                        ? 'text-[clamp(2.2rem,1.4rem+3.2vw,4.3rem)] drop-shadow-[0_4px_24px_rgba(34,211,238,0.28)]'
+                        : 'text-[clamp(1.65rem,1.2rem+1.8vw,2.75rem)]'
                     }`}
                   >
                     {activeChapter.title}
