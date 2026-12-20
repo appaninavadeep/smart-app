@@ -609,10 +609,19 @@ export const useAppStore = create<AppState>()(
           const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
             redirectTo: `${window.location.origin}/reset-password`,
           });
-          if (error) return { ok: false, error: error.message };
+          if (error) {
+            if (error.message.toLowerCase().includes('rate limit')) {
+              return {
+                ok: false,
+                error:
+                  'Supabase free email limit reached (max ~2–4 emails/hour). Wait 1 hour, OR delete & recreate the user in Supabase Dashboard → Authentication → Users (with Confirm email OFF) for instant access, OR configure custom SMTP.',
+              };
+            }
+            return { ok: false, error: error.message };
+          }
           return {
             ok: true,
-            message: 'Password reset link sent! Open the NEWEST email in your inbox or Spam folder.',
+            message: 'Password reset link sent! Open ONLY the newest email in your inbox or Spam folder.',
           };
         }
         return {
