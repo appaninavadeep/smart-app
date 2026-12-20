@@ -119,6 +119,7 @@ interface AppState {
     notificationsEnabled: boolean;
   }) => Promise<{ ok: boolean; error?: string }>;
   loginUser: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
+  continueAsGuest: () => void;
   loginWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
   sendPhoneOtp: (phone: string) => Promise<{ ok: boolean; error?: string }>;
   verifyPhoneOtp: (phone: string, token: string, fullName?: string) => Promise<{ ok: boolean; error?: string }>;
@@ -335,7 +336,16 @@ export const useAppStore = create<AppState>()(
             password,
             options: { data: { full_name: fullName.trim() } },
           });
-          if (error) return { ok: false, error: error.message };
+          if (error) {
+            if (error.message.toLowerCase().includes('rate limit') || error.message.toLowerCase().includes('security purposes')) {
+              return {
+                ok: false,
+                error:
+                  'Account creation email limit reached. Check your inbox/Spam for the confirmation email already sent — OR turn OFF "Confirm email" in Supabase Dashboard → Authentication → Providers → Email — OR click "Skip Login & Open Instant Guest Mode" below.',
+              };
+            }
+            return { ok: false, error: error.message };
+          }
           if (!data.user) {
             return { ok: false, error: 'Account created — please verify your email before logging in.' };
           }
@@ -499,7 +509,16 @@ export const useAppStore = create<AppState>()(
         const cleanEmail = email.trim().toLowerCase();
         if (isSupabaseConfigured && supabase) {
           const { error } = await supabase.auth.signInWithPassword({ email: cleanEmail, password });
-          if (error) return { ok: false, error: error.message };
+          if (error) {
+            if (error.message.toLowerCase().includes('rate limit') || error.message.toLowerCase().includes('security purposes')) {
+              return {
+                ok: false,
+                error:
+                  'Account creation email limit reached. Check your inbox/Spam for the confirmation email already sent — OR turn OFF "Confirm email" in Supabase Dashboard → Authentication → Providers → Email — OR click "Skip Login & Open Instant Guest Mode" below.',
+              };
+            }
+            return { ok: false, error: error.message };
+          }
           await get().initAuth();
           return { ok: true };
         }
@@ -534,6 +553,35 @@ export const useAppStore = create<AppState>()(
           learned_slugs: s.learnedWords,
           search_history: s.searchHistory,
         });
+      },
+
+      continueAsGuest: () => {
+        const existing = get().user;
+        if (existing) return;
+        const uid = `guest-local`;
+        const now = new Date().toISOString();
+        const profile: UserProfile = {
+          id: uid,
+          full_name: 'Guest Explorer',
+          email: 'guest@local.device',
+          selected_languages: ['en', 'hi', 'kn', 'ml', 'ta', 'te'],
+          daily_reminder_time: '08:00',
+          notifications_enabled: false,
+          push_enabled: false,
+          theme_preference: get().theme,
+          view_mode: get().viewMode,
+          onboarding_completed: true,
+          created_at: now,
+          auth_mode: 'local',
+        };
+        const starter = get().goals.length === 0 ? createStarterGoal(uid) : null;
+        set((s) => ({
+          user: profile,
+          folders: s.folders.length ? s.folders : createInitialFolders(uid),
+          goals: starter ? [starter.goal] : s.goals,
+          dailyTasks: starter ? starter.tasks : s.dailyTasks,
+          authInitialized: true,
+        }));
       },
 
       loginWithGoogle: async () => {

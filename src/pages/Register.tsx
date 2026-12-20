@@ -41,6 +41,7 @@ export const Register: React.FC = () => {
   const navigate = useNavigate();
   const registerUser = useAppStore((s) => s.registerUser);
   const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
+  const continueAsGuest = useAppStore((s) => s.continueAsGuest);
   const sendPhoneOtp = useAppStore((s) => s.sendPhoneOtp);
   const verifyPhoneOtp = useAppStore((s) => s.verifyPhoneOtp);
 
@@ -427,6 +428,17 @@ export const Register: React.FC = () => {
             Sign in
           </Link>
         </p>
+
+        <button
+          type="button"
+          onClick={() => {
+            continueAsGuest();
+            navigate('/hub', { replace: true });
+          }}
+          className="mt-3 w-full rounded-xl border border-emerald-400/35 bg-emerald-500/10 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
+        >
+          Skip Login &amp; Open Instant Guest Mode
+        </button>
       </div>
     </div>
   );
