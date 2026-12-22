@@ -36,7 +36,7 @@ function applyThemeToDocument(theme: ThemePreference) {
   const meta = document.querySelector('meta[name="color-scheme"]');
   if (meta) meta.setAttribute('content', resolved);
   const themeMeta = document.querySelector('meta[name="theme-color"]');
-  if (themeMeta) themeMeta.setAttribute('content', resolved === 'light' ? '#f1f5f9' : '#030712');
+  if (themeMeta) themeMeta.setAttribute('content', resolved === 'light' ? '#e9ebee' : '#141416');
   document.documentElement.classList.toggle('dark', resolved === 'dark');
   document.documentElement.classList.toggle('light', resolved === 'light');
   try {

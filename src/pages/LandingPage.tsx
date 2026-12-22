@@ -176,7 +176,7 @@ export const LandingPage: React.FC = () => {
   const [unfoldProgress, setUnfoldProgress] = useState(0);
   const [chapterIndex, setChapterIndex] = useState(0);
   const [freeOrbit, setFreeOrbit] = useState(false);
-  const [pointer, setPointer] = useState({ x: 35, y: 40 });
+  const auroraRef = useRef<HTMLDivElement | null>(null);
   const touchStartY = useRef<number | null>(null);
 
   useEffect(() => {
@@ -260,13 +260,13 @@ export const LandingPage: React.FC = () => {
       !window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   const fallback2D = (
-    <div className={`relative min-h-dvh overflow-hidden ${isLight ? 'bg-slate-50 text-slate-900' : 'bg-[#020617] text-white'}`}>
+    <div className={`relative min-h-dvh overflow-hidden ${isLight ? 'bg-[#e9ebee] text-zinc-900' : 'bg-[#141416] text-zinc-100'}`}>
       <img
         src="/assets/neural-brain.jpg"
         alt="Glowing blue neural network brain"
-        className={`pointer-events-none fixed inset-0 h-full w-full object-cover ${isLight ? 'opacity-15' : 'opacity-45'}`}
+        className={`pointer-events-none fixed inset-0 h-full w-full object-cover ${isLight ? 'opacity-12' : 'opacity-32'}`}
       />
-      <div className={`pointer-events-none fixed inset-0 bg-gradient-to-b ${isLight ? 'from-white/75 via-sky-50/75 to-white' : 'from-[#020617]/70 via-[#020617]/55 to-[#020617]'}`} />
+      <div className={`pointer-events-none fixed inset-0 bg-gradient-to-b ${isLight ? 'from-white/75 via-zinc-100/75 to-[#e9ebee]' : 'from-[#141416]/75 via-[#18181b]/65 to-[#141416]'}`} />
       <div className="relative z-10 mx-auto max-w-6xl px-5 pt-28 pb-20">
         <span className="font-mono-tech text-xs tracking-[0.28em] text-cyan-500">
           2D FALLBACK MODE · SMART LIFE HUB
@@ -316,13 +316,14 @@ export const LandingPage: React.FC = () => {
   return (
     <div
       onMouseMove={(e) => {
-        setPointer({
-          x: Math.round((e.clientX / window.innerWidth) * 100),
-          y: Math.round((e.clientY / window.innerHeight) * 100),
-        });
+        if (!auroraRef.current) return;
+        const x = Math.round((e.clientX / window.innerWidth) * 100);
+        const y = Math.round((e.clientY / window.innerHeight) * 100);
+        auroraRef.current.style.setProperty('--mx', `${x}%`);
+        auroraRef.current.style.setProperty('--my', `${y}%`);
       }}
       className={`relative h-dvh w-full overflow-hidden select-none ${
-        isLight ? 'bg-[#f4f9ff] text-slate-900' : 'bg-[#020617] text-slate-100'
+        isLight ? 'bg-[#e9ebee] text-zinc-900' : 'bg-[#141416] text-zinc-100'
       }`}
     >
       {/* Top Minimal Editorial Header */}
@@ -378,13 +379,16 @@ export const LandingPage: React.FC = () => {
       ) : (
         <SceneErrorBoundary fallback={<div className="h-dvh overflow-y-auto">{fallback2D}</div>}>
           <div className="absolute inset-0">
-            {/* Cursor-reactive luxury ambient aurora glow */}
+            {/* Cursor-reactive luxury ambient aurora glow (CSS vars — zero React re-renders) */}
             <div
+              ref={auroraRef}
               className="pointer-events-none absolute inset-0 transition-opacity duration-500"
               style={{
+                ['--mx' as string]: '35%',
+                ['--my' as string]: '40%',
                 background: isLight
-                  ? `radial-gradient(620px circle at ${pointer.x}% ${pointer.y}%, rgba(14,165,233,0.18), rgba(168,85,247,0.10) 40%, transparent 72%)`
-                  : `radial-gradient(680px circle at ${pointer.x}% ${pointer.y}%, rgba(34,211,238,0.20), rgba(168,85,247,0.14) 38%, transparent 72%)`,
+                  ? 'radial-gradient(620px circle at var(--mx) var(--my), rgba(14,165,233,0.18), rgba(168,85,247,0.10) 40%, transparent 72%)'
+                  : 'radial-gradient(680px circle at var(--mx) var(--my), rgba(34,211,238,0.20), rgba(168,85,247,0.14) 38%, transparent 72%)',
               }}
             />
 
@@ -401,8 +405,8 @@ export const LandingPage: React.FC = () => {
               dpr={[1, 1.75]}
               gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
             >
-              <color attach="background" args={[isLight ? '#eef6ff' : '#020617']} />
-              <fog attach="fog" args={[isLight ? '#eef6ff' : '#020617', 10, 26]} />
+              <color attach="background" args={[isLight ? '#e9ebee' : '#141416']} />
+              <fog attach="fog" args={[isLight ? '#e9ebee' : '#141416', 10, 26]} />
               <ambientLight intensity={isLight ? 0.8 : 0.45} />
               <pointLight position={[-6, 5, 6]} intensity={2.6} color="#22d3ee" />
               <pointLight position={[6, 4, 5]} intensity={2.2} color="#a855f7" />
@@ -464,7 +468,7 @@ export const LandingPage: React.FC = () => {
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45 }}
-            className="fixed inset-0 z-50 grid place-items-center bg-[#020617]"
+            className="fixed inset-0 z-50 grid place-items-center bg-[#141416]"
           >
             <div className="flex flex-col items-center gap-6 px-6 text-center">
               <div className="grid h-16 w-16 place-items-center rounded-full border border-cyan-400/40 bg-cyan-500/10 shadow-[0_0_40px_-8px_rgba(34,211,238,0.75)]">

@@ -1,10 +1,26 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
+import ttsHandler from './api/tts';
+
+function localApiTtsPlugin(): Plugin {
+  return {
+    name: 'local-api-tts',
+    configureServer(server) {
+      server.middlewares.use('/api/tts', (req, res, next) => {
+        if (req.method === 'POST') {
+          void ttsHandler(req, res);
+          return;
+        }
+        next();
+      });
+    },
+  };
+}
 
 export default defineConfig({
-  plugins: [react(), tailwindcss()],
+  plugins: [react(), tailwindcss(), localApiTtsPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

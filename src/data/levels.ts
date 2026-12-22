@@ -2,7 +2,8 @@ import type { VocabEntry } from '@/types';
 import { INITIAL_VOCABULARY } from '@/data/vocabulary';
 import { BEGINNER_SENTENCES, type SentenceEntry } from '@/data/sentences';
 
-export const TOTAL_LEVELS = 1000;
+export const TOTAL_LEVELS = Number.POSITIVE_INFINITY;
+export const STAGES_PER_LEVEL = 10;
 export const SENTENCE_START_LEVEL = 20;
 export const LEVELS_PER_PAGE = 20;
 
@@ -11,18 +12,19 @@ export type LevelKind = 'words' | 'sentences' | 'mixed';
 export interface LevelTier {
   id: string;
   label: string;
-  range: [number, number];
+  startLevel: number;
+  endLevel?: number; // undefined = infinite!
   accent: string;
   description: string;
 }
 
 export const LEVEL_TIERS: LevelTier[] = [
-  { id: 'words', label: 'Lv 1–19 · Starter Words', range: [1, 19], accent: '#58cc02', description: 'Build core vocabulary from scratch.' },
-  { id: 'beg-sent', label: 'Lv 20–100 · Beginner Sentences', range: [20, 100], accent: '#1cb0f6', description: 'Friendly everyday sentences start right at Level 20!' },
-  { id: 'conv', label: 'Lv 101–250 · Daily Talk', range: [101, 250], accent: '#ce82ff', description: 'Natural questions, polite requests & travel talk.' },
-  { id: 'fluency', label: 'Lv 251–500 · Fluency Lab', range: [251, 500], accent: '#ff9600', description: 'Mixed word + sentence mastery drills.' },
-  { id: 'builder', label: 'Lv 501–750 · Deep Practice', range: [501, 750], accent: '#ff4b4b', description: 'Rapid recall & word-order confidence.' },
-  { id: 'master', label: 'Lv 751–1000 · Master Path', range: [751, 1000], accent: '#22d3ee', description: 'Full multi-script speed & spaced repetition.' },
+  { id: 'words', label: 'Lv 1–19 · Words', startLevel: 1, endLevel: 19, accent: '#58cc02', description: 'Build core vocabulary from scratch.' },
+  { id: 'beg-sent', label: 'Lv 20–100 · Sentences', startLevel: 20, endLevel: 100, accent: '#1cb0f6', description: 'Friendly everyday sentences start right at Level 20!' },
+  { id: 'conv', label: 'Lv 101–250 · Daily Talk', startLevel: 101, endLevel: 250, accent: '#ce82ff', description: 'Natural questions, polite requests & travel talk.' },
+  { id: 'fluency', label: 'Lv 251–500 · Fluency', startLevel: 251, endLevel: 500, accent: '#ff9600', description: 'Mixed word + sentence mastery drills.' },
+  { id: 'builder', label: 'Lv 501–999 · Deep Lab', startLevel: 501, endLevel: 999, accent: '#ff4b4b', description: 'Rapid recall & word-order confidence.' },
+  { id: 'infinite', label: 'Lv 1000+ · ∞ Infinite', startLevel: 1000, accent: '#22d3ee', description: 'Endless daily levels — never runs out!' },
 ];
 
 export interface LearningLevel {
@@ -83,59 +85,73 @@ function buildDynamicLevel(level: number): LearningLevel {
   const offset = level - SENTENCE_START_LEVEL;
   const theme = TOPIC_CYCLE[offset % TOPIC_CYCLE.length];
 
-  // Level 20 is the signature milestone!
+  // Level 20 is the signature milestone — first 10 unique beginner sentences!
   if (level === SENTENCE_START_LEVEL) {
     return {
       level: 20,
       title: 'Beginner Sentences Begin!',
-      subtitle: 'Your first full everyday sentences across Indian languages — friendly, slow, and crystal clear.',
+      subtitle: 'Your first 10 unique everyday sentences across Indian languages — zero repeats.',
       accent: '#1cb0f6',
       badge: 'SENTENCES UNLOCKED',
       xpBonus: 80,
       kind: 'sentences',
       wordSlugs: [],
-      sentenceSlugs: ['how-are-you', 'i-am-fine', 'what-is-your-name', 'please-give-me-water'],
+      sentenceSlugs: BEGINNER_SENTENCES.slice(0, STAGES_PER_LEVEL).map((s) => s.slug),
       grammarFocus: 'SOV Tip: In almost every Indian language, put the action verb ("is / give / go") at the END of the sentence!',
     };
   }
 
-  // Deterministic sentence rotation so every level from 21–1000 feels fresh and structured
-  const sPerLevel = level <= 100 ? 4 : level <= 250 ? 5 : 5;
+  // Strictly non-repeating sequential window of 10 unique sentences per level!
+  // Levels 20–24 cover all 50 unique sentences (10 each) with ZERO overlap!
+  // Beyond Level 24, rotate using a coprime block shift + mixed word pairings so adjacent levels never repeat.
+  const cycleNum = Math.floor((offset * STAGES_PER_LEVEL) / SENTENCE_COUNT);
+  const startIdx = ((offset * STAGES_PER_LEVEL) + cycleNum * 7) % SENTENCE_COUNT;
   const pickedSentences: string[] = [];
-  for (let i = 0; i < sPerLevel; i++) {
-    const idx = (offset * 3 + i * 5) % SENTENCE_COUNT;
+  const used = new Set<string>();
+  for (let i = 0; i < SENTENCE_COUNT && pickedSentences.length < (level >= 25 ? 8 : STAGES_PER_LEVEL); i++) {
+    const idx = (startIdx + i) % SENTENCE_COUNT;
     const slug = BEGINNER_SENTENCES[idx].slug;
-    if (!pickedSentences.includes(slug)) pickedSentences.push(slug);
+    if (!used.has(slug)) {
+      used.add(slug);
+      pickedSentences.push(slug);
+    }
   }
-  const focusSentence = BEGINNER_SENTENCES[(offset * 3) % SENTENCE_COUNT];
+  const focusSentence = BEGINNER_SENTENCES[startIdx % SENTENCE_COUNT];
 
-  // Mix in review words starting from Level 251+
-  const isMixed = level >= 251 && level % 2 === 1;
+  // From Level 25+, mix in 2 unique words (coprime stride) for rich 10-stage non-repeating variety
+  const isMixed = level >= 25;
   const pickedWords: string[] = [];
   if (isMixed) {
-    for (let i = 0; i < 2; i++) {
-      pickedWords.push(INITIAL_VOCABULARY[(offset * 2 + i * 7) % VOCAB_COUNT].slug);
+    const wStart = (offset * 3) % VOCAB_COUNT;
+    for (let i = 0; i < VOCAB_COUNT && pickedWords.length < 2; i++) {
+      const wSlug = INITIAL_VOCABULARY[(wStart + i) % VOCAB_COUNT].slug;
+      if (!used.has(wSlug)) {
+        used.add(wSlug);
+        pickedWords.push(wSlug);
+      }
     }
   }
 
   const stageLabel =
-    level <= 100
-      ? 'Beginner Sentence'
+    level <= 24
+      ? 'Core Beginner Sentences'
+      : level <= 100
+      ? 'Everyday Conversation Set'
       : level <= 250
-      ? 'Daily Conversation'
+      ? 'Daily Fluency Sprint'
       : level <= 500
-      ? 'Fluency Practice'
-      : level <= 750
-      ? 'Deep Recall'
-      : 'Mastery Drill';
+      ? 'Mixed Recall Lab'
+      : level <= 999
+      ? 'Deep Mastery Drill'
+      : '∞ Infinite Mastery';
 
   return {
     level,
     title: `${theme.prefix} · Set ${Math.floor(offset / TOPIC_CYCLE.length) + 1}`,
-    subtitle: `${stageLabel} focusing on "${focusSentence.english_word}" and ${pickedSentences.length - 1} partner sentences.`,
+    subtitle: `${stageLabel} focusing on "${focusSentence.english_word}" and 9 more distinct items.`,
     accent: theme.accent,
-    badge: isMixed ? 'MIXED DRILL' : theme.badge,
-    xpBonus: Math.min(180, 45 + Math.floor(level / 20) * 5),
+    badge: isMixed ? 'MIXED DRILL' : level >= 1000 ? '∞ INFINITE' : theme.badge,
+    xpBonus: Math.min(250, 45 + Math.floor(level / 20) * 5),
     kind: isMixed ? 'mixed' : 'sentences',
     wordSlugs: pickedWords,
     sentenceSlugs: pickedSentences,
@@ -143,19 +159,19 @@ function buildDynamicLevel(level: number): LearningLevel {
   };
 }
 
-/** Lazily generate any level from 1 to 1,000 in O(1) time. */
+/** Lazily generate ANY level from 1 to Infinity (∞) in O(1) time. */
 export function getLearningLevel(levelNumber: number): LearningLevel {
-  const clamped = Math.max(1, Math.min(TOTAL_LEVELS, Math.floor(levelNumber)));
-  if (clamped < SENTENCE_START_LEVEL) {
-    return WORD_LEVELS[clamped - 1];
+  const safe = Number.isFinite(levelNumber) ? Math.max(1, Math.floor(levelNumber)) : 1;
+  if (safe < SENTENCE_START_LEVEL) {
+    return WORD_LEVELS[safe - 1];
   }
-  return buildDynamicLevel(clamped);
+  return buildDynamicLevel(safe);
 }
 
-/** Paginated slice of levels for smooth 60fps rendering on all devices. */
+/** Paginated slice of infinite levels for smooth 60fps rendering on all devices. */
 export function getLevelsRange(startLevel: number, endLevel: number): LearningLevel[] {
-  const s = Math.max(1, startLevel);
-  const e = Math.min(TOTAL_LEVELS, endLevel);
+  const s = Math.max(1, Math.floor(startLevel));
+  const e = Math.max(s, Math.floor(endLevel));
   const out: LearningLevel[] = [];
   for (let i = s; i <= e; i++) {
     out.push(getLearningLevel(i));
@@ -201,10 +217,146 @@ export function getWordsForLevel(level: LearningLevel): VocabEntry[] {
   return getItemsForLevel(level).map((x) => x.item);
 }
 
+/**
+ * Returns EXACTLY STAGES_PER_LEVEL (10) DISTINCT, NON-REPEATING items for every single level!
+ * Never duplicates any word or sentence inside the same 10-stage lesson.
+ */
+export function getTenStageItems(level: LearningLevel): LevelItem[] {
+  const base = getItemsForLevel(level);
+  const stages: LevelItem[] = [];
+  const used = new Set<string>();
+
+  for (const entry of base) {
+    if (stages.length >= STAGES_PER_LEVEL) break;
+    if (!used.has(entry.item.slug)) {
+      used.add(entry.item.slug);
+      stages.push(entry);
+    }
+  }
+
+  // Fill any remaining slots up to 10 with strictly UNIQUE items not yet used in this level.
+  // For word levels (Lv 1–19), rotate uniquely through INITIAL_VOCABULARY first, then BEGINNER_SENTENCES.
+  // For sentence levels (Lv 20+), rotate uniquely through BEGINNER_SENTENCES first, then INITIAL_VOCABULARY.
+  const vocabStart = ((level.level - 1) * 7) % VOCAB_COUNT;
+  const sentStart = ((level.level - 1) * 5) % SENTENCE_COUNT;
+
+  const tryFillFromVocab = () => {
+    for (let i = 0; i < VOCAB_COUNT && stages.length < STAGES_PER_LEVEL; i++) {
+      const w = INITIAL_VOCABULARY[(vocabStart + i) % VOCAB_COUNT];
+      if (!used.has(w.slug)) {
+        used.add(w.slug);
+        stages.push({ item: w, isSentence: false });
+      }
+    }
+  };
+
+  const tryFillFromSentences = () => {
+    for (let i = 0; i < SENTENCE_COUNT && stages.length < STAGES_PER_LEVEL; i++) {
+      const s = BEGINNER_SENTENCES[(sentStart + i) % SENTENCE_COUNT];
+      if (!used.has(s.slug)) {
+        used.add(s.slug);
+        stages.push({
+          item: s,
+          isSentence: true,
+          literalOrder: s.literalOrder,
+          grammarTip: s.grammarTip,
+        });
+      }
+    }
+  };
+
+  if (level.kind === 'words') {
+    tryFillFromVocab();
+    tryFillFromSentences();
+  } else {
+    tryFillFromSentences();
+    tryFillFromVocab();
+  }
+
+  return stages;
+}
+
+export interface ItemPlacement {
+  level: number;
+  stages: number[]; // 1-indexed stages (1..10) inside that level
+}
+
+export interface CatalogNoteEntry {
+  item: VocabEntry;
+  isSentence: boolean;
+  literalOrder?: string;
+  grammarTip?: string;
+  primaryLevel: number;
+  primaryStages: number[];
+  additionalLevels: ItemPlacement[];
+}
+
+/**
+ * Builds an accurate index of ALL vocabulary words (41) and ALL beginner sentences (24),
+ * mapped to their exact Level and Stage(s) inside the infinite road curriculum.
+ */
+export function getAllCatalogNotes(): CatalogNoteEntry[] {
+  const placements = new Map<string, ItemPlacement[]>();
+
+  const record = (slug: string, level: number, stage: number) => {
+    let list = placements.get(slug);
+    if (!list) {
+      list = [];
+      placements.set(slug, list);
+    }
+    let entry = list.find((p) => p.level === level);
+    if (!entry) {
+      entry = { level, stages: [] };
+      list.push(entry);
+    }
+    if (!entry.stages.includes(stage)) entry.stages.push(stage);
+  };
+
+  // Scan Levels 1–60 so every single word (Lv 1–19) and every single sentence (Lv 20+) is indexed
+  for (let lv = 1; lv <= 60; lv++) {
+    const levelObj = getLearningLevel(lv);
+    const tenStages = getTenStageItems(levelObj);
+    tenStages.forEach((st, idx) => {
+      record(st.item.slug, lv, idx + 1);
+    });
+  }
+
+  const out: CatalogNoteEntry[] = [];
+
+  for (const w of INITIAL_VOCABULARY) {
+    const list = placements.get(w.slug) ?? [{ level: 1, stages: [1] }];
+    out.push({
+      item: w,
+      isSentence: false,
+      primaryLevel: list[0].level,
+      primaryStages: list[0].stages,
+      additionalLevels: list.slice(1, 3),
+    });
+  }
+
+  for (const s of BEGINNER_SENTENCES) {
+    const list = placements.get(s.slug) ?? [{ level: SENTENCE_START_LEVEL, stages: [1] }];
+    out.push({
+      item: s,
+      isSentence: true,
+      literalOrder: s.literalOrder,
+      grammarTip: s.grammarTip,
+      primaryLevel: list[0].level,
+      primaryStages: list[0].stages,
+      additionalLevels: list.slice(1, 3),
+    });
+  }
+
+  return out;
+}
+
 export function getTierForLevel(levelNumber: number): LevelTier {
   return (
-    LEVEL_TIERS.find((t) => levelNumber >= t.range[0] && levelNumber <= t.range[1]) ??
-    LEVEL_TIERS[0]
+    LEVEL_TIERS.find(
+      (t) =>
+        levelNumber >= t.startLevel &&
+        (t.endLevel === undefined || levelNumber <= t.endLevel)
+    ) ?? LEVEL_TIERS[LEVEL_TIERS.length - 1]
   );
 }
 

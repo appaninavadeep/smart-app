@@ -18,7 +18,7 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
 
   if (wantsGuest && !user) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#020617] text-slate-200">
+      <div className="grid min-h-dvh place-items-center bg-[var(--bg-base)] text-[var(--fg-primary)]">
         <div className="flex flex-col items-center gap-4">
           <div className="h-12 w-12 rounded-full border-2 border-cyan-400/20 border-t-cyan-400 animate-spin" />
           <p className="font-mono-tech text-xs tracking-[0.25em] text-cyan-300 uppercase">
@@ -31,7 +31,7 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
 
   if (!authInitialized) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[#020617] text-slate-200">
+      <div className="grid min-h-dvh place-items-center bg-[var(--bg-base)] text-[var(--fg-primary)]">
         <div className="flex flex-col items-center gap-4">
           <div className="h-12 w-12 rounded-full border-2 border-cyan-400/20 border-t-cyan-400 animate-spin" />
           <p className="font-mono-tech text-xs tracking-[0.25em] text-cyan-300 uppercase">

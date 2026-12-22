@@ -9,6 +9,7 @@ import {
   Moon,
   Sun,
   Trash2,
+  Volume2,
 } from 'lucide-react';
 import { AppShell } from '@/components/navigation/AppShell';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -21,6 +22,14 @@ import {
   subscribeWebPush,
 } from '@/utils/notifications';
 import { isPushConfigured, isSupabaseConfigured } from '@/services/supabase';
+import {
+  getVerbaConfig,
+  pingVerbaEndpoint,
+  saveVerbaConfig,
+  VERBA_DEMO_URL,
+  type VerbaGender,
+} from '@/services/verbaTts';
+import { testAudioOutput } from '@/utils/speech';
 
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
@@ -44,6 +53,11 @@ export const Settings: React.FC = () => {
   const [notifPerm, setNotifPerm] = useState(getNotificationPermissionState());
   const [message, setMessage] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
+
+  const [verbaUrl, setVerbaUrl] = useState(() => getVerbaConfig().endpointUrl);
+  const [verbaGender, setVerbaGender] = useState<VerbaGender>(() => getVerbaConfig().gender);
+  const [verbaEnabled, setVerbaEnabled] = useState(() => getVerbaConfig().enabled);
+  const [verbaTesting, setVerbaTesting] = useState(false);
 
   const notify = (msg: string) => {
     setMessage(msg);
@@ -215,6 +229,97 @@ export const Settings: React.FC = () => {
                 }`}
               >
                 <Layers className="h-4 w-4" /> 2D Fast Mode
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Voice & Verba-TTS-Indic-Zero Settings */}
+        <div className="glass-panel rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
+              <Volume2 className="h-4 w-4 text-emerald-400" /> Voice &amp; Verba-TTS-Indic-Zero
+            </h2>
+            <a
+              href={VERBA_DEMO_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="text-xs text-cyan-300 hover:underline"
+            >
+              Official Verba-TTS Demo ↗
+            </a>
+          </div>
+          <p className="text-xs text-slate-300 leading-relaxed">
+            Pick your preferred <strong>Female</strong> or <strong>Male</strong> native voice across all languages (automatically selects matching Verba-TTS voices like <code>kn_f</code>/<code>kn_m</code>, <code>hi_f</code>/<code>hi_m</code>, and Neural browser voices).
+          </p>
+
+          <div className="grid grid-cols-2 gap-2">
+            {(['f', 'm'] as VerbaGender[]).map((g) => (
+              <button
+                key={g}
+                type="button"
+                onClick={() => {
+                  setVerbaGender(g);
+                  saveVerbaConfig({ gender: g });
+                  notify(`Switched native pronunciation voice to ${g === 'f' ? 'Female' : 'Male'}.`);
+                }}
+                className={`rounded-xl border py-2.5 text-xs font-semibold transition ${
+                  verbaGender === g
+                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                    : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                }`}
+              >
+                {g === 'f' ? 'Female Native Voice' : 'Male Native Voice'}
+              </button>
+            ))}
+          </div>
+
+          <div className="space-y-2 pt-2 border-t border-white/10">
+            <div className="flex items-center justify-between text-xs">
+              <label htmlFor="verba-endpoint" className="text-slate-300 font-medium">
+                Self-hosted Verba-TTS-Indic-Zero URL (optional)
+              </label>
+              <label className="inline-flex items-center gap-1.5 cursor-pointer text-slate-300">
+                <input
+                  type="checkbox"
+                  checked={verbaEnabled}
+                  onChange={(e) => {
+                    setVerbaEnabled(e.target.checked);
+                    saveVerbaConfig({ enabled: e.target.checked });
+                  }}
+                  className="accent-emerald-400"
+                />
+                Enabled
+              </label>
+            </div>
+            <input
+              id="verba-endpoint"
+              type="url"
+              value={verbaUrl}
+              onChange={(e) => setVerbaUrl(e.target.value)}
+              placeholder="https://your-verba-server/tts (or set VITE_VERBA_TTS_URL in .env)"
+              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-xs text-white"
+            />
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={verbaTesting}
+                onClick={async () => {
+                  saveVerbaConfig({ endpointUrl: verbaUrl.trim(), enabled: Boolean(verbaUrl.trim()), gender: verbaGender });
+                  setVerbaEnabled(Boolean(verbaUrl.trim()));
+                  if (!verbaUrl.trim()) {
+                    testAudioOutput();
+                    notify('Using built-in native browser voice. Tip: Open in Microsoft Edge for natural Neural Indian voices!');
+                    return;
+                  }
+                  setVerbaTesting(true);
+                  const res = await pingVerbaEndpoint(verbaUrl);
+                  notify(res.message);
+                  setVerbaTesting(false);
+                }}
+                className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-2 text-xs font-semibold text-emerald-200 disabled:opacity-50"
+              >
+                {verbaTesting ? 'Testing...' : 'Save & Test Voice'}
               </button>
             </div>
           </div>
