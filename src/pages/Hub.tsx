@@ -22,6 +22,7 @@ import {
   VaultStation,
 } from '@/components/3d/HubObjects';
 import { SceneErrorBoundary } from '@/components/common/SceneErrorBoundary';
+import { SoapBubbleSurface } from '@/components/soap-bubble';
 import { useAppStore } from '@/stores/useAppStore';
 import { computeStreak, todayKey } from '@/utils/planner';
 
@@ -75,66 +76,62 @@ export const Hub: React.FC = () => {
 
   const quickCards = (
     <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-      <Link
-        to="/planner"
-        className="glass-panel-strong rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-cyan-400/50 group"
-      >
-        <div className="flex items-center justify-between">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-cyan-500/15 text-cyan-300">
-            <CalendarCheck2 className="h-5 w-5" />
+      <Link to="/planner" className="group block">
+        <SoapBubbleSurface radius={18} interactive={0.3} className="p-4 h-full transition group-hover:-translate-y-0.5">
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-cyan-500/15 text-cyan-300">
+              <CalendarCheck2 className="h-5 w-5" />
+            </div>
+            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-cyan-300" />
           </div>
-          <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-cyan-300" />
-        </div>
-        <p className="mt-3 font-display text-sm font-semibold text-white">Smart Planner</p>
-        <p className="mt-0.5 text-xs text-slate-400">
-          {activeGoals} active goal{activeGoals === 1 ? '' : 's'} · {todayTasks.length} today
-        </p>
+          <p className="relative z-10 mt-3 font-display text-sm font-semibold text-white">Smart Planner</p>
+          <p className="relative z-10 mt-0.5 text-xs text-slate-400">
+            {activeGoals} active goal{activeGoals === 1 ? '' : 's'} · {todayTasks.length} today
+          </p>
+        </SoapBubbleSurface>
       </Link>
 
-      <Link
-        to="/language"
-        className="glass-panel-strong rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-purple-400/50 group"
-      >
-        <div className="flex items-center justify-between">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-purple-500/15 text-purple-300">
-            <Globe2 className="h-5 w-5" />
+      <Link to="/language" className="group block">
+        <SoapBubbleSurface radius={18} interactive={0.3} className="p-4 h-full transition group-hover:-translate-y-0.5">
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-purple-500/15 text-purple-300">
+              <Globe2 className="h-5 w-5" />
+            </div>
+            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-purple-300" />
           </div>
-          <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-purple-300" />
-        </div>
-        <p className="mt-3 font-display text-sm font-semibold text-white">Language Matrix</p>
-        <p className="mt-0.5 text-xs text-slate-400">
-          {learnedWords.length} words learned · {user?.selected_languages.length ?? 4} langs
-        </p>
+          <p className="relative z-10 mt-3 font-display text-sm font-semibold text-white">Language Matrix</p>
+          <p className="relative z-10 mt-0.5 text-xs text-slate-400">
+            {learnedWords.length} words learned · {user?.selected_languages.length ?? 4} langs
+          </p>
+        </SoapBubbleSurface>
       </Link>
 
-      <Link
-        to="/scanner"
-        className="glass-panel-strong rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-blue-400/50 group"
-      >
-        <div className="flex items-center justify-between">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/15 text-blue-300">
-            <Camera className="h-5 w-5" />
+      <Link to="/scanner" className="group block">
+        <SoapBubbleSurface radius={18} interactive={0.3} className="p-4 h-full transition group-hover:-translate-y-0.5">
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-blue-500/15 text-blue-300">
+              <Camera className="h-5 w-5" />
+            </div>
+            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-300" />
           </div>
-          <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-blue-300" />
-        </div>
-        <p className="mt-3 font-display text-sm font-semibold text-white">Camera Scanner</p>
-        <p className="mt-0.5 text-xs text-slate-400">Scan &amp; export crisp A4 PDFs</p>
+          <p className="relative z-10 mt-3 font-display text-sm font-semibold text-white">Camera Scanner</p>
+          <p className="relative z-10 mt-0.5 text-xs text-slate-400">Scan &amp; export crisp A4 PDFs</p>
+        </SoapBubbleSurface>
       </Link>
 
-      <Link
-        to="/vault"
-        className="glass-panel-strong rounded-2xl p-4 transition hover:-translate-y-0.5 hover:border-emerald-400/50 group"
-      >
-        <div className="flex items-center justify-between">
-          <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300">
-            <FolderLock className="h-5 w-5" />
+      <Link to="/vault" className="group block">
+        <SoapBubbleSurface radius={18} interactive={0.3} className="p-4 h-full transition group-hover:-translate-y-0.5">
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="grid h-9 w-9 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300">
+              <FolderLock className="h-5 w-5" />
+            </div>
+            <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-300" />
           </div>
-          <ArrowRight className="h-4 w-4 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-emerald-300" />
-        </div>
-        <p className="mt-3 font-display text-sm font-semibold text-white">Document Vault</p>
-        <p className="mt-0.5 text-xs text-slate-400">
-          {documents.length} private file{documents.length === 1 ? '' : 's'} stored
-        </p>
+          <p className="relative z-10 mt-3 font-display text-sm font-semibold text-white">Document Vault</p>
+          <p className="relative z-10 mt-0.5 text-xs text-slate-400">
+            {documents.length} private file{documents.length === 1 ? '' : 's'} stored
+          </p>
+        </SoapBubbleSurface>
       </Link>
     </div>
   );

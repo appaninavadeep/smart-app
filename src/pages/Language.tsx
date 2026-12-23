@@ -1,6 +1,12 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  SoapBubbleButton,
+  SoapBubbleIconButton,
+  SoapBubbleSearch,
+  SoapBubbleSurface,
+} from '@/components/soap-bubble';
+import {
   Award,
   BookOpen,
   Check,
@@ -351,80 +357,82 @@ export const Language: React.FC = () => {
         const spKey = `${word.id}-${lang.code}`;
         const isSpeaking = speakingKey === spKey;
         return (
-          <div
+          <SoapBubbleSurface
             key={lang.code}
-            className="rounded-2xl border-2 border-b-4 lm-card p-4 flex flex-col justify-between gap-2.5 shadow-sm"
+            radius={18}
+            interactive={0.25}
+            className="p-4 flex flex-col justify-between gap-2.5"
           >
-            <div className="flex items-center justify-between gap-2">
+            <div className="relative z-10 flex items-center justify-between gap-2">
               <span className="text-[11px] font-bold uppercase tracking-wider" style={{ color: lang.accent }}>
                 {lang.name}
               </span>
-              <button
-                type="button"
+              <SoapBubbleIconButton
+                aria-label={`Edit ${lang.name} translation`}
                 title="Edit translation"
                 onClick={() => {
                   setCorrectionTarget({ word, lang: lang.code });
                   setCorrNative(tr?.native_script ?? '');
                   setCorrTranslit(tr?.transliteration ?? '');
                 }}
-                className="rounded-lg p-1 text-slate-500 hover:bg-white/10 hover:text-slate-200"
+                className="h-7 w-7 text-slate-400 hover:text-white"
               >
                 <Edit3 className="h-3.5 w-3.5" />
-              </button>
+              </SoapBubbleIconButton>
             </div>
 
             {tr ? (
-              <>
+              <div className="relative z-10 space-y-2.5">
                 <p dir={lang.dir ?? 'ltr'} className="text-3xl font-bold leading-snug break-words">
                   {tr.native_script}
                 </p>
                 {/* English Caption below every word */}
-                <div className="rounded-xl border lm-card-alt px-3 py-2">
+                <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
                   <p className="text-[10px] uppercase tracking-wider lm-muted">English Caption</p>
                   <p className="text-sm font-bold text-[#0284c7] dark:text-[#49c0f8]">{tr.transliteration}</p>
                   <p className="text-[11px] lm-muted">{word.english_word}</p>
                 </div>
                 {/* Voice Assistant below every word */}
                 <div className="flex items-center gap-2 pt-0.5">
-                  <button
-                    type="button"
+                  <SoapBubbleButton
                     onClick={() => handleSpeak(tr.native_script, lang.code, spKey, 0.92, tr.transliteration)}
-                    className={`flex-1 inline-flex items-center justify-center gap-1.5 rounded-full border px-3 py-2 text-xs font-bold transition ${
-                      isSpeaking
-                        ? 'bg-emerald-500/25 border-emerald-400/50 text-emerald-300'
-                        : 'lm-pill hover:border-white/25'
+                    className={`flex-1 h-9 px-3 text-xs font-bold ${
+                      isSpeaking ? 'text-emerald-300' : 'text-[var(--fg-primary)]'
                     }`}
                   >
-                    <Volume2 className={`h-4 w-4 ${isSpeaking ? 'animate-pulse text-emerald-400' : ''}`} style={!isSpeaking ? { color: lang.accent } : undefined} />
-                    {isSpeaking ? 'Speaking...' : 'Speak'}
-                  </button>
-                  <button
-                    type="button"
+                    <span className="inline-flex items-center justify-center gap-1.5">
+                      <Volume2 className={`h-4 w-4 ${isSpeaking ? 'animate-pulse text-emerald-400' : ''}`} style={!isSpeaking ? { color: lang.accent } : undefined} />
+                      {isSpeaking ? 'Speaking...' : 'Speak'}
+                    </span>
+                  </SoapBubbleButton>
+                  <SoapBubbleIconButton
+                    aria-label={`Slow pronunciation in ${lang.name}`}
                     title="Slow pronunciation"
                     onClick={() => handleSpeak(tr.native_script, lang.code, spKey, 0.62, tr.transliteration)}
-                    className="inline-flex items-center justify-center rounded-full border lm-pill px-2.5 py-2 text-emerald-500 dark:text-emerald-300 hover:border-white/25"
+                    className="h-9 w-9 text-emerald-400"
                   >
                     <Turtle className="h-4 w-4" />
-                  </button>
+                  </SoapBubbleIconButton>
                 </div>
-              </>
+              </div>
             ) : (
-              <div className="rounded-xl border border-dashed border-[var(--lm-border)] p-4 text-center">
+              <div className="relative z-10 rounded-xl border border-dashed border-[var(--lm-border)] p-4 text-center">
                 <p className="text-xs lm-muted">No {lang.name} word yet</p>
-                <button
-                  type="button"
+                <SoapBubbleButton
                   onClick={() => {
                     setCorrectionTarget({ word, lang: lang.code });
                     setCorrNative('');
                     setCorrTranslit('');
                   }}
-                  className="mt-1.5 inline-flex items-center gap-1 text-xs font-bold text-[#0284c7] dark:text-[#49c0f8]"
+                  className="mt-2 h-8 px-3 text-xs font-bold text-[#0284c7] dark:text-[#49c0f8]"
                 >
-                  <Plus className="h-3.5 w-3.5" /> Add
-                </button>
+                  <span className="inline-flex items-center gap-1">
+                    <Plus className="h-3.5 w-3.5" /> Add
+                  </span>
+                </SoapBubbleButton>
               </div>
             )}
-          </div>
+          </SoapBubbleSurface>
         );
       })}
     </div>
@@ -2027,34 +2035,32 @@ export const Language: React.FC = () => {
             {/* ---------- 6. SIMULTANEOUS TRANSLATOR MATRIX (<= 6 Indian Languages) ---------- */}
             {section === 'matrix' && (
               <div className="space-y-5">
-                <div className="rounded-2xl border-2 lm-card p-4 space-y-3 shadow-sm">
-                  <div className="relative">
-                    <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[#0284c7] dark:text-[#49c0f8]" />
-                    <input
-                      type="search"
+                <SoapBubbleSurface radius={18} className="p-4 space-y-3">
+                  <div className="relative z-10">
+                    <SoapBubbleSearch
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
                       placeholder="Search any word in English or Indian script (Water, Hello, Book, Home...)"
-                      className="w-full rounded-xl border-2 lm-card-alt py-2.5 pl-11 pr-4 text-sm focus:border-[#49c0f8] focus:outline-none"
+                      aria-label="Search vocabulary word"
+                      className="w-full"
                     />
                   </div>
-                  <div className="flex flex-wrap gap-1.5">
+                  <div className="relative z-10 flex flex-wrap gap-1.5">
                     {suggestions.map((v) => (
-                      <button
+                      <SoapBubbleButton
                         key={v.id}
-                        type="button"
                         onClick={() => setSelectedWord(v)}
-                        className={`rounded-full px-3 py-1 text-xs font-bold border transition ${
+                        className={`h-7 px-3 text-xs font-semibold ${
                           selectedWord.id === v.id
-                            ? 'lm-card-active border-[#49c0f8]'
-                            : 'lm-card-alt'
+                            ? 'text-cyan-300'
+                            : 'text-slate-300'
                         }`}
                       >
                         {v.english_word}
-                      </button>
+                      </SoapBubbleButton>
                     ))}
                   </div>
-                </div>
+                </SoapBubbleSurface>
 
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
@@ -2161,36 +2167,35 @@ export const Language: React.FC = () => {
               </div>
             </div>
 
-            {/* Iconic Green + Blue Stacked Buttons Card (matching video f_01!) */}
-            <div className="rounded-2xl border-2 lm-card p-4 space-y-3 shadow-sm">
-              <h3 className="font-display text-sm font-extrabold">
+            {/* Main Action Buttons — Soap Bubble UI */}
+            <SoapBubbleSurface radius={20} className="p-4 space-y-3">
+              <h3 className="relative z-10 font-display text-sm font-extrabold">
                 Unlimited Free Learning — No Limits!
               </h3>
-              <button
-                type="button"
-                onClick={() => startLevel(getLearningLevel(unlockedLevel))}
-                className="w-full rounded-full border border-emerald-400/40 bg-emerald-500/20 py-2.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300 hover:bg-emerald-500/30"
-              >
-                Start Level {unlockedLevel} / ∞
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  setSection('learn');
-                  jumpToLevel(SENTENCE_START_LEVEL);
-                }}
-                className="w-full rounded-xl border-b-4 border-[#9333ea] bg-[#ce82ff] py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:brightness-105"
-              >
-                Jump to Lv {SENTENCE_START_LEVEL} Sentences
-              </button>
-              <button
-                type="button"
-                onClick={() => setShowLangManager((v) => !v)}
-                className="w-full rounded-xl border-b-4 border-[#1899d6] bg-[#1cb0f6] py-2.5 text-xs font-extrabold uppercase tracking-wider text-white hover:brightness-105"
-              >
-                Choose Languages ({activeLanguages.length}/6)
-              </button>
-            </div>
+              <div className="relative z-10 space-y-3">
+                <SoapBubbleButton
+                  onClick={() => startLevel(getLearningLevel(unlockedLevel))}
+                  className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-emerald-300"
+                >
+                  Start Level {unlockedLevel} / ∞
+                </SoapBubbleButton>
+                <SoapBubbleButton
+                  onClick={() => {
+                    setSection('learn');
+                    jumpToLevel(SENTENCE_START_LEVEL);
+                  }}
+                  className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-purple-200"
+                >
+                  Jump to Lv {SENTENCE_START_LEVEL} Sentences
+                </SoapBubbleButton>
+                <SoapBubbleButton
+                  onClick={() => setShowLangManager((v) => !v)}
+                  className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-cyan-200"
+                >
+                  Choose Languages ({activeLanguages.length}/6)
+                </SoapBubbleButton>
+              </div>
+            </SoapBubbleSurface>
           </aside>
         </div>
       </div>

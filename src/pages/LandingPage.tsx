@@ -28,6 +28,11 @@ import {
   VaultStation,
 } from '@/components/3d/HubObjects';
 import { SceneErrorBoundary } from '@/components/common/SceneErrorBoundary';
+import {
+  SoapBubbleButton,
+  SoapBubbleIconButton,
+  SoapBubbleSurface,
+} from '@/components/soap-bubble';
 import { useAppStore } from '@/stores/useAppStore';
 
 interface Chapter {
@@ -260,13 +265,13 @@ export const LandingPage: React.FC = () => {
       !window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   const fallback2D = (
-    <div className={`relative min-h-dvh overflow-hidden ${isLight ? 'bg-[#e9ebee] text-zinc-900' : 'bg-[#141416] text-zinc-100'}`}>
+    <div className={`relative min-h-dvh overflow-hidden ${isLight ? 'bg-[#F4EFE6] text-[#17281E]' : 'bg-transparent text-[#E0D0B0]'}`}>
       <img
         src="/assets/neural-brain.jpg"
         alt="Glowing blue neural network brain"
-        className={`pointer-events-none fixed inset-0 h-full w-full object-cover ${isLight ? 'opacity-12' : 'opacity-32'}`}
+        className={`pointer-events-none fixed inset-0 h-full w-full object-cover ${isLight ? 'opacity-8 grayscale' : 'opacity-10 grayscale'}`}
       />
-      <div className={`pointer-events-none fixed inset-0 bg-gradient-to-b ${isLight ? 'from-white/75 via-zinc-100/75 to-[#e9ebee]' : 'from-[#141416]/75 via-[#18181b]/65 to-[#141416]'}`} />
+      <div className={`pointer-events-none fixed inset-0 bg-gradient-to-b ${isLight ? 'from-[#F4EFE6]/88 via-[#F4EFE6]/80 to-[#F4EFE6]' : 'from-[#17281E]/75 via-[#17281E]/60 to-[#122018]/90'}`} />
       <div className="relative z-10 mx-auto max-w-6xl px-5 pt-28 pb-20">
         <span className="font-mono-tech text-xs tracking-[0.28em] text-cyan-500">
           2D FALLBACK MODE · SMART LIFE HUB
@@ -323,52 +328,55 @@ export const LandingPage: React.FC = () => {
         auroraRef.current.style.setProperty('--my', `${y}%`);
       }}
       className={`relative h-dvh w-full overflow-hidden select-none ${
-        isLight ? 'bg-[#e9ebee] text-zinc-900' : 'bg-[#141416] text-zinc-100'
+        isLight ? 'bg-[#F4EFE6] text-[#17281E]' : 'bg-transparent text-[#E0D0B0]'
       }`}
     >
-      {/* Top Minimal Editorial Header */}
+      {/* Top Soap Bubble Header */}
       <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 sm:px-8 pt-safe h-16">
-        <Link to="/" className="flex items-center gap-2.5 glass-panel rounded-full px-3.5 py-1.5">
-          <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-md" />
-          <span className="font-display text-xs font-bold tracking-[0.16em]">
-            SMART LIFE <span className="text-cyan-400">HUB</span>
-          </span>
-        </Link>
+        <SoapBubbleSurface radius={9999} className="flex items-center gap-2.5 px-3.5 py-1.5">
+          <Link to="/" className="relative z-10 flex items-center gap-2.5">
+            <img src="/icons/icon.svg" alt="" className="h-5 w-5 rounded-sm" />
+            <span className="font-display text-xs font-bold tracking-[0.12em] text-[var(--fg-primary)]">
+              SMART LIFE <span className="text-sky-600 dark:text-cyan-400">HUB</span>
+            </span>
+          </Link>
+        </SoapBubbleSurface>
 
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <SoapBubbleIconButton
             onClick={() => setTheme(isLight ? 'dark' : 'light')}
             aria-label="Toggle light and dark theme"
-            className="glass-panel rounded-full p-2 transition hover:border-cyan-400/50"
+            className="h-9 w-9"
           >
-            {isLight ? <Moon className="h-3.5 w-3.5 text-indigo-600" /> : <Sun className="h-3.5 w-3.5 text-amber-300" />}
-          </button>
-          <button
-            type="button"
+            {isLight ? <Moon className="h-3.5 w-3.5 text-slate-700" /> : <Sun className="h-3.5 w-3.5 text-amber-300" />}
+          </SoapBubbleIconButton>
+          <SoapBubbleButton
             onClick={() => setViewMode(viewMode === '3d' ? '2d' : '3d')}
-            className="glass-panel flex items-center gap-1.5 rounded-full px-3 py-1.5 font-mono-tech text-[11px] text-sky-700 dark:text-cyan-200 transition hover:border-cyan-400/50"
+            className="h-9 px-3 font-mono-tech text-[11px] font-semibold text-sky-700 dark:text-cyan-200"
           >
-            {viewMode === '3d' ? <Layers className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}
-            <span>{viewMode === '3d' ? '2D' : '3D'}</span>
-          </button>
-          <Link
-            to={user ? '/hub' : '/login'}
-            className="glass-panel rounded-full px-4 py-1.5 text-xs font-medium transition hover:border-cyan-400/50"
+            <span className="inline-flex items-center gap-1.5">
+              {viewMode === '3d' ? <Layers className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}
+              <span>{viewMode === '3d' ? '2D' : '3D'}</span>
+            </span>
+          </SoapBubbleButton>
+          <SoapBubbleButton
+            onClick={() => navigate(user ? '/hub' : '/login')}
+            className="h-9 px-4 text-xs font-semibold text-[var(--fg-primary)]"
           >
             {user ? 'Open Hub' : 'Sign In'}
-          </Link>
+          </SoapBubbleButton>
           {!user && (
-            <button
-              type="button"
+            <SoapBubbleButton
               onClick={() => {
                 continueAsGuest();
                 navigate('/hub');
               }}
-              className="btn-shimmer hidden sm:inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 px-4 py-1.5 text-xs font-semibold text-white shadow-[0_0_24px_-6px_rgba(34,211,238,0.9)] transition hover:brightness-110"
+              className="hidden sm:inline-flex h-9 px-4 text-xs font-bold text-cyan-200"
             >
-              Try Free <ArrowRight className="h-3.5 w-3.5" />
-            </button>
+              <span className="inline-flex items-center gap-1.5">
+                Try Free <ArrowRight className="h-3.5 w-3.5" />
+              </span>
+            </SoapBubbleButton>
           )}
         </div>
       </header>
@@ -387,8 +395,8 @@ export const LandingPage: React.FC = () => {
                 ['--mx' as string]: '35%',
                 ['--my' as string]: '40%',
                 background: isLight
-                  ? 'radial-gradient(620px circle at var(--mx) var(--my), rgba(14,165,233,0.18), rgba(168,85,247,0.10) 40%, transparent 72%)'
-                  : 'radial-gradient(680px circle at var(--mx) var(--my), rgba(34,211,238,0.20), rgba(168,85,247,0.14) 38%, transparent 72%)',
+                  ? 'radial-gradient(620px circle at var(--mx) var(--my), rgba(24,24,27,0.08), transparent 68%)'
+                  : 'radial-gradient(680px circle at var(--mx) var(--my), rgba(212,212,216,0.09), transparent 68%)',
               }}
             />
 
@@ -396,7 +404,7 @@ export const LandingPage: React.FC = () => {
               src="/assets/neural-brain.jpg"
               alt=""
               className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${
-                isLight ? 'opacity-12 mix-blend-multiply' : 'opacity-30 mix-blend-screen'
+                isLight ? 'opacity-10 mix-blend-multiply grayscale' : 'opacity-14 mix-blend-screen grayscale'
               }`}
             />
 
@@ -468,21 +476,21 @@ export const LandingPage: React.FC = () => {
             initial={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.45 }}
-            className="fixed inset-0 z-50 grid place-items-center bg-[#141416]"
+            className="fixed inset-0 z-50 grid place-items-center bg-[#17281E]"
           >
             <div className="flex flex-col items-center gap-6 px-6 text-center">
-              <div className="grid h-16 w-16 place-items-center rounded-full border border-cyan-400/40 bg-cyan-500/10 shadow-[0_0_40px_-8px_rgba(34,211,238,0.75)]">
+              <div className="grid h-16 w-16 place-items-center rounded-sm border border-[#D8C098]/40 bg-[#1D3126]">
                 <img src="/icons/icon.svg" alt="" className="h-9 w-9" />
               </div>
               <div className="w-64">
-                <div className="h-[2px] w-full overflow-hidden rounded-full bg-white/10">
+                <div className="h-[1px] w-full overflow-hidden bg-[#D8C098]/20">
                   <div
-                    className="h-full bg-gradient-to-r from-cyan-400 via-blue-400 to-purple-400 transition-all duration-150"
+                    className="h-full bg-[#D8C098] transition-all duration-150"
                     style={{ width: `${loadProgress}%` }}
                   />
                 </div>
-                <div className="mt-3 flex items-center justify-between font-mono-tech text-[11px] tracking-[0.22em] text-slate-300">
-                  <span>LOADING NEURAL ENGINE</span>
+                <div className="mt-3 flex items-center justify-between font-mono-tech text-[10px] tracking-[0.22em] text-[#D0C8B0]">
+                  <span>LOADING WORKSPACE</span>
                   <span className="text-cyan-300">{loadProgress}%</span>
                 </div>
               </div>
@@ -539,21 +547,21 @@ export const LandingPage: React.FC = () => {
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="pointer-events-auto"
               >
-                <div className={chapterIndex === 0 ? '' : 'glass-panel-strong rounded-3xl p-6 sm:p-7'}>
-                  <div className="flex items-center gap-3 font-mono-tech text-[11px] tracking-[0.24em] text-sky-700 dark:text-cyan-300/90">
-                    <span className="h-px w-8 bg-gradient-to-r from-cyan-400 to-purple-400" />
+                <div className={chapterIndex === 0 ? '' : 'glass-panel-strong rounded-md p-6 sm:p-7'}>
+                  <div className="flex items-center gap-3 font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-[#505038] dark:text-[#D8C098]">
+                    <span className="h-px w-8 bg-[#505038] dark:bg-[#D8C098]" />
                     <span>
                       {activeChapter.num} / 06 · {activeChapter.tag}
                     </span>
                   </div>
 
                   <h1
-                    className={`mt-3 font-editorial font-bold uppercase leading-[1.08] tracking-[0.06em] ${
-                      isLight ? 'text-slate-900' : 'text-white'
+                    className={`mt-4 font-display font-semibold leading-[1.06] tracking-[-0.01em] ${
+                      isLight ? 'text-[#17281E]' : 'text-[#E0D0B0]'
                     } ${
                       chapterIndex === 0
-                        ? 'text-[clamp(2.25rem,1.45rem+3.4vw,4.6rem)] drop-shadow-[0_6px_28px_rgba(34,211,238,0.28)]'
-                        : 'text-[clamp(1.65rem,1.2rem+1.8vw,2.75rem)]'
+                        ? 'text-[clamp(2.5rem,1.6rem+3.8vw,5rem)]'
+                        : 'text-[clamp(1.85rem,1.3rem+2vw,3rem)]'
                     }`}
                   >
                     {activeChapter.title}
@@ -561,67 +569,72 @@ export const LandingPage: React.FC = () => {
                     <span className="text-gradient-neural">{activeChapter.italicLine}</span>
                   </h1>
 
-                  <p className={`mt-4 text-sm sm:text-[15px] leading-relaxed max-w-md ${isLight ? 'text-slate-700' : 'text-slate-200/90'}`}>
+                  <p className={`mt-4 text-sm sm:text-[15px] leading-[1.7] max-w-md ${isLight ? 'text-[#2C3E34]' : 'text-[#D0C8B0]'}`}>
                     {activeChapter.body}
                   </p>
 
                   {/* Impressive capability strip on hero */}
                   {chapterIndex === 0 && (
                     <div className="mt-5 flex flex-wrap gap-2">
-                      {HERO_BADGES.map(({ icon: Icon, label, color }) => (
+                      {HERO_BADGES.map(({ icon: Icon, label }) => (
                         <span
                           key={label}
-                          className="glass-panel inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-semibold"
+                          className="glass-panel inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--fg-body)]"
                         >
-                          <Icon className={`h-3.5 w-3.5 ${color}`} />
+                          <Icon className="h-3 w-3 text-[#505038] dark:text-[#D8C098]" />
                           <span>{label}</span>
                         </span>
                       ))}
                     </div>
                   )}
 
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
+                  <div className="mt-7 flex flex-wrap items-center gap-3">
                     {chapterIndex === 0 ? (
                       <>
-                        <button
-                          type="button"
+                        <SoapBubbleButton
                           onClick={() => {
                             continueAsGuest();
                             navigate('/hub');
                           }}
-                          className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 via-blue-600 to-purple-600 px-6 py-2.5 text-xs sm:text-sm font-semibold text-white shadow-[0_0_28px_-4px_rgba(34,211,238,0.85)] transition hover:scale-[1.03]"
+                          className="h-11 px-6 text-xs sm:text-sm font-bold text-white"
                         >
-                          <Sparkles className="h-4 w-4" />
-                          {user ? 'Enter 3D Hub' : 'Launch Hub Free'}
-                        </button>
-                        <button
-                          type="button"
+                          <span className="inline-flex items-center gap-2">
+                            <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
+                            {user ? 'Enter 3D Hub' : 'Launch Hub Free'}
+                          </span>
+                        </SoapBubbleButton>
+                        <SoapBubbleButton
                           onClick={() => setChapterIndex(1)}
-                          className="glass-panel-strong inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs sm:text-sm font-medium border border-cyan-400/40 transition hover:bg-cyan-500/20"
+                          className="h-11 px-5 text-xs sm:text-sm font-semibold text-slate-200"
                         >
-                          Explore tour <ArrowDown className="h-3.5 w-3.5" />
-                        </button>
-                        <button
-                          type="button"
+                          <span className="inline-flex items-center gap-2">
+                            Explore tour <ArrowDown className="h-3.5 w-3.5" />
+                          </span>
+                        </SoapBubbleButton>
+                        <SoapBubbleButton
                           onClick={() => setFreeOrbit(true)}
-                          className="glass-panel inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs sm:text-sm font-medium transition hover:bg-white/10"
+                          className="h-11 px-4 text-xs sm:text-sm font-semibold text-slate-200"
                         >
-                          <Globe2 className="h-3.5 w-3.5 text-cyan-400" />
-                          Free orbit
-                        </button>
+                          <span className="inline-flex items-center gap-2">
+                            <Globe2 className="h-3.5 w-3.5 text-cyan-300" />
+                            Free orbit
+                          </span>
+                        </SoapBubbleButton>
                       </>
                     ) : (
                       <>
-                        <Link
-                          to={activeChapter.ctaTo ?? '/hub?guest=1'}
+                        <SoapBubbleButton
                           onClick={() => {
                             if (!user) continueAsGuest();
+                            navigate(activeChapter.ctaTo ?? '/hub?guest=1');
                           }}
-                          className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-purple-600 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white transition hover:brightness-110"
+                          className="h-11 px-5 text-xs sm:text-sm font-bold text-cyan-200"
                         >
-                          {activeChapter.ctaLabel ?? 'Open Feature'}
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Link>
+                          <span className="inline-flex items-center gap-2">
+                            {activeChapter.ctaLabel ?? 'Open Feature'}
+                            <ArrowRight className="h-3.5 w-3.5" />
+                          </span>
+                        </SoapBubbleButton>
                         {chapterIndex < CHAPTERS.length - 1 && (
                           <button
                             type="button"
@@ -662,13 +675,13 @@ export const LandingPage: React.FC = () => {
                   type="button"
                   onClick={() => setChapterIndex(idx)}
                   aria-label={`Chapter ${ch.num}: ${ch.tag}`}
-                  className={`flex items-center gap-1.5 rounded-full px-1.5 py-1 font-mono-tech text-[10px] transition ${
-                    active ? 'text-cyan-400 font-semibold' : 'text-slate-400 hover:text-cyan-300'
+                  className={`flex items-center gap-1.5 rounded-sm px-1.5 py-1 font-mono-tech text-[10px] transition ${
+                    active ? 'text-[#D8C098] font-semibold' : 'text-[#A39B84] hover:text-[#E0D0B0]'
                   }`}
                 >
                   <span
                     className={`h-[1.5px] transition-all ${
-                      active ? 'w-4 bg-cyan-400' : 'w-1.5 bg-slate-500'
+                      active ? 'w-4 bg-[#D8C098]' : 'w-1.5 bg-[#505038]'
                     }`}
                   />
                   <span>{ch.num}</span>
@@ -678,8 +691,8 @@ export const LandingPage: React.FC = () => {
           </aside>
 
           {/* Bottom-left Scroll Cue */}
-          <div className="fixed bottom-6 left-5 sm:left-10 lg:left-14 z-20 flex items-center gap-2.5 font-mono-tech text-[10px] tracking-[0.26em] text-slate-400">
-            <span className="h-4 w-px bg-cyan-400/70" />
+          <div className="fixed bottom-6 left-5 sm:left-10 lg:left-14 z-20 flex items-center gap-2.5 font-mono-tech text-[10px] tracking-[0.26em] text-[#A39B84]">
+            <span className="h-4 w-px bg-[#D8C098]/70" />
             <button
               type="button"
               onClick={() => setChapterIndex((p) => (p + 1) % CHAPTERS.length)}

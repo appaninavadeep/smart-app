@@ -23,6 +23,7 @@ import {
 } from '@/types/tts';
 import { convertAudioBlobToWav, synthesizeSpeech, TtsRequestError } from '@/services/ttsService';
 import { speakText } from '@/utils/speech';
+import { SoapBubbleSlider } from '@/components/soap-bubble';
 import { saveVerbaConfig } from '@/services/verbaTts';
 import type { LanguageCode } from '@/types';
 
@@ -379,18 +380,20 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
               {speed.toFixed(2)}×
             </output>
           </span>
-          <div className="flex items-center gap-2 rounded-2xl border lm-card-alt px-3.5 py-2.5">
+          <div className="flex items-center gap-3 rounded-2xl border lm-card-alt px-3.5 py-2.5">
             <span className="font-mono-tech text-[10px] lm-muted">{MIN_TTS_SPEED}</span>
-            <input
-              type="range"
-              min={MIN_TTS_SPEED}
-              max={MAX_TTS_SPEED}
-              step={0.05}
-              value={speed}
-              onChange={(e) => setSpeed(Number(e.target.value))}
-              aria-label="Playback speed"
-              className="flex-1 accent-emerald-400"
-            />
+            <div className="flex-1">
+              <SoapBubbleSlider
+                min={MIN_TTS_SPEED}
+                max={MAX_TTS_SPEED}
+                step={0.05}
+                value={speed}
+                onValueChange={(val) => setSpeed(val)}
+                from="#22d3ee"
+                to="#a855f7"
+                aria-label="Playback speed"
+              />
+            </div>
             <span className="font-mono-tech text-[10px] lm-muted">{MAX_TTS_SPEED}</span>
           </div>
         </label>

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LandingPage } from '@/pages/LandingPage';
 import { Login } from '@/pages/Login';
@@ -16,6 +16,8 @@ import { Profile } from '@/pages/Profile';
 import { Settings } from '@/pages/Settings';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { PwaInstallPrompt } from '@/components/common/PwaInstallPrompt';
+import { TopographicBackground } from '@/components/common/TopographicBackground';
+import { BubbleThemeProvider } from '@/components/common/BubbleThemeProvider';
 import { useAppStore } from '@/stores/useAppStore';
 import { registerServiceWorker } from '@/utils/notifications';
 
@@ -24,6 +26,15 @@ const queryClient = new QueryClient({
     queries: { staleTime: 60_000, retry: 1 },
   },
 });
+
+const RouteFade: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { pathname } = useLocation();
+  return (
+    <div key={pathname} className="route-fade-enter min-h-dvh">
+      {children}
+    </div>
+  );
+};
 
 export function App() {
   const initAuth = useAppStore((s) => s.initAuth);
@@ -35,8 +46,12 @@ export function App() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <Routes>
+      <BubbleThemeProvider>
+        <TopographicBackground />
+        <div className="relative z-10 min-h-dvh">
+          <BrowserRouter>
+            <RouteFade>
+              <Routes>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -107,9 +122,12 @@ export function App() {
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-        <PwaInstallPrompt />
-      </BrowserRouter>
+              </Routes>
+            </RouteFade>
+            <PwaInstallPrompt />
+          </BrowserRouter>
+        </div>
+      </BubbleThemeProvider>
     </QueryClientProvider>
   );
 }

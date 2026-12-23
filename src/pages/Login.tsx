@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
 import { isSupabaseConfigured } from '@/services/supabase';
+import { SoapBubbleButton, SoapBubbleSurface } from '@/components/soap-bubble';
 
 const loginSchema = z.object({
   email: z.string().email('Enter a valid email address'),
@@ -117,15 +118,16 @@ export const Login: React.FC = () => {
       <img
         src="/assets/neural-brain.jpg"
         alt=""
-        className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-28 mix-blend-screen"
+        className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-8 grayscale"
       />
-      <div className="pointer-events-none fixed inset-0 bg-gradient-to-br from-[#020617]/80 via-[#020617]/65 to-[#0b112e]/90" />
+      <div className="pointer-events-none fixed inset-0 bg-[#090d14]/75" />
 
-      <div className="relative z-10 w-full max-w-md glass-panel-strong rounded-3xl p-7 sm:p-9 neon-border-cyan">
+      <SoapBubbleSurface radius={24} className="relative z-10 w-full max-w-md p-7 sm:p-9">
+        <div className="relative z-10">
         <Link to="/" className="flex items-center gap-2.5 justify-center">
-          <img src="/icons/icon.svg" alt="" className="h-9 w-9 rounded-xl" />
-          <span className="font-display text-lg font-bold tracking-wider text-white">
-            SMART LIFE <span className="text-cyan-400">HUB</span>
+          <img src="/icons/icon.svg" alt="" className="h-8 w-8 rounded-md" />
+          <span className="font-display text-lg font-bold tracking-[0.06em] text-white">
+            Smart Life <span className="text-cyan-400">Hub</span>
           </span>
         </Link>
 
@@ -135,27 +137,28 @@ export const Login: React.FC = () => {
         </div>
 
         {/* Google Account Sign-In */}
-        <button
-          type="button"
+        <SoapBubbleButton
           onClick={async () => {
             setAuthError(null);
             const res = await loginWithGoogle();
             if (!res.ok) setAuthError(res.error ?? 'Google sign-in failed.');
           }}
-          className="mt-5 w-full flex items-center justify-center gap-2.5 rounded-xl border border-white/20 bg-white/10 py-2.5 text-sm font-medium text-white transition hover:bg-white/15"
+          className="mt-5 w-full h-11 text-xs font-semibold text-white"
         >
-          <GoogleIcon />
-          Continue with Google
-        </button>
+          <span className="inline-flex items-center justify-center gap-2.5">
+            <GoogleIcon />
+            Continue with Google
+          </span>
+        </SoapBubbleButton>
 
-        <div className="my-4 flex items-center gap-3 text-[11px] text-slate-500">
-          <div className="h-px flex-1 bg-white/10" />
+        <div className="my-4 flex items-center gap-3 text-[11px] uppercase tracking-[0.12em] text-[#A39B84]">
+          <div className="h-px flex-1 bg-[#D8C098]/20" />
           <span>or</span>
-          <div className="h-px flex-1 bg-white/10" />
+          <div className="h-px flex-1 bg-[#D8C098]/20" />
         </div>
 
         {/* Email / Phone Switcher */}
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-slate-950/60 p-1 border border-white/10">
+        <div className="grid grid-cols-2 gap-1 rounded-sm bg-[#122018] p-1 border border-[#D8C098]/20">
           <button
             type="button"
             onClick={() => {
@@ -163,8 +166,8 @@ export const Login: React.FC = () => {
               setAuthError(null);
               setInfoMsg(null);
             }}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-              mode === 'email' ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/35' : 'text-slate-400 hover:text-white'
+            className={`flex items-center justify-center gap-1.5 rounded-sm py-2 text-[11px] font-medium uppercase tracking-[0.1em] transition ${
+              mode === 'email' ? 'bg-[#D8C098] text-[#17281E]' : 'text-[#A39B84] hover:text-[#E0D0B0]'
             }`}
           >
             <Mail className="h-3.5 w-3.5" /> Email
@@ -176,8 +179,8 @@ export const Login: React.FC = () => {
               setAuthError(null);
               setInfoMsg(null);
             }}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-              mode === 'phone' ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/35' : 'text-slate-400 hover:text-white'
+            className={`flex items-center justify-center gap-1.5 rounded-sm py-2 text-[11px] font-medium uppercase tracking-[0.1em] transition ${
+              mode === 'phone' ? 'bg-[#D8C098] text-[#17281E]' : 'text-[#A39B84] hover:text-[#E0D0B0]'
             }`}
           >
             <Phone className="h-3.5 w-3.5" /> Phone OTP
@@ -346,17 +349,17 @@ export const Login: React.FC = () => {
           </Link>
         </p>
 
-        <button
-          type="button"
+        <SoapBubbleButton
           onClick={() => {
             continueAsGuest();
             navigate('/hub', { replace: true });
           }}
-          className="mt-3 w-full rounded-xl border border-emerald-400/35 bg-emerald-500/10 py-2.5 text-xs font-semibold text-emerald-200 transition hover:bg-emerald-500/20"
+          className="mt-3 w-full h-10 text-xs font-semibold text-emerald-300"
         >
           Continue as Guest (No Login / Instant Access)
-        </button>
-      </div>
+        </SoapBubbleButton>
+        </div>
+      </SoapBubbleSurface>
     </div>
   );
 };
