@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Bell,
@@ -11,6 +11,7 @@ import {
   Pause,
   Play,
   Plus,
+  Search,
   Target,
   Trash2,
   TrendingUp,
@@ -40,6 +41,12 @@ import {
 } from '@/utils/planner';
 import { showLocalNotification } from '@/utils/notifications';
 import type { Goal } from '@/types';
+import { WorkspaceStudio } from '@/components/planner/WorkspaceStudio';
+import { DatabaseStudio } from '@/components/planner/DatabaseStudio';
+import { TaskManager } from '@/components/planner/TaskManager';
+import { TemplateGallery } from '@/components/planner/TemplateGallery';
+import { FocusAiPanel } from '@/components/planner/FocusAiPanel';
+import { GlobalSearchModal } from '@/components/planner/GlobalSearchModal';
 
 const PRESETS = [
   { title: 'Complete 500-Page Book', total: 500, unit: 'pages', days: 30 },
@@ -65,7 +72,19 @@ export const Planner: React.FC = () => {
   const logGoalProgress = useAppStore((s) => s.logGoalProgress);
   const toggleTaskComplete = useAppStore((s) => s.toggleTaskComplete);
 
-  const [tab, setTab] = useState<'overview' | 'calendar' | 'history'>('overview');
+  const [tab, setTab] = useState<'calendar' | 'history' | 'workspace' | 'databases' | 'tasks' | 'templates' | 'focus'>('workspace');
+  const [searchOpen, setSearchOpen] = useState(false);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
   const [showCreate, setShowCreate] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Goal | null>(null);
   const [progressInputs, setProgressInputs] = useState<Record<string, string>>({});
@@ -215,7 +234,17 @@ export const Planner: React.FC = () => {
               Daily Target = Ceiling(Remaining Units / Remaining Days) — dynamically recalculated whenever you work ahead or miss a day.
             </p>
           </div>
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="plan-surface inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-indigo-400/50"
+              title="Search Workspace (Ctrl+K)"
+            >
+              <Search className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
+              Search
+              <kbd className="hidden sm:inline rounded border border-white/15 px-1 text-[9px] text-[var(--fg-secondary)]">Ctrl K</kbd>
+            </button>
             <button
               type="button"
               onClick={sendReminderPreview}
@@ -274,9 +303,13 @@ export const Planner: React.FC = () => {
         </div>
 
         {/* Tab Bar */}
-        <div className="plan-surface inline-flex rounded-xl p-1 gap-1">
+        <div className="plan-surface inline-flex flex-wrap rounded-xl p-1 gap-1">
           {[
-            { id: 'overview', label: 'Goals & Targets' },
+            { id: 'workspace', label: 'Workspace & Notes' },
+            { id: 'databases', label: 'Databases' },
+            { id: 'tasks', label: 'Tasks' },
+            { id: 'templates', label: 'Templates' },
+            { id: 'focus', label: 'Focus & AI' },
             { id: 'calendar', label: 'Calendar View' },
             { id: 'history', label: 'Progress History' },
           ].map((t) => (
@@ -295,245 +328,17 @@ export const Planner: React.FC = () => {
           ))}
         </div>
 
-        {/* OVERVIEW TAB */}
-        {tab === 'overview' && (
-          <div className="space-y-6">
-            {/* Workload Chart */}
-            <div className="plan-surface rounded-3xl p-5">
-              <h2 className="font-display text-sm font-semibold text-[var(--fg-primary)] mb-4">
-                Daily Workload Forecast vs Completed
-              </h2>
-              <div className="h-56 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
-                    <CartesianGrid stroke={resolvedDark ? 'rgba(148,163,184,0.14)' : 'rgba(79,70,229,0.12)'} strokeDasharray="3 3" />
-                    <XAxis dataKey="day" stroke={resolvedDark ? '#94a3b8' : '#475569'} fontSize={11} />
-                    <YAxis stroke={resolvedDark ? '#94a3b8' : '#475569'} fontSize={11} />
-                    <Tooltip
-                      contentStyle={{
-                        backgroundColor: resolvedDark ? 'rgba(11,16,40,0.95)' : 'rgba(255,255,255,0.98)',
-                        border: resolvedDark ? '1px solid rgba(129,140,248,0.4)' : '1px solid rgba(79,70,229,0.28)',
-                        color: resolvedDark ? '#f8fafc' : '#0f172a',
-                        borderRadius: '12px',
-                        fontSize: '12px',
-                      }}
-                    />
-                    <Bar dataKey="target" name="Target" fill={resolvedDark ? '#818cf8' : '#4f46e5'} radius={[6, 6, 0, 0]} />
-                    <Bar dataKey="completed" name="Completed" fill={resolvedDark ? '#c084fc' : '#9333ea'} radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            </div>
-
-            {/* Goal Cards */}
-            {goals.length === 0 ? (
-              <div className="plan-surface rounded-3xl p-12 text-center">
-                <Target className="mx-auto h-10 w-10 text-indigo-500/80" />
-                <h3 className="mt-3 font-display text-lg font-semibold text-[var(--fg-primary)]">
-                  No goals created yet
-                </h3>
-                <p className="mt-1 text-sm text-[var(--fg-secondary)]">
-                  Add a book, course, or exam target and let Smart Life Hub divide it into daily milestones.
-                </p>
-                <button
-                  type="button"
-                  onClick={() => setShowCreate(true)}
-                  className="mt-5 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white"
-                >
-                  Create your first goal
-                </button>
-              </div>
-            ) : (
-              <div className="grid gap-4 lg:grid-cols-2">
-                {goals.map((goal) => {
-                  const health = analyzeGoalHealth(goal, today);
-                  const todayTask = dailyTasks.find((t) => t.goal_id === goal.id && t.task_date === today);
-                  const futureSlice = dailyTasks
-                    .filter((t) => t.goal_id === goal.id && t.task_date >= today)
-                    .slice(0, 5);
-                  return (
-                    <div
-                      key={goal.id}
-                      className={`plan-surface rounded-3xl p-5 flex flex-col gap-4 ${
-                        health.isImpossibleWarning ? 'border-amber-400/55' : ''
-                      }`}
-                    >
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap">
-                            <h3 className="font-display text-lg font-bold text-[var(--fg-primary)] truncate">
-                              {goal.title}
-                            </h3>
-                            <span
-                              className={`rounded-full px-2 py-0.5 font-mono-tech text-[10px] uppercase font-semibold ${
-                                goal.status === 'completed'
-                                  ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300'
-                                  : goal.status === 'paused'
-                                  ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                                  : 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300'
-                              }`}
-                            >
-                              {goal.status}
-                            </span>
-                          </div>
-                          {goal.description && (
-                            <p className="mt-1 text-xs text-[var(--fg-secondary)] line-clamp-2">{goal.description}</p>
-                          )}
-                        </div>
-                        <div className="flex items-center gap-1 shrink-0">
-                          {goal.status !== 'completed' && (
-                            <button
-                              type="button"
-                              onClick={() =>
-                                updateGoal(goal.id, {
-                                  status: goal.status === 'paused' ? 'active' : 'paused',
-                                })
-                              }
-                              title={goal.status === 'paused' ? 'Resume goal' : 'Pause goal'}
-                              className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-black/5 dark:hover:bg-white/10"
-                            >
-                              {goal.status === 'paused' ? (
-                                <Play className="h-4 w-4 text-emerald-600 dark:text-emerald-300" />
-                              ) : (
-                                <Pause className="h-4 w-4 text-amber-600 dark:text-amber-300" />
-                              )}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => setDeleteTarget(goal)}
-                            title="Delete goal"
-                            className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-rose-500/15 hover:text-rose-600 dark:hover:text-rose-300"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </button>
-                        </div>
-                      </div>
-
-                      {health.warningMessage && (
-                        <div className="rounded-xl border border-amber-500/40 bg-amber-500/12 p-3 text-xs text-amber-900 dark:text-amber-200 flex flex-col gap-2">
-                          <div className="flex items-start gap-2">
-                            <AlertTriangle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600 dark:text-amber-300" />
-                            <span>{health.warningMessage}</span>
-                          </div>
-                          <button
-                            type="button"
-                            onClick={() =>
-                              updateGoal(goal.id, { deadline: health.suggestedRevisedDeadline })
-                            }
-                            className="self-start rounded-lg bg-amber-500/20 px-3 py-1 text-[11px] font-semibold text-amber-900 dark:text-amber-200 hover:bg-amber-500/30"
-                          >
-                            Apply revised deadline ({formatReadableDate(health.suggestedRevisedDeadline)})
-                          </button>
-                        </div>
-                      )}
-
-                      {/* Progress Bar */}
-                      <div>
-                        <div className="flex items-center justify-between text-xs mb-1.5">
-                          <span className="text-[var(--fg-secondary)]">
-                            <strong className="text-[var(--fg-primary)]">{goal.completed_workload}</strong> / {goal.total_workload} {goal.unit_type}
-                          </span>
-                          <span className="font-mono-tech font-semibold text-indigo-600 dark:text-indigo-300">{health.percentComplete}%</span>
-                        </div>
-                        <div className="h-2.5 w-full rounded-full bg-indigo-950/10 dark:bg-white/10 overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-gradient-to-r from-indigo-500 via-violet-500 to-purple-500 transition-all duration-300"
-                            style={{ width: `${health.percentComplete}%` }}
-                          />
-                        </div>
-                      </div>
-
-                      {/* Stats Grid */}
-                      <div className="grid grid-cols-3 gap-2 text-center">
-                        <div className="rounded-xl plan-subsurface p-2.5">
-                          <p className="text-[10px] text-[var(--fg-secondary)]">Today&apos;s Target</p>
-                          <p className="font-display text-base font-bold text-indigo-700 dark:text-indigo-300">
-                            {todayTask?.target_amount ?? health.dailyTarget} {goal.unit_type}
-                          </p>
-                        </div>
-                        <div className="rounded-xl plan-subsurface p-2.5">
-                          <p className="text-[10px] text-[var(--fg-secondary)]">Remaining</p>
-                          <p className="font-display text-base font-bold text-[var(--fg-primary)]">
-                            {health.remainingUnits} {goal.unit_type}
-                          </p>
-                        </div>
-                        <div className="rounded-xl plan-subsurface p-2.5">
-                          <p className="text-[10px] text-[var(--fg-secondary)]">Days Left</p>
-                          <p className="font-display text-base font-bold text-purple-700 dark:text-purple-300">
-                            {health.daysRemaining}
-                          </p>
-                        </div>
-                      </div>
-
-                      {/* Upcoming 5-day micro-plan showing dynamic recalculation */}
-                      {futureSlice.length > 0 && goal.status === 'active' && (
-                        <div className="flex flex-wrap gap-1.5">
-                          {futureSlice.map((t) => (
-                            <div
-                              key={t.id}
-                              className={`rounded-lg border px-2 py-1 font-mono-tech text-[10px] font-medium ${
-                                t.status === 'completed'
-                                  ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-200'
-                                  : t.task_date === today
-                                  ? 'border-indigo-500/45 bg-indigo-500/15 text-indigo-700 dark:text-indigo-200'
-                                  : 'plan-subsurface text-[var(--fg-secondary)]'
-                              }`}
-                            >
-                              {t.task_date === today ? 'Today' : t.task_date.slice(5)}: {t.target_amount}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-
-                      {/* Quick Log Progress Input */}
-                      {goal.status === 'active' && health.remainingUnits > 0 && (
-                        <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--plan-border)]">
-                          <input
-                            type="number"
-                            min={1}
-                            max={health.remainingUnits}
-                            placeholder={`Add ${goal.unit_type} (e.g. 40)`}
-                            value={progressInputs[goal.id] ?? ''}
-                            onChange={(e) =>
-                              setProgressInputs((p) => ({ ...p, [goal.id]: e.target.value }))
-                            }
-                            className="flex-1 min-w-[130px] rounded-xl border border-[var(--plan-border)] bg-white dark:bg-slate-950/60 px-3 py-2 text-xs text-[var(--fg-primary)] focus:border-indigo-500 focus:outline-none"
-                          />
-                          <button
-                            type="button"
-                            onClick={() => handleLogUnits(goal)}
-                            className="rounded-xl bg-indigo-500/15 border border-indigo-500/40 px-3.5 py-2 text-xs font-semibold text-indigo-700 dark:text-indigo-200 hover:bg-indigo-500/25"
-                          >
-                            Log Progress
-                          </button>
-                          {todayTask && todayTask.status !== 'completed' && (
-                            <button
-                              type="button"
-                              onClick={() => toggleTaskComplete(todayTask.id)}
-                              className="rounded-xl bg-emerald-500/15 border border-emerald-500/40 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-200 hover:bg-emerald-500/25"
-                            >
-                              Mark Today Done
-                            </button>
-                          )}
-                        </div>
-                      )}
-
-                      <div className="flex items-center justify-between text-[11px] text-[var(--fg-secondary)]">
-                        <span className="inline-flex items-center gap-1">
-                          <CalendarDays className="h-3.5 w-3.5" /> Deadline: {formatReadableDate(goal.deadline)}
-                        </span>
-                        <span className="inline-flex items-center gap-1">
-                          <Clock className="h-3.5 w-3.5" /> {goal.daily_reminder_time}
-                        </span>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+        {/* NEW MODULAR NOTION-INSPIRED WORKSPACE TABS */}
+        {tab === 'workspace' && <WorkspaceStudio onNotify={showToast} />}
+        {tab === 'databases' && <DatabaseStudio onNotify={showToast} />}
+        {tab === 'tasks' && <TaskManager onNotify={showToast} />}
+        {tab === 'templates' && (
+          <TemplateGallery
+            onUseTemplate={() => setTab('workspace')}
+            onNotify={showToast}
+          />
         )}
+        {tab === 'focus' && <FocusAiPanel onNotify={showToast} />}
 
         {/* CALENDAR TAB */}
         {tab === 'calendar' && (
@@ -826,6 +631,12 @@ export const Planner: React.FC = () => {
           </div>
         </div>
       )}
+
+      <GlobalSearchModal
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        onNavigateTab={(nextTab) => setTab(nextTab === 'overview' ? 'tasks' : nextTab)}
+      />
 
       <ConfirmDialog
         open={Boolean(deleteTarget)}

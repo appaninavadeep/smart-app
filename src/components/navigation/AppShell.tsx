@@ -306,7 +306,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
                 `relative z-10 flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
                   isActive
                     ? 'bg-sky-500/20 dark:bg-cyan-400/20 text-sky-700 dark:text-cyan-200'
-                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white'
+                    : 'text-slate-800 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white'
                 }`
               }
             >
