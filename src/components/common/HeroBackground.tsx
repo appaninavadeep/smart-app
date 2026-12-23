@@ -5,7 +5,7 @@ interface HeroBackgroundProps {
   containerRef?: React.RefObject<HTMLElement | null>;
 }
 
-// Multilingual alphabet matrix: English, Telugu, Hindi, Kannada, Tamil, Malayalam, Bengali, Gujarati, Punjabi, Urdu, Japanese, Korean, Cyrillic
+// Indian languages alphabet matrix: Telugu, Hindi, Kannada, Tamil, Malayalam, Bengali/Assamese, Gujarati, Punjabi, Odia, Urdu + English
 const CHARS = Array.from(
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ' +
   'అఆఇఈఉఊఎఏఐఒఓకఖగఘచజటడతదధనపబభమయరలవశసహ' +
@@ -16,10 +16,8 @@ const CHARS = Array.from(
   'অআইঈউঊএঐওঔকখগঘচজটডতদধনপবভমযরলশসহ' +
   'અઆઇઈઉઊએઐઓઔકખગઘચજટડતદધનપબભમયરલવશસહ' +
   'ਅਆਇਈਉਊਏਐਓਔਕਖਗਘਚਜਟਡਤਦਧਨਪਬਭਮਯਰਲਵਸਹ' +
-  'ابپتٹجچحخدڈرزژسشصضطظعغفقکگلمنوہی' +
-  'アイウエオカキクケコサシスセソタチツテトナニヌネノ' +
-  '가나다라마바사아자차카타파하' +
-  'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩ'
+  'ଅଆଇଈଉଊଏଐଓଔକଖଗଘଚଜଟଡତଦଧନପବଭମଯରଲଶସହ' +
+  'ابپتٹجچحخدڈرزژسشصضطظعغفقکگلمنوہی'
 );
 // Strict 3-color 60-30-10 palette: Dominant #070c14 (60%), Secondary #e6ebf2 (30%), Accent #61dca3 (10%)
 const PALETTE = ['#e6ebf2', '#e6ebf2', '#61dca3'] as const;

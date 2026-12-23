@@ -32,16 +32,17 @@ import { useAppStore } from '@/stores/useAppStore';
 const HERO_EN_TITLE = 'Smart Life';
 
 const CYCLE_LANGS: Array<{ code: MatrixLangCode; label: string; scramble: string }> = [
-  { code: 'en', label: 'English', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789' },
+  { code: 'en', label: 'English', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' },
   { code: 'te', label: 'Telugu', scramble: 'అఆఇఈఉఊఎఏఐఒఓऔకఖగఘచఛజటఠడతథదధనపబభమయరలవశసహ' },
   { code: 'hi', label: 'Hindi', scramble: 'अआइईउऊएऐओऔकखगघचछजटठडतथदधनपबभमयरलवशसह' },
   { code: 'kn', label: 'Kannada', scramble: 'ಅಆಇಈಉಊಎಏಐಒಓಔಕಖಗಘಚಛಜಟಠಡತಥದಧನಪಬಭಮಯರಲವಶಸಹ' },
   { code: 'ta', label: 'Tamil', scramble: 'அஆஇஈஉஊஎஏஐஒஓஔகஙசஞடணதநபமயரலவழளறன' },
   { code: 'ml', label: 'Malayalam', scramble: 'അആഇഈഉഊഎഏഐഒഓഔകഖഗഘചഛജടഠഡതഥദധനപബഭമയരലവശസഹ' },
-  { code: 'fr', label: 'French', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÊÀÇÔÙ' },
-  { code: 'es', label: 'Spanish', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚ' },
-  { code: 'de', label: 'German', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜß' },
-  { code: 'ja', label: 'Japanese', scramble: 'アイウエオカキクケコサシスセソタチツテトナニヌネノ' },
+  { code: 'bn', label: 'Bengali', scramble: 'অআইঈউঊএঐওঔকখগঘচছজটঠডতথদধনপবভমযরলশসহ' },
+  { code: 'mr', label: 'Marathi', scramble: 'अआइईउऊएऐओऔकखगघचछजटठडतथदधनपबभमयरलवशसळ' },
+  { code: 'gu', label: 'Gujarati', scramble: 'અઆઇઈઉઊએઐઓઔકખગઘચછજટઠડતથદધનપબભમયરલવશસહ' },
+  { code: 'pa', label: 'Punjabi', scramble: 'ਅਆਇਈਉਊਏਐਓਔਕਖਗਘਚਛਜਟਠਡਤਥਦਧਨਪਬਭਮਯਰਲਵਸਹ' },
+  { code: 'ur', label: 'Urdu', scramble: 'ابپتٹجچحخدڈرزژسشصضطظعغفقکگلمنوہی' },
 ];
 
 const HERO_BADGES = [
