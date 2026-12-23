@@ -205,33 +205,6 @@ export const Settings: React.FC = () => {
             </div>
           </div>
 
-          <div>
-            <p className="text-xs text-slate-300 mb-2">Hub Rendering Mode</p>
-            <div className="grid grid-cols-2 gap-2">
-              <button
-                type="button"
-                onClick={() => setViewMode('3d')}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-medium transition ${
-                  viewMode === '3d'
-                    ? 'border-purple-400 bg-purple-500/20 text-purple-200'
-                    : 'border-white/10 bg-white/5 text-slate-300'
-                }`}
-              >
-                <Box className="h-4 w-4" /> 3D Interactive Mode
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewMode('2d')}
-                className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-medium transition ${
-                  viewMode === '2d'
-                    ? 'border-purple-400 bg-purple-500/20 text-purple-200'
-                    : 'border-white/10 bg-white/5 text-slate-300'
-                }`}
-              >
-                <Layers className="h-4 w-4" /> 2D Fast Mode
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Voice & Verba-TTS-Indic-Zero Settings */}

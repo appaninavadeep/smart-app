@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LandingPage } from '@/pages/LandingPage';
 import { Login } from '@/pages/Login';
@@ -27,31 +28,30 @@ const queryClient = new QueryClient({
   },
 });
 
-const RouteFade: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+const RouteBackground: React.FC = () => {
   const { pathname } = useLocation();
-  return (
-    <div key={pathname} className="route-fade-enter min-h-dvh">
-      {children}
-    </div>
-  );
+  if (pathname === '/') return null;
+  return <TopographicBackground />;
 };
 
-export function App() {
-  const initAuth = useAppStore((s) => s.initAuth);
+const AnimatedRoutes: React.FC = () => {
+  const location = useLocation();
 
   useEffect(() => {
-    void initAuth();
-    void registerServiceWorker();
-  }, [initAuth]);
+    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+  }, [location.pathname]);
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <BubbleThemeProvider>
-        <TopographicBackground />
-        <div className="relative z-10 min-h-dvh">
-          <BrowserRouter>
-            <RouteFade>
-              <Routes>
+    <AnimatePresence mode="wait" initial={false}>
+      <motion.div
+        key={location.pathname}
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: -8 }}
+        transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+        className="min-h-dvh will-change-[opacity,transform]"
+      >
+        <Routes location={location}>
           <Route path="/" element={<LandingPage />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
@@ -65,14 +65,7 @@ export function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/hub"
-            element={
-              <ProtectedRoute>
-                <Hub />
-              </ProtectedRoute>
-            }
-          />
+          <Route path="/hub" element={<Navigate to="/planner" replace />} />
           <Route
             path="/planner"
             element={
@@ -122,12 +115,33 @@ export function App() {
             }
           />
           <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </RouteFade>
-            <PwaInstallPrompt />
+        </Routes>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
+export function App() {
+  const initAuth = useAppStore((s) => s.initAuth);
+
+  useEffect(() => {
+    void initAuth();
+    void registerServiceWorker();
+  }, [initAuth]);
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <MotionConfig reducedMotion="user">
+        <BubbleThemeProvider>
+          <BrowserRouter>
+            <RouteBackground />
+            <div className="relative z-10 min-h-dvh">
+              <AnimatedRoutes />
+              <PwaInstallPrompt />
+            </div>
           </BrowserRouter>
-        </div>
-      </BubbleThemeProvider>
+        </BubbleThemeProvider>
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

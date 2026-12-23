@@ -27,7 +27,6 @@ import {
 } from '@/components/soap-bubble';
 
 const NAV_ITEMS = [
-  { to: '/hub', label: 'Hub', icon: Home },
   { to: '/planner', label: 'Planner', icon: CalendarCheck2 },
   { to: '/language', label: 'Languages', icon: Globe2 },
   { to: '/scanner', label: 'Scanner', icon: Camera },
@@ -77,17 +76,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             interactive={0.35}
             className="flex items-center gap-2.5 px-3.5 py-1.5"
           >
-            <Link to="/hub" className="relative z-10 flex items-center gap-2.5">
+            <Link to="/" className="relative z-10 flex items-center gap-2.5">
               <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-md" />
               <span className="font-display text-xs sm:text-sm font-bold tracking-wide hidden sm:inline text-[var(--fg-primary)]">
                 Smart Life <span className="text-sky-600 dark:text-cyan-400">Hub</span>
               </span>
             </Link>
-            {user?.auth_mode === 'local' && (
-              <span className="relative z-10 hidden lg:inline-flex items-center rounded-full border border-amber-400/40 bg-amber-500/10 px-2 py-0.5 font-mono-tech text-[10px] text-amber-700 dark:text-amber-300">
-                LOCAL
-              </span>
-            )}
           </SoapBubbleSurface>
 
           {/* Desktop Center Nav */}
@@ -115,40 +109,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             ))}
           </SoapBubbleSurface>
 
-          {/* Right Soap Bubble Controls */}
+          {/* Right Controls */}
           <SoapBubbleSurface
             radius={9999}
             className="flex items-center gap-1 p-1"
           >
-            <div className="relative z-10 hidden sm:flex items-center px-1" title={`Switch to ${resolvedDark ? 'Light' : 'Dark'} theme`}>
-              <SoapBubbleToggle
-                checked={resolvedDark}
-                onCheckedChange={(nextDark) => setTheme(nextDark ? 'dark' : 'light')}
-                color="#22d3ee"
-                scale={0.78}
-                aria-label="Toggle light and dark theme"
-              />
-            </div>
-            <SoapBubbleIconButton
-              aria-label="Toggle light and dark theme"
-              title={`Switch to ${resolvedDark ? 'Light' : 'Dark'} theme`}
-              onClick={() => setTheme(resolvedDark ? 'light' : 'dark')}
-              className="sm:hidden h-8 w-8"
-            >
-              {resolvedDark ? <Sun className="h-3.5 w-3.5 text-amber-300" /> : <Moon className="h-3.5 w-3.5 text-slate-700" />}
-            </SoapBubbleIconButton>
-
-            <SoapBubbleButton
-              onClick={() => setViewMode(viewMode === '3d' ? '2d' : '3d')}
-              title={`Switch to ${viewMode === '3d' ? '2D' : '3D'} mode`}
-              className="h-8 px-2.5 text-[11px] font-mono-tech font-semibold text-sky-700 dark:text-cyan-200"
-            >
-              <span className="flex items-center gap-1">
-                {viewMode === '3d' ? <Box className="h-3.5 w-3.5" /> : <Layers className="h-3.5 w-3.5" />}
-                <span className="hidden sm:inline">{viewMode.toUpperCase()}</span>
-              </span>
-            </SoapBubbleButton>
-
             <SoapBubbleIconButton
               aria-label={`Notifications (${unreadCount} unread)`}
               onClick={() => setNotifOpen((v) => !v)}

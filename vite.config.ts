@@ -3,14 +3,22 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 import ttsHandler from './api/tts';
+import translateHandler from './api/translate';
 
-function localApiTtsPlugin(): Plugin {
+function localApiPlugin(): Plugin {
   return {
-    name: 'local-api-tts',
+    name: 'local-api-handlers',
     configureServer(server) {
       server.middlewares.use('/api/tts', (req, res, next) => {
-        if (req.method === 'POST') {
+        if (req.method === 'POST' || req.method === 'OPTIONS') {
           void ttsHandler(req, res);
+          return;
+        }
+        next();
+      });
+      server.middlewares.use('/api/translate', (req, res, next) => {
+        if (req.method === 'POST' || req.method === 'OPTIONS') {
+          void translateHandler(req, res);
           return;
         }
         next();
@@ -20,7 +28,7 @@ function localApiTtsPlugin(): Plugin {
 }
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), localApiTtsPlugin()],
+  plugins: [react(), tailwindcss(), localApiPlugin()],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),

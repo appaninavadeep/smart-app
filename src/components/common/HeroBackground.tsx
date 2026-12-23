@@ -1,0 +1,419 @@
+import React, { useEffect, useRef } from 'react';
+
+interface HeroBackgroundProps {
+  /** Optional ref to the interactive hero container to track cursor/clicks without blocking buttons */
+  containerRef?: React.RefObject<HTMLElement | null>;
+}
+
+// Multilingual alphabet matrix: English, Telugu, Hindi, Kannada, Tamil, Malayalam, Bengali, Gujarati, Punjabi, Urdu, Japanese, Korean, Cyrillic
+const CHARS = Array.from(
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ' +
+  'అఆఇఈఉఊఎఏఐఒఓకఖగఘచజటడతదధనపబభమయరలవశసహ' +
+  'अआइईउऊएऐओऔकखगघचजटडतदधनपबभमयरलवशसह' +
+  'ಅಆಇಈಉಊಎಏಐಒಓಕಖಗಘಚಜಟಡತದಧನಪಬಭಮಯರಲವಶಸಹ' +
+  'அஆஇஈஉஊஎஏஐஒஓகசடதநபமயரலவழளறன' +
+  'അആഇഈഉഊഎഏഐഒഓകഖഗഘചജടഡതദധനപബഭമയരലവശസഹ' +
+  'অআইঈউঊএঐওঔকখগঘচজটডতদধনপবভমযরলশসহ' +
+  'અઆઇઈઉઊએઐઓઔકખગઘચજટડતદધનપબભમયરલવશસહ' +
+  'ਅਆਇਈਉਊਏਐਓਔਕਖਗਘਚਜਟਡਤਦਧਨਪਬਭਮਯਰਲਵਸਹ' +
+  'ابپتٹجچحخدڈرزژسشصضطظعغفقکگلمنوہی' +
+  'アイウエオカキクケコサシスセソタチツテトナニヌネノ' +
+  '가나다라마바사아자차카타파하' +
+  'АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩ'
+);
+// Strict 3-color 60-30-10 palette: Dominant #070c14 (60%), Secondary #e6ebf2 (30%), Accent #61dca3 (10%)
+const PALETTE = ['#e6ebf2', '#e6ebf2', '#61dca3'] as const;
+const BG_COLOR = '#070c14';
+
+const TARGET_FPS = 30;
+const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
+const GLITCH_INTERVAL_MS = 60;
+const GLITCH_FRACTION = 0.05;
+const MAX_DPR = 1.5;
+
+interface Cell {
+  char: string;
+  colorIndex: number;
+  targetColorIndex: number;
+  colorMix: number;
+}
+
+function parseHex(hex: string): [number, number, number] {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+const PALETTE_RGB: ReadonlyArray<[number, number, number]> = PALETTE.map(parseHex);
+
+function randomChar(): string {
+  return CHARS[Math.floor(Math.random() * CHARS.length)];
+}
+
+/**
+ * Single-canvas "Letters riding the waves" hero background:
+ * - Monospace character grid with calm ~5% glitching every 60ms across #2b4539, #61dca3, #61b3dc
+ * - 3 layered flowing wave fields shifting crest letters vertically 6-12px and fading troughs to ~12%
+ * - Cursor gently bends nearby wave; click emits one soft ripple
+ * - Pre-baked static film grain tile, outer vignette, and soft center scrim behind text
+ * - Strictly capped at 30fps, DPR <= 1.5, pauses off-screen/hidden, respects prefers-reduced-motion
+ */
+export const HeroBackground: React.FC<HeroBackgroundProps> = ({ containerRef }) => {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext('2d', { alpha: false });
+    if (!ctx) return;
+
+    const eventTarget: HTMLElement | Window = containerRef?.current ?? window;
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let reducedMotion = motionQuery.matches;
+
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let cols = 0;
+    let rows = 0;
+    let cellW = 16;
+    let cellH = 22;
+    let fontSize = 14;
+    let cells: Cell[] = [];
+
+    // Pointer state (relative to canvas CSS pixels)
+    let pointerX = -9999;
+    let pointerY = -9999;
+    let pointerActive = 0;
+    let targetPointerActive = 0;
+
+    // Single soft click ripple
+    let rippleX = 0;
+    let rippleY = 0;
+    let rippleStartSec = -99;
+
+    // Visibility / lifecycle
+    let isVisible = true;
+    let isTabVisible = !document.hidden;
+    let disposed = false;
+    let rafId = 0;
+    let lastFrameMs = 0;
+    let lastGlitchMs = 0;
+
+    // Bake static film grain tile once (zero per-frame noise cost)
+    const grainCanvas = document.createElement('canvas');
+    grainCanvas.width = 128;
+    grainCanvas.height = 128;
+    const gCtx = grainCanvas.getContext('2d');
+    let grainPattern: CanvasPattern | null = null;
+    if (gCtx) {
+      const imgData = gCtx.createImageData(128, 128);
+      const data = imgData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const v = Math.random() > 0.5 ? 255 : 0;
+        data[i] = v;
+        data[i + 1] = v;
+        data[i + 2] = v;
+        data[i + 3] = Math.floor(Math.random() * 14); // subtle static grain
+      }
+      gCtx.putImageData(imgData, 0, 0);
+      grainPattern = ctx.createPattern(grainCanvas, 'repeat');
+    }
+
+    const initGrid = () => {
+      const rect = canvas.parentElement?.getBoundingClientRect();
+      width = Math.max(1, Math.floor(rect?.width ?? window.innerWidth));
+      height = Math.max(1, Math.floor(rect?.height ?? window.innerHeight));
+      dpr = Math.min(window.devicePixelRatio || 1, MAX_DPR);
+
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      // Comfortable cell spacing so Indic, Arabic, CJK & Latin alphabets stay crisp
+      const isMobile = width < 640;
+      cellW = isMobile ? 28 : 24;
+      cellH = isMobile ? 32 : 28;
+      fontSize = isMobile ? 14 : 15;
+
+      cols = Math.ceil(width / cellW) + 1;
+      rows = Math.ceil(height / cellH) + 1;
+      const total = cols * rows;
+      cells = new Array(total);
+      for (let i = 0; i < total; i++) {
+        const ci = Math.floor(Math.random() * PALETTE.length);
+        cells[i] = {
+          char: randomChar(),
+          colorIndex: ci,
+          targetColorIndex: ci,
+          colorMix: 1,
+        };
+      }
+    };
+
+    const runGlitchTick = () => {
+      const total = cells.length;
+      if (total === 0) return;
+      const count = Math.max(1, Math.floor(total * GLITCH_FRACTION));
+      for (let i = 0; i < count; i++) {
+        const idx = Math.floor(Math.random() * total);
+        const cell = cells[idx];
+        cell.char = randomChar();
+        cell.colorIndex = cell.targetColorIndex;
+        cell.targetColorIndex = Math.floor(Math.random() * PALETTE.length);
+        cell.colorMix = 0;
+      }
+      // Advance color interpolation smoothly
+      for (let i = 0; i < total; i++) {
+        const cell = cells[i];
+        if (cell.colorMix < 1) {
+          cell.colorMix = Math.min(1, cell.colorMix + 0.25);
+        }
+      }
+    };
+
+    const drawFrame = (timeSec: number) => {
+      // Base dark canvas
+      ctx.fillStyle = BG_COLOR;
+      ctx.fillRect(0, 0, width, height);
+
+      ctx.font = `500 ${fontSize}px "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Arabic", "Noto Sans JP", "JetBrains Mono", system-ui, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      const rippleAge = timeSec - rippleStartSec;
+      const rippleActive = rippleAge >= 0 && rippleAge < 2.2;
+      const rippleRadius = rippleAge * Math.min(width, height) * 0.42;
+      const rippleFade = rippleActive ? Math.exp(-rippleAge * 1.45) : 0;
+
+      // Smooth cursor influence decay
+      pointerActive += (targetPointerActive - pointerActive) * 0.08;
+
+      const cx = width * 0.5;
+      const cy = height * 0.5;
+
+      for (let r = 0; r < rows; r++) {
+        const baseY = r * cellH + cellH * 0.5;
+        const ny = baseY / height;
+
+        for (let c = 0; c < cols; c++) {
+          const baseX = c * cellW + cellW * 0.5;
+          const nx = baseX / width;
+
+          // 3 slow, layered flowing wave fields across the grid
+          const w1 = Math.sin(nx * 5.2 + timeSec * 0.48 + Math.cos(ny * 2.4 - timeSec * 0.22) * 0.65);
+          const w2 = Math.sin(nx * 3.1 - ny * 2.8 - timeSec * 0.34);
+          const w3 = Math.cos((nx * 2.4 + ny * 3.6) + timeSec * 0.27);
+          const waveSum = w1 * 0.48 + w2 * 0.32 + w3 * 0.2; // approx [-1, 1]
+
+          // Normalize wave height to [0, 1] so crests pop and troughs fade to ~12%
+          const crest = Math.max(0, Math.min(1, waveSum * 0.5 + 0.5));
+          const crestSharp = crest * crest * (3 - 2 * crest); // smoothstep
+
+          // Vertical wave lift: 6-12px near crests
+          let offsetY = -crestSharp * 10.5;
+          let boost = 0;
+
+          // Gentle cursor bend around pointer
+          if (pointerActive > 0.01) {
+            const dx = baseX - pointerX;
+            const dy = baseY - pointerY;
+            const distSq = dx * dx + dy * dy;
+            const radius = width < 640 ? 120 : 190;
+            if (distSq < radius * radius) {
+              const falloff = Math.exp(-distSq / (radius * radius * 0.38)) * pointerActive;
+              offsetY -= falloff * 11;
+              boost += falloff * 0.45;
+            }
+          }
+
+          // Single soft click ripple
+          if (rippleActive) {
+            const dx = baseX - rippleX;
+            const dy = baseY - rippleY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            const band = dist - rippleRadius;
+            const ring = Math.exp(-(band * band) / (46 * 46)) * rippleFade;
+            offsetY -= ring * 10;
+            boost += ring * 0.55;
+          }
+
+          // Troughs ~0.12 opacity; crests brighten clearly
+          const alpha = Math.max(0.12, Math.min(1, 0.12 + crestSharp * 0.72 + boost));
+
+          const cell = cells[r * cols + c];
+          const cA = PALETTE_RGB[cell.colorIndex];
+          const cB = PALETTE_RGB[cell.targetColorIndex];
+          const m = cell.colorMix;
+
+          // Subtle brightening at wave crests
+          const brighten = 1 + crestSharp * 0.25 + boost * 0.4;
+          const rr = Math.min(255, Math.round((cA[0] + (cB[0] - cA[0]) * m) * brighten));
+          const gg = Math.min(255, Math.round((cA[1] + (cB[1] - cA[1]) * m) * brighten));
+          const bb = Math.min(255, Math.round((cA[2] + (cB[2] - cA[2]) * m) * brighten));
+
+          ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
+          ctx.fillText(cell.char, baseX, baseY + offsetY);
+        }
+      }
+
+      // Soft dark center scrim behind centered hero text for readability
+      const centerGrad = ctx.createRadialGradient(
+        cx,
+        cy,
+        Math.min(width, height) * 0.05,
+        cx,
+        cy,
+        Math.min(width, height) * 0.52
+      );
+      centerGrad.addColorStop(0, 'rgba(7, 12, 20, 0.78)');
+      centerGrad.addColorStop(0.55, 'rgba(7, 12, 20, 0.42)');
+      centerGrad.addColorStop(1, 'rgba(7, 12, 20, 0)');
+      ctx.fillStyle = centerGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // Outer vignette
+      const vig = ctx.createRadialGradient(
+        cx,
+        cy,
+        Math.min(width, height) * 0.28,
+        cx,
+        cy,
+        Math.max(width, height) * 0.78
+      );
+      vig.addColorStop(0, 'rgba(7, 12, 20, 0)');
+      vig.addColorStop(1, 'rgba(7, 12, 20, 0.88)');
+      ctx.fillStyle = vig;
+      ctx.fillRect(0, 0, width, height);
+
+      // Subtle static film grain overlay
+      if (grainPattern) {
+        ctx.fillStyle = grainPattern;
+        ctx.fillRect(0, 0, width, height);
+      }
+    };
+
+    const tick = (nowMs: number) => {
+      if (disposed) return;
+      if (reducedMotion || !isVisible || !isTabVisible) {
+        rafId = 0;
+        return;
+      }
+
+      rafId = requestAnimationFrame(tick);
+
+      if (nowMs - lastFrameMs < FRAME_INTERVAL_MS) return;
+      lastFrameMs = nowMs;
+
+      if (nowMs - lastGlitchMs >= GLITCH_INTERVAL_MS) {
+        runGlitchTick();
+        lastGlitchMs = nowMs;
+      }
+
+      drawFrame(nowMs / 1000);
+    };
+
+    const startLoop = () => {
+      if (disposed || reducedMotion || !isVisible || !isTabVisible || rafId) return;
+      lastFrameMs = performance.now();
+      lastGlitchMs = lastFrameMs;
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const stopLoop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    const onPointerMove = (e: Event) => {
+      const pe = e as PointerEvent;
+      const rect = canvas.getBoundingClientRect();
+      pointerX = pe.clientX - rect.left;
+      pointerY = pe.clientY - rect.top;
+      targetPointerActive = 1;
+    };
+
+    const onPointerLeave = () => {
+      targetPointerActive = 0;
+    };
+
+    const onPointerDown = (e: Event) => {
+      const pe = e as PointerEvent;
+      const rect = canvas.getBoundingClientRect();
+      rippleX = pe.clientX - rect.left;
+      rippleY = pe.clientY - rect.top;
+      rippleStartSec = performance.now() / 1000;
+      targetPointerActive = 1;
+    };
+
+    const onResize = () => {
+      initGrid();
+      drawFrame(performance.now() / 1000);
+    };
+
+    const onVisibilityChange = () => {
+      isTabVisible = !document.hidden;
+      if (isTabVisible) startLoop();
+      else stopLoop();
+    };
+
+    const onMotionChange = (e: MediaQueryListEvent) => {
+      reducedMotion = e.matches;
+      if (reducedMotion) {
+        stopLoop();
+        drawFrame(0);
+      } else {
+        startLoop();
+      }
+    };
+
+    initGrid();
+    drawFrame(0);
+
+    let observer: IntersectionObserver | null = null;
+    if (typeof IntersectionObserver !== 'undefined') {
+      observer = new IntersectionObserver(
+        (entries) => {
+          const entry = entries[0];
+          isVisible = entry ? entry.isIntersecting : true;
+          if (isVisible) startLoop();
+          else stopLoop();
+        },
+        { threshold: 0.05 }
+      );
+      observer.observe(canvas);
+    }
+
+    eventTarget.addEventListener('pointermove', onPointerMove, { passive: true });
+    eventTarget.addEventListener('pointerdown', onPointerDown, { passive: true });
+    eventTarget.addEventListener('pointerleave', onPointerLeave, { passive: true });
+    window.addEventListener('resize', onResize, { passive: true });
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    motionQuery.addEventListener?.('change', onMotionChange);
+
+    if (!reducedMotion) {
+      startLoop();
+    }
+
+    return () => {
+      disposed = true;
+      stopLoop();
+      observer?.disconnect();
+      eventTarget.removeEventListener('pointermove', onPointerMove);
+      eventTarget.removeEventListener('pointerdown', onPointerDown);
+      eventTarget.removeEventListener('pointerleave', onPointerLeave);
+      window.removeEventListener('resize', onResize);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      motionQuery.removeEventListener?.('change', onMotionChange);
+    };
+  }, [containerRef]);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      aria-hidden="true"
+      className="pointer-events-none absolute inset-0 h-full w-full block"
+    />
+  );
+};

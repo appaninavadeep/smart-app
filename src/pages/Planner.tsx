@@ -2,12 +2,18 @@ import React, { useEffect, useMemo, useState } from 'react';
 import {
   AlertTriangle,
   Bell,
+  BookOpen,
+  Brain,
   CalendarDays,
   CheckCircle2,
+  CheckSquare,
   ChevronLeft,
   ChevronRight,
   Clock,
+  Database,
   Flame,
+  History,
+  LayoutTemplate,
   Pause,
   Play,
   Plus,
@@ -219,8 +225,10 @@ export const Planner: React.FC = () => {
 
   return (
     <AppShell fullBleed>
-      <div className="min-h-dvh theme-planner pt-22 pb-24 md:pb-12 px-4 sm:px-6">
-        <div className="mx-auto max-w-7xl space-y-6">
+      <div className="min-h-dvh theme-planner pt-20 pb-24 md:pb-12 px-4 sm:px-6 lg:pl-[264px]">
+        <div className="mx-auto max-w-7xl flex flex-col gap-6">
+          {/* Main Session Content */}
+          <div className="min-w-0 space-y-6 order-2">
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div>
@@ -302,45 +310,20 @@ export const Planner: React.FC = () => {
           </div>
         </div>
 
-        {/* Tab Bar */}
-        <div className="plan-surface inline-flex flex-wrap rounded-xl p-1 gap-1">
-          {[
-            { id: 'workspace', label: 'Workspace & Notes' },
-            { id: 'databases', label: 'Databases' },
-            { id: 'tasks', label: 'Tasks' },
-            { id: 'templates', label: 'Templates' },
-            { id: 'focus', label: 'Focus & AI' },
-            { id: 'calendar', label: 'Calendar View' },
-            { id: 'history', label: 'Progress History' },
-          ].map((t) => (
-            <button
-              key={t.id}
-              type="button"
-              onClick={() => setTab(t.id as typeof tab)}
-              className={`rounded-lg px-4 py-1.5 text-xs font-medium transition ${
-                tab === t.id
-                  ? 'bg-indigo-600/15 dark:bg-indigo-500/25 text-indigo-700 dark:text-indigo-200 border border-indigo-500/40'
-                  : 'text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] border border-transparent'
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
-        </div>
+            {/* NEW MODULAR NOTION-INSPIRED WORKSPACE TABS */}
+            <div key={tab} className="slh-section-enter space-y-6">
+            {tab === 'workspace' && <WorkspaceStudio onNotify={showToast} />}
+            {tab === 'databases' && <DatabaseStudio onNotify={showToast} />}
+            {tab === 'tasks' && <TaskManager onNotify={showToast} />}
+            {tab === 'templates' && (
+              <TemplateGallery
+                onUseTemplate={() => setTab('workspace')}
+                onNotify={showToast}
+              />
+            )}
+            {tab === 'focus' && <FocusAiPanel onNotify={showToast} />}
 
-        {/* NEW MODULAR NOTION-INSPIRED WORKSPACE TABS */}
-        {tab === 'workspace' && <WorkspaceStudio onNotify={showToast} />}
-        {tab === 'databases' && <DatabaseStudio onNotify={showToast} />}
-        {tab === 'tasks' && <TaskManager onNotify={showToast} />}
-        {tab === 'templates' && (
-          <TemplateGallery
-            onUseTemplate={() => setTab('workspace')}
-            onNotify={showToast}
-          />
-        )}
-        {tab === 'focus' && <FocusAiPanel onNotify={showToast} />}
-
-        {/* CALENDAR TAB */}
+            {/* CALENDAR TAB */}
         {tab === 'calendar' && (
           <div className="grid gap-6 lg:grid-cols-3">
             <div className="lg:col-span-2 plan-surface rounded-3xl p-5">
@@ -480,7 +463,51 @@ export const Planner: React.FC = () => {
             )}
           </div>
         )}
-      </div>
+            </div>
+          </div>
+
+          {/* Left-Side Fixed Full-Height Navy Night-Landscape Sidebar */}
+          <aside
+            aria-label="Smart Planner sections"
+            className="slh-navy-sidebar slh-navy-sidebar-fixed order-1 flex lg:flex-col gap-1 overflow-x-auto"
+          >
+            <div className="slh-sidebar-header hidden lg:block">
+              <p className="slh-sidebar-title">Smart Planner</p>
+              <p className="slh-sidebar-subtitle">Workspace &amp; Tools</p>
+            </div>
+
+            {[
+              { id: 'workspace', label: 'Workspace & Notes', icon: BookOpen },
+              { id: 'databases', label: 'Databases', icon: Database },
+              { id: 'tasks', label: 'Tasks', icon: CheckSquare },
+              { id: 'templates', label: 'Templates', icon: LayoutTemplate },
+              { id: 'focus', label: 'Focus & AI', icon: Brain },
+              { id: 'calendar', label: 'Calendar View', icon: CalendarDays },
+              { id: 'history', label: 'Progress History', icon: History },
+            ].map(({ id, label, icon: Icon }) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setTab(id as typeof tab)}
+                className={`slh-sidebar-item shrink-0 whitespace-nowrap ${
+                  tab === id ? 'slh-sidebar-active' : ''
+                }`}
+              >
+                <Icon className="h-4 w-4 shrink-0" />
+                <span>{label}</span>
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              className="slh-sidebar-footer hidden lg:flex items-center gap-3 w-full text-left"
+            >
+              <Search className="h-4 w-4 shrink-0" />
+              <span>Search (Ctrl+K)</span>
+            </button>
+          </aside>
+        </div>
 
       {/* Create Goal Overlay */}
       {showCreate && (

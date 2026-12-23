@@ -1,727 +1,636 @@
-import React, { Suspense, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Canvas, useFrame, useThree } from '@react-three/fiber';
-import { OrbitControls } from '@react-three/drei';
-import { AnimatePresence, motion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import {
-  ArrowDown,
   ArrowRight,
-  Box,
+  ArrowUpRight,
   CalendarCheck2,
   Camera,
+  Check,
   FolderLock,
   Globe2,
   Infinity as InfinityIcon,
-  Layers,
-  Moon,
-  ShieldCheck,
   Sparkles,
-  Sun,
 } from 'lucide-react';
-import * as THREE from 'three';
-import {
-  LanguageStation,
-  NeuralBrainBackdrop,
-  NeuralParticles,
-  NeuralPlatform,
-  PlannerStation,
-  VaultStation,
-} from '@/components/3d/HubObjects';
-import { SceneErrorBoundary } from '@/components/common/SceneErrorBoundary';
+import { HeroBackground } from '@/components/common/HeroBackground';
+import { DecryptedText } from '@/components/common/DecryptedText';
 import {
   SoapBubbleButton,
-  SoapBubbleIconButton,
-  SoapBubbleSurface,
+  SoapBubbleMaterial,
 } from '@/components/soap-bubble';
+import { translateText } from '@/services/translateService';
+import type { MatrixLangCode } from '@/types/matrix';
 import { useAppStore } from '@/stores/useAppStore';
 
-interface Chapter {
-  id: string;
-  num: string;
-  tag: string;
-  title: string;
-  italicLine: string;
-  body: string;
-  meta: string[];
-  camPos: [number, number, number];
-  lookAt: [number, number, number];
-  ctaLabel?: string;
-  ctaTo?: string;
-  accent: string;
-}
+/**
+ * Strict 3-Color System — Classic 60 / 30 / 10 Visual Ratio
+ *  - 60% Dominant:  #070c14  (Canvas, hero, footer, structural voids)
+ *  - 30% Secondary: #e6ebf2  (Surfaces at low alpha, borders, typography via opacity hierarchy)
+ *  - 10% Accent:    #61dca3  (Primary CTAs, key highlights, active indicators only)
+ */
 
-const CHAPTERS: Chapter[] = [
-  {
-    id: 'overview',
-    num: '01',
-    tag: 'NEURAL WORKSPACE',
-    title: 'Smart Life',
-    italicLine: 'command hub',
-    body: 'One luminous 3D platform uniting adaptive goal planning, simultaneous multilingual mastery across 23 Indian languages, camera-to-PDF scanning, and encrypted private storage.',
-    meta: ['REACT THREE FIBER', 'SUPABASE RLS', 'PWA READY'],
-    camPos: [0, 0.7, 9.2],
-    lookAt: [0, 0.25, -0.5],
-    accent: 'cyan',
-  },
-  {
-    id: 'planner',
-    num: '02',
-    tag: 'SMART PLANNER',
-    title: 'Adaptive daily',
-    italicLine: 'goal divider',
-    body: 'Break a 500-page book or 45-day coding sprint into balanced daily targets using Ceiling(Remaining / Days). Finish early or skip a day — future targets recalculate instantly without moving your deadline.',
-    meta: ['AUTO REDISTRIBUTION', 'CALENDAR VIEW', 'STREAK ENGINE'],
-    camPos: [-3.9, 0.85, 5.2],
-    lookAt: [-3.4, -0.1, 0],
-    ctaLabel: 'Open Smart Planner',
-    ctaTo: '/planner',
-    accent: 'cyan',
-  },
-  {
-    id: 'languages',
-    num: '03',
-    tag: 'LANGUAGE MATRIX',
-    title: 'Six scripts,',
-    italicLine: 'one glance',
-    body: 'Choose up to 6 from all 22 official Indian languages plus English and learn from scratch with English captions, voice assistant, Indian script charts, progressive levels, and combo packs.',
-    meta: ['23 INDIAN LANGUAGES', 'WEB SPEECH API', '100% FREE'],
-    camPos: [0.3, 1.35, 4.9],
-    lookAt: [0, 0.2, 0.3],
-    ctaLabel: 'Launch Language Matrix',
-    ctaTo: '/language',
-    accent: 'purple',
-  },
-  {
-    id: 'scanner',
-    num: '04',
-    tag: 'VISION SCANNER',
-    title: 'Camera-to-PDF',
-    italicLine: 'studio precision',
-    body: 'Capture multi-page documents right from your phone or laptop camera. Apply Document Color, Grayscale, or Adaptive Black & White enhancement, rotate or reorder pages, and export crisp A4 PDFs.',
-    meta: ['WEBRTC CAMERA', 'ADAPTIVE B&W', 'MULTI-PAGE A4 PDF'],
-    camPos: [3.2, 1.0, 5.8],
-    lookAt: [2.8, -0.1, -0.2],
-    ctaLabel: 'Try Camera Scanner',
-    ctaTo: '/scanner',
-    accent: 'cyan',
-  },
-  {
-    id: 'vault',
-    num: '05',
-    tag: 'ENCRYPTED VAULT',
-    title: 'Private storage,',
-    italicLine: 'zero leakage',
-    body: 'Organize identity proofs, study notes, certificates, and bills inside private per-user buckets protected by Postgres Row Level Security and signed URLs — plus offline IndexedDB caching.',
-    meta: ['PRIVATE BUCKETS', 'SIGNED URLS', '6 SMART FOLDERS'],
-    camPos: [4.1, 0.45, 4.9],
-    lookAt: [3.4, -0.15, 0],
-    ctaLabel: 'Explore Document Vault',
-    ctaTo: '/vault',
-    accent: 'emerald',
-  },
-  {
-    id: 'ready',
-    num: '06',
-    tag: 'INSTALL & SYNC',
-    title: 'Designed for',
-    italicLine: 'every screen',
-    body: 'Smooth adaptive rendering on desktops, laptops, tablets, and smartphones with Light & Dark themes, an instant 2D Mode toggle, installable PWA shell, and real cloud sync.',
-    meta: ['LIGHT & DARK THEMES', 'OFFLINE SHELL', '2D / 3D TOGGLE'],
-    camPos: [0, 3.2, 10.6],
-    lookAt: [0, -0.1, -1.2],
-    ctaLabel: 'Launch Instant Hub',
-    ctaTo: '/hub?guest=1',
-    accent: 'purple',
-  },
+const HERO_EN_TITLE = 'Smart Life';
+
+const CYCLE_LANGS: Array<{ code: MatrixLangCode; label: string; scramble: string }> = [
+  { code: 'en', label: 'English', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789' },
+  { code: 'te', label: 'Telugu', scramble: 'అఆఇఈఉఊఎఏఐఒఓऔకఖగఘచఛజటఠడతథదధనపబభమయరలవశసహ' },
+  { code: 'hi', label: 'Hindi', scramble: 'अआइईउऊएऐओऔकखगघचछजटठडतथदधनपबभमयरलवशसह' },
+  { code: 'kn', label: 'Kannada', scramble: 'ಅಆಇಈಉಊಎಏಐಒಓಔಕಖಗಘಚಛಜಟಠಡತಥದಧನಪಬಭಮಯರಲವಶಸಹ' },
+  { code: 'ta', label: 'Tamil', scramble: 'அஆஇஈஉஊஎஏஐஒஓஔகஙசஞடணதநபமயரலவழளறன' },
+  { code: 'ml', label: 'Malayalam', scramble: 'അആഇഈഉഊഎഏഐഒഓഔകഖഗഘചഛജടഠഡതഥദധനപബഭമയരലവശസഹ' },
+  { code: 'fr', label: 'French', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÉÈÊÀÇÔÙ' },
+  { code: 'es', label: 'Spanish', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÑÁÉÍÓÚ' },
+  { code: 'de', label: 'German', scramble: 'ABCDEFGHIJKLMNOPQRSTUVWXYZÄÖÜß' },
+  { code: 'ja', label: 'Japanese', scramble: 'アイウエオカキクケコサシスセソタチツテトナニヌネノ' },
 ];
 
 const HERO_BADGES = [
-  { icon: Globe2, label: '23 Indian Languages', color: 'text-purple-600 dark:text-purple-300' },
-  { icon: InfinityIcon, label: '100% Free Unlimited', color: 'text-emerald-600 dark:text-emerald-300' },
-  { icon: Camera, label: 'A4 PDF Studio', color: 'text-sky-600 dark:text-cyan-300' },
-  { icon: CalendarCheck2, label: 'Smart Goal AI Math', color: 'text-indigo-600 dark:text-indigo-300' },
+  { icon: Globe2, label: '23 Indian Languages' },
+  { icon: InfinityIcon, label: 'Free Unlimited Learning' },
 ];
 
-const CameraRig: React.FC<{
-  targetChapter: Chapter;
-  freeOrbit: boolean;
-}> = ({ targetChapter, freeOrbit }) => {
-  const { camera } = useThree();
-  const desiredPos = useRef(new THREE.Vector3(...targetChapter.camPos));
-  const desiredLook = useRef(new THREE.Vector3(...targetChapter.lookAt));
-  const currentLook = useRef(new THREE.Vector3(...targetChapter.lookAt));
+const SCRIPT_GREETINGS = [
+  { script: 'ನಮಸ್ಕಾರ', lang: 'Kannada', translit: 'Namaskāra' },
+  { script: 'నమస్కారం', lang: 'Telugu', translit: 'Namaskāram' },
+  { script: 'नमस्ते', lang: 'Hindi', translit: 'Namaste' },
+  { script: 'வணக்கம்', lang: 'Tamil', translit: 'Vaṇakkam' },
+  { script: 'നമസ്കാരം', lang: 'Malayalam', translit: 'Namaskāram' },
+  { script: 'নমস্কার', lang: 'Bengali', translit: 'Namaskār' },
+  { script: 'नमस्कार', lang: 'Marathi', translit: 'Namaskār' },
+  { script: 'નમસ્તે', lang: 'Gujarati', translit: 'Namaste' },
+  { script: 'ਆਦਾਬ', lang: 'Punjabi', translit: 'Ādāb' },
+  { script: 'آداب', lang: 'Urdu', translit: 'Ādāb' },
+];
 
-  useEffect(() => {
-    desiredPos.current.set(...targetChapter.camPos);
-    desiredLook.current.set(...targetChapter.lookAt);
-  }, [targetChapter]);
+const QUICK_MODULES = [
+  {
+    num: '01',
+    title: 'Smart Planner',
+    desc: 'Adaptive daily goals, calendar & workspace notes',
+    to: '/planner',
+    icon: CalendarCheck2,
+    points: [
+      'Workspaces, nested notes & block editor',
+      'Kanban, table, calendar & timeline views',
+      'Focus timer & global Ctrl+K search',
+    ],
+  },
+  {
+    num: '02',
+    title: 'Language Matrix',
+    desc: 'Translate, listen with captions & practise 20+ languages',
+    to: '/language',
+    icon: Globe2,
+    points: [
+      'Auto-translate text into target language & HD voice',
+      'Live synced captions with pronunciation guide',
+      'Vocabulary builder, grammar check & quizzes',
+    ],
+  },
+  {
+    num: '03',
+    title: 'Camera Scanner',
+    desc: 'Capture documents & export clean A4 PDFs',
+    to: '/scanner',
+    icon: Camera,
+    points: [
+      'Direct phone & laptop camera capture',
+      'Color, grayscale & black-and-white enhancement',
+      'Reorder, rotate & merge pages into A4 PDF',
+    ],
+  },
+  {
+    num: '04',
+    title: 'Document Vault',
+    desc: 'Private folder storage & instant search',
+    to: '/vault',
+    icon: FolderLock,
+    points: [
+      'Organized folders for IDs, notes & bills',
+      'Private per-user storage access control',
+      'Instant file preview, search & download',
+    ],
+  },
+];
 
-  useFrame((_, delta) => {
-    if (freeOrbit) return;
-    const t = Math.min(1, delta * 3.0);
-    camera.position.lerp(desiredPos.current, t);
-    currentLook.current.lerp(desiredLook.current, t);
-    camera.lookAt(currentLook.current);
-  });
+const STATS = [
+  { value: '23', label: 'Indian & Script Languages' },
+  { value: '20+', label: 'Live Translation Targets' },
+  { value: '6', label: 'Languages Learned Together' },
+  { value: '100%', label: 'Free Unlimited Practice' },
+];
 
-  return null;
-};
+const WORKFLOW_STEPS = [
+  {
+    step: '01',
+    title: 'Organise Your Workspace',
+    desc: 'Structure tasks, schedules, and study notes in one distraction-free planner with instant search.',
+  },
+  {
+    step: '02',
+    title: 'Translate & Speak Naturally',
+    desc: 'Enter text or speak to translate across languages with native HD voices, live captions, and interactive drills.',
+  },
+  {
+    step: '03',
+    title: 'Scan & Archive Securely',
+    desc: 'Turn paper notes and receipts into clean multi-page PDFs and store them neatly inside private folders.',
+  },
+];
 
 export const LandingPage: React.FC = () => {
   const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
-  const viewMode = useAppStore((s) => s.viewMode);
-  const setViewMode = useAppStore((s) => s.setViewMode);
-  const theme = useAppStore((s) => s.theme);
-  const setTheme = useAppStore((s) => s.setTheme);
   const continueAsGuest = useAppStore((s) => s.continueAsGuest);
+  const heroRef = useRef<HTMLDivElement | null>(null);
+  const textZoneRef = useRef<HTMLDivElement | null>(null);
+  const [activeGreeting, setActiveGreeting] = useState(0);
 
-  const [loadProgress, setLoadProgress] = useState(12);
-  const [stage, setStage] = useState<'loading' | 'unfolding' | 'ready'>('loading');
-  const [unfoldProgress, setUnfoldProgress] = useState(0);
-  const [chapterIndex, setChapterIndex] = useState(0);
-  const [freeOrbit, setFreeOrbit] = useState(false);
-  const auroraRef = useRef<HTMLDivElement | null>(null);
-  const touchStartY = useRef<number | null>(null);
+  // Synchronized multilingual hover/tap state for "Smart Life" heading
+  const [isCycling, setIsCycling] = useState(false);
+  const [isInView, setIsInView] = useState(true);
+  const [langIndex, setLangIndex] = useState(0);
+  const [displayTitle, setDisplayTitle] = useState(HERO_EN_TITLE);
+  const translationCacheRef = useRef<Record<string, string>>({
+    en: HERO_EN_TITLE,
+  });
+  const abortRef = useRef<AbortController | null>(null);
+  const langIndexRef = useRef(0);
+  langIndexRef.current = langIndex;
 
-  useEffect(() => {
-    const start = performance.now();
-    const timer = window.setInterval(() => {
-      const elapsed = performance.now() - start;
-      const pct = Math.min(100, Math.round(12 + (elapsed / 650) * 88));
-      setLoadProgress(pct);
-      if (pct >= 100) {
-        window.clearInterval(timer);
-        setStage('unfolding');
-      }
-    }, 45);
-    return () => window.clearInterval(timer);
+  const loadAndShowLang = useCallback(async (idx: number) => {
+    const lang = CYCLE_LANGS[idx];
+    if (!lang) return;
+    if (lang.code === 'en') {
+      langIndexRef.current = 0;
+      setLangIndex(0);
+      setDisplayTitle(HERO_EN_TITLE);
+      return;
+    }
+
+    const cached = translationCacheRef.current[lang.code];
+    if (cached) {
+      langIndexRef.current = idx;
+      setLangIndex(idx);
+      setDisplayTitle(cached);
+      return;
+    }
+
+    abortRef.current?.abort();
+    const ctrl = new AbortController();
+    abortRef.current = ctrl;
+    try {
+      const tRes = await translateText({
+        text: HERO_EN_TITLE,
+        sourceLang: 'en',
+        targetLang: lang.code,
+        tone: 'natural',
+        signal: ctrl.signal,
+      });
+      if (ctrl.signal.aborted) return;
+      const title = tRes.translatedText.trim() || HERO_EN_TITLE;
+      translationCacheRef.current[lang.code] = title;
+      langIndexRef.current = idx;
+      setLangIndex(idx);
+      setDisplayTitle(title);
+    } catch {
+      // Keep current display text calmly on abort or network failure
+    }
   }, []);
 
   useEffect(() => {
-    if (stage !== 'unfolding') return;
-    const start = performance.now();
-    let raf = 0;
-    const tick = (now: number) => {
-      const p = Math.min(1, (now - start) / 1400);
-      setUnfoldProgress(p);
-      if (p < 1) raf = requestAnimationFrame(tick);
-      else setStage('ready');
-    };
-    raf = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf);
-  }, [stage]);
+    const el = textZoneRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') return;
+    const obs = new IntersectionObserver(
+      (entries) => setIsInView(entries[0]?.isIntersecting ?? true),
+      { threshold: 0.1 }
+    );
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
 
-  // Wheel, keyboard & touch swipe chapter navigation
   useEffect(() => {
-    if (stage !== 'ready' || freeOrbit || viewMode === '2d') return;
-    let locked = false;
-
-    const advance = (dir: 1 | -1) => {
-      if (locked) return;
-      locked = true;
-      setChapterIndex((prev) => Math.max(0, Math.min(CHAPTERS.length - 1, prev + dir)));
-      window.setTimeout(() => {
-        locked = false;
-      }, 620);
-    };
-
-    const onWheel = (e: WheelEvent) => {
-      if (Math.abs(e.deltaY) < 28) return;
-      advance(e.deltaY > 0 ? 1 : -1);
-    };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'ArrowDown' || e.key === 'PageDown') advance(1);
-      else if (e.key === 'ArrowUp' || e.key === 'PageUp') advance(-1);
-    };
-    const onTouchStart = (e: TouchEvent) => {
-      touchStartY.current = e.touches[0]?.clientY ?? null;
-    };
-    const onTouchEnd = (e: TouchEvent) => {
-      if (touchStartY.current === null) return;
-      const endY = e.changedTouches[0]?.clientY ?? touchStartY.current;
-      const delta = touchStartY.current - endY;
-      touchStartY.current = null;
-      if (Math.abs(delta) > 48) advance(delta > 0 ? 1 : -1);
-    };
-
-    window.addEventListener('wheel', onWheel, { passive: true });
-    window.addEventListener('keydown', onKeyDown);
-    window.addEventListener('touchstart', onTouchStart, { passive: true });
-    window.addEventListener('touchend', onTouchEnd, { passive: true });
+    if (!isCycling || !isInView) return;
+    const immediate = window.setTimeout(() => {
+      void loadAndShowLang((langIndexRef.current + 1) % CYCLE_LANGS.length);
+    }, 80);
+    const interval = window.setInterval(() => {
+      void loadAndShowLang((langIndexRef.current + 1) % CYCLE_LANGS.length);
+    }, 2800);
     return () => {
-      window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('keydown', onKeyDown);
-      window.removeEventListener('touchstart', onTouchStart);
-      window.removeEventListener('touchend', onTouchEnd);
+      window.clearTimeout(immediate);
+      window.clearInterval(interval);
     };
-  }, [stage, freeOrbit, viewMode]);
+  }, [isCycling, isInView, loadAndShowLang]);
 
-  const activeChapter = CHAPTERS[chapterIndex];
-  const isLight =
-    theme === 'light' ||
-    (theme === 'system' &&
-      typeof window !== 'undefined' &&
-      !window.matchMedia('(prefers-color-scheme: dark)').matches);
+  useEffect(() => {
+    return () => abortRef.current?.abort();
+  }, []);
 
-  const fallback2D = (
-    <div className={`relative min-h-dvh overflow-hidden ${isLight ? 'bg-[#F4EFE6] text-[#17281E]' : 'bg-transparent text-[#E0D0B0]'}`}>
-      <img
-        src="/assets/neural-brain.jpg"
-        alt="Glowing blue neural network brain"
-        className={`pointer-events-none fixed inset-0 h-full w-full object-cover ${isLight ? 'opacity-8 grayscale' : 'opacity-10 grayscale'}`}
-      />
-      <div className={`pointer-events-none fixed inset-0 bg-gradient-to-b ${isLight ? 'from-[#F4EFE6]/88 via-[#F4EFE6]/80 to-[#F4EFE6]' : 'from-[#17281E]/75 via-[#17281E]/60 to-[#122018]/90'}`} />
-      <div className="relative z-10 mx-auto max-w-6xl px-5 pt-28 pb-20">
-        <span className="font-mono-tech text-xs tracking-[0.28em] text-cyan-500">
-          2D FALLBACK MODE · SMART LIFE HUB
-        </span>
-        <h1 className="mt-4 font-display text-4xl sm:text-6xl font-bold tracking-wide">
-          Your <span className="text-gradient-neural">neural</span> command hub
-        </h1>
-        <p className={`mt-4 max-w-2xl text-base leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>
-          Adaptive goal planning, up to 6 Indian languages simultaneously, camera-to-PDF scanning, and encrypted private document storage.
-        </p>
-        <div className="mt-8 flex flex-wrap gap-3">
-          <button
-            type="button"
-            onClick={() => {
-              continueAsGuest();
-              navigate('/hub');
-            }}
-            className="btn-shimmer inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-cyan-500 to-blue-600 px-6 py-3 text-sm font-semibold text-white"
-          >
-            Open Instant Hub <ArrowRight className="h-4 w-4" />
-          </button>
-          <Link
-            to="/login"
-            className="glass-panel inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium"
-          >
-            Sign In
-          </Link>
-        </div>
-        <div className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {[
-            { icon: CalendarCheck2, title: 'Smart Planner', desc: 'Auto-divides goals & recalculates targets dynamically.' },
-            { icon: Globe2, title: 'Language Matrix', desc: 'Learn up to 6 Indian languages from scratch — 100% free.' },
-            { icon: Camera, title: 'Camera Scanner', desc: 'Multi-page capture with adaptive B&W PDF export.' },
-            { icon: FolderLock, title: 'Document Vault', desc: 'Private RLS-protected storage with folders.' },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="glass-panel rounded-2xl p-5">
-              <Icon className="h-6 w-6 text-cyan-500" />
-              <h2 className="mt-3 text-lg font-bold">{title}</h2>
-              <p className={`mt-1.5 text-xs leading-relaxed ${isLight ? 'text-slate-600' : 'text-slate-300'}`}>{desc}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  );
+  const handleEnterTextZone = () => setIsCycling(true);
+
+  const handleLeaveTextZone = () => {
+    setIsCycling(false);
+    abortRef.current?.abort();
+    langIndexRef.current = 0;
+    setLangIndex(0);
+    setDisplayTitle(HERO_EN_TITLE);
+  };
+
+  const handleTapTextZone = () => {
+    if (isCycling) handleLeaveTextZone();
+    else setIsCycling(true);
+  };
+
+  const activeScramble = CYCLE_LANGS[langIndex]?.scramble ?? CYCLE_LANGS[0].scramble;
+  const activeLangCode = CYCLE_LANGS[langIndex]?.code ?? 'en';
+
+  const openRoute = (to: string) => {
+    if (!user) continueAsGuest();
+    navigate(to);
+  };
 
   return (
-    <div
-      onMouseMove={(e) => {
-        if (!auroraRef.current) return;
-        const x = Math.round((e.clientX / window.innerWidth) * 100);
-        const y = Math.round((e.clientY / window.innerHeight) * 100);
-        auroraRef.current.style.setProperty('--mx', `${x}%`);
-        auroraRef.current.style.setProperty('--my', `${y}%`);
-      }}
-      className={`relative h-dvh w-full overflow-hidden select-none ${
-        isLight ? 'bg-[#F4EFE6] text-[#17281E]' : 'bg-transparent text-[#E0D0B0]'
-      }`}
-    >
-      {/* Top Soap Bubble Header */}
-      <header className="fixed inset-x-0 top-0 z-30 flex items-center justify-between px-4 sm:px-8 pt-safe h-16">
-        <SoapBubbleSurface radius={9999} className="flex items-center gap-2.5 px-3.5 py-1.5">
-          <Link to="/" className="relative z-10 flex items-center gap-2.5">
-            <img src="/icons/icon.svg" alt="" className="h-5 w-5 rounded-sm" />
-            <span className="font-display text-xs font-bold tracking-[0.12em] text-[var(--fg-primary)]">
-              SMART LIFE <span className="text-sky-600 dark:text-cyan-400">HUB</span>
+    <div className="relative min-h-dvh w-full overflow-x-clip bg-[#070c14] text-[#e6ebf2]">
+      {/* Official Fixed Top Navbar (60% Dominant · 30% Secondary · 10% Accent) */}
+      <header className="fixed inset-x-0 top-0 z-30 border-b border-[#e6ebf2]/10 bg-[#070c14]/85 backdrop-blur-md pt-safe">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
+          <Link to="/" className="inline-flex items-center gap-2.5">
+            <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-sm" />
+            <span className="font-display text-xs sm:text-sm font-bold tracking-[0.14em] text-[#e6ebf2]">
+              SMART <span className="text-[#61dca3]">LIFE</span>
             </span>
           </Link>
-        </SoapBubbleSurface>
 
-        <div className="flex items-center gap-2">
-          <SoapBubbleIconButton
-            onClick={() => setTheme(isLight ? 'dark' : 'light')}
-            aria-label="Toggle light and dark theme"
-            className="h-9 w-9"
-          >
-            {isLight ? <Moon className="h-3.5 w-3.5 text-slate-700" /> : <Sun className="h-3.5 w-3.5 text-amber-300" />}
-          </SoapBubbleIconButton>
-          <SoapBubbleButton
-            onClick={() => setViewMode(viewMode === '3d' ? '2d' : '3d')}
-            className="h-9 px-3 font-mono-tech text-[11px] font-semibold text-sky-700 dark:text-cyan-200"
-          >
-            <span className="inline-flex items-center gap-1.5">
-              {viewMode === '3d' ? <Layers className="h-3.5 w-3.5" /> : <Box className="h-3.5 w-3.5" />}
-              <span>{viewMode === '3d' ? '2D' : '3D'}</span>
-            </span>
-          </SoapBubbleButton>
-          <SoapBubbleButton
-            onClick={() => navigate(user ? '/hub' : '/login')}
-            className="h-9 px-4 text-xs font-semibold text-[var(--fg-primary)]"
-          >
-            {user ? 'Open Hub' : 'Sign In'}
-          </SoapBubbleButton>
-          {!user && (
-            <SoapBubbleButton
-              onClick={() => {
-                continueAsGuest();
-                navigate('/hub');
-              }}
-              className="hidden sm:inline-flex h-9 px-4 text-xs font-bold text-cyan-200"
+          <nav aria-label="Landing navigation" className="hidden md:flex items-center gap-8 text-xs font-medium text-[#e6ebf2]/70">
+            <a href="#features" className="hover:text-[#e6ebf2] transition">Features</a>
+            <a href="#languages" className="hover:text-[#e6ebf2] transition">Languages</a>
+            <a href="#workflow" className="hover:text-[#e6ebf2] transition">How It Works</a>
+          </nav>
+
+          <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => navigate(user ? '/planner' : '/login')}
+              className="rounded-lg border border-[#e6ebf2]/20 px-4 py-2 text-xs font-semibold text-[#e6ebf2] transition hover:border-[#e6ebf2]/40 hover:bg-[#e6ebf2]/5"
             >
-              <span className="inline-flex items-center gap-1.5">
-                Try Free <ArrowRight className="h-3.5 w-3.5" />
-              </span>
-            </SoapBubbleButton>
-          )}
+              {user ? 'Open Planner' : 'Sign In'}
+            </button>
+            {!user && (
+              <button
+                type="button"
+                onClick={() => openRoute('/planner')}
+                className="hidden sm:inline-flex items-center gap-1.5 rounded-lg bg-[#61dca3] px-4 py-2 text-xs font-bold text-[#070c14] transition hover:brightness-110"
+              >
+                Get Started <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* Main 3D Interactive Canvas OR 2D Fallback */}
-      {viewMode === '2d' ? (
-        <div className="h-dvh overflow-y-auto">{fallback2D}</div>
-      ) : (
-        <SceneErrorBoundary fallback={<div className="h-dvh overflow-y-auto">{fallback2D}</div>}>
-          <div className="absolute inset-0">
-            {/* Cursor-reactive luxury ambient aurora glow (CSS vars — zero React re-renders) */}
-            <div
-              ref={auroraRef}
-              className="pointer-events-none absolute inset-0 transition-opacity duration-500"
-              style={{
-                ['--mx' as string]: '35%',
-                ['--my' as string]: '40%',
-                background: isLight
-                  ? 'radial-gradient(620px circle at var(--mx) var(--my), rgba(24,24,27,0.08), transparent 68%)'
-                  : 'radial-gradient(680px circle at var(--mx) var(--my), rgba(212,212,216,0.09), transparent 68%)',
-              }}
-            />
+      {/* ==================== 1. FULL-VIEWPORT HERO ==================== */}
+      <section
+        ref={heroRef}
+        className="relative min-h-dvh w-full overflow-hidden flex flex-col justify-between px-4 sm:px-8 pt-24 pb-10 select-none"
+      >
+        <HeroBackground containerRef={heroRef} />
 
-            <img
-              src="/assets/neural-brain.jpg"
-              alt=""
-              className={`pointer-events-none absolute inset-0 h-full w-full object-cover ${
-                isLight ? 'opacity-10 mix-blend-multiply grayscale' : 'opacity-14 mix-blend-screen grayscale'
-              }`}
-            />
-
-            <Canvas
-              camera={{ position: CHAPTERS[0].camPos, fov: 46 }}
-              dpr={[1, 1.75]}
-              gl={{ antialias: true, powerPreference: 'high-performance', alpha: true }}
-            >
-              <color attach="background" args={[isLight ? '#e9ebee' : '#141416']} />
-              <fog attach="fog" args={[isLight ? '#e9ebee' : '#141416', 10, 26]} />
-              <ambientLight intensity={isLight ? 0.8 : 0.45} />
-              <pointLight position={[-6, 5, 6]} intensity={2.6} color="#22d3ee" />
-              <pointLight position={[6, 4, 5]} intensity={2.2} color="#a855f7" />
-              <pointLight position={[0, -3, 3]} intensity={1.3} color="#3b82f6" />
-
-              <Suspense fallback={null}>
-                <NeuralBrainBackdrop
-                  position={[0.6, 0.55, -4.4]}
-                  scale={[13.2, 7.4, 1]}
-                  opacity={isLight ? 0.55 : 0.94}
-                  unfoldProgress={stage === 'loading' ? 0 : unfoldProgress}
-                />
-                <NeuralParticles count={300} />
-                <NeuralPlatform />
-
-                <PlannerStation
-                  position={[-3.4, -0.05, 0]}
-                  label="Smart Planner"
-                  subtitle="Adaptive Goal Divider"
-                  showLabelAlways={chapterIndex === 1 && !freeOrbit}
-                  onClick={() => (user ? navigate('/planner') : setChapterIndex(1))}
-                />
-                <LanguageStation
-                  position={[0, 0.25, 0.45]}
-                  label="Language Matrix"
-                  subtitle="23 Indian Languages"
-                  showLabelAlways={chapterIndex === 2 && !freeOrbit}
-                  onClick={() => (user ? navigate('/language') : setChapterIndex(2))}
-                />
-                <VaultStation
-                  position={[3.4, -0.1, 0]}
-                  label="Document Vault"
-                  subtitle="Scanner & Encrypted Safe"
-                  showLabelAlways={chapterIndex === 3 || chapterIndex === 4}
-                  onClick={() => (user ? navigate('/vault') : setChapterIndex(4))}
-                />
-              </Suspense>
-
-              <CameraRig targetChapter={activeChapter} freeOrbit={freeOrbit} />
-              {freeOrbit && (
-                <OrbitControls
-                  enableDamping
-                  dampingFactor={0.06}
-                  minDistance={3.2}
-                  maxDistance={15}
-                  maxPolarAngle={Math.PI / 1.85}
-                />
-              )}
-            </Canvas>
-          </div>
-        </SceneErrorBoundary>
-      )}
-
-      {/* Stage 1: Loading Screen */}
-      <AnimatePresence>
-        {stage === 'loading' && (
-          <motion.div
-            key="loader"
-            initial={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.45 }}
-            className="fixed inset-0 z-50 grid place-items-center bg-[#17281E]"
-          >
-            <div className="flex flex-col items-center gap-6 px-6 text-center">
-              <div className="grid h-16 w-16 place-items-center rounded-sm border border-[#D8C098]/40 bg-[#1D3126]">
-                <img src="/icons/icon.svg" alt="" className="h-9 w-9" />
-              </div>
-              <div className="w-64">
-                <div className="h-[1px] w-full overflow-hidden bg-[#D8C098]/20">
-                  <div
-                    className="h-full bg-[#D8C098] transition-all duration-150"
-                    style={{ width: `${loadProgress}%` }}
-                  />
-                </div>
-                <div className="mt-3 flex items-center justify-between font-mono-tech text-[10px] tracking-[0.22em] text-[#D0C8B0]">
-                  <span>LOADING WORKSPACE</span>
-                  <span className="text-cyan-300">{loadProgress}%</span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Stage 2: Blueprint Unfold Pill */}
-      <AnimatePresence>
-        {stage === 'unfolding' && (
-          <motion.div
-            key="unfold-pill"
-            initial={{ opacity: 0, y: 18 }}
+        {/* Centerpiece Typography */}
+        <div className="relative z-20 my-auto mx-auto flex max-w-4xl flex-col items-center text-center py-6">
+          <motion.button
+            type="button"
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: 12 }}
-            className="fixed bottom-8 inset-x-0 z-40 flex justify-center px-4"
+            transition={{ duration: 0.45 }}
+            onClick={() => setActiveGreeting((i) => (i + 1) % SCRIPT_GREETINGS.length)}
+            className="inline-flex items-center gap-2.5 rounded-full border border-[#e6ebf2]/18 bg-[#070c14]/75 px-4 py-1.5 text-xs transition hover:border-[#61dca3]/60"
+            title="Click to cycle Indian script greetings"
           >
-            <div className="glass-panel-strong flex items-center gap-4 rounded-full px-5 py-2.5 border border-cyan-400/35">
-              <span className="font-mono-tech text-[11px] tracking-[0.18em] text-cyan-300">
-                {unfoldProgress < 0.5 ? '01 · NEURAL BLUEPRINT' : '02 · SYNAPSE FOLD'}
+            <span className="h-1.5 w-1.5 rounded-full bg-[#61dca3]" />
+            <span className="font-semibold text-[#e6ebf2]">{SCRIPT_GREETINGS[activeGreeting].script}</span>
+            <span className="text-[#e6ebf2]/30">·</span>
+            <span className="text-[#e6ebf2]/75">
+              {SCRIPT_GREETINGS[activeGreeting].translit} ({SCRIPT_GREETINGS[activeGreeting].lang})
+            </span>
+          </motion.button>
+
+          {/* Combined Interactive Multilingual Heading + Paragraph Zone */}
+          <div
+            ref={textZoneRef}
+            onMouseEnter={handleEnterTextZone}
+            onMouseLeave={handleLeaveTextZone}
+            onClick={handleTapTextZone}
+            className="mt-6 flex flex-col items-center cursor-pointer"
+            title="Hover (or tap on mobile) to cycle languages"
+          >
+            <motion.h1
+              initial={{ opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
+              lang={activeLangCode}
+              className="font-display font-bold leading-[1.06] tracking-[0.04em] text-[#e6ebf2] text-[clamp(2.6rem,1.6rem+5vw,5.8rem)] drop-shadow-[0_12px_36px_rgba(7,12,20,0.85)] min-h-[1.15em]"
+            >
+              <DecryptedText
+                text={displayTitle}
+                speed={40}
+                maxIterations={10}
+                sequential
+                revealDirection="start"
+                useOriginalCharsOnly={false}
+                scrambleChars={activeScramble}
+                encryptedClassName="text-[#61dca3]"
+              />
+            </motion.h1>
+
+            {/* 10% Accent precision rule */}
+            <motion.div
+              initial={{ scaleX: 0, opacity: 0 }}
+              animate={{ scaleX: 1, opacity: 1 }}
+              transition={{ duration: 0.65, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="mt-4 h-[1.5px] w-40 sm:w-56 origin-center bg-gradient-to-r from-transparent via-[#61dca3] to-transparent"
+            />
+
+            {isCycling && (
+              <span className="mt-2 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#61dca3]">
+                {CYCLE_LANGS[langIndex]?.label}
               </span>
-              <div className="h-[2px] w-20 sm:w-28 overflow-hidden rounded-full bg-white/15">
-                <div
-                  className="h-full bg-cyan-400"
-                  style={{ width: `${Math.round(unfoldProgress * 100)}%` }}
-                />
-              </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setUnfoldProgress(1);
-                  setStage('ready');
-                }}
-                className="rounded-full bg-white/10 px-3 py-1 text-[11px] font-medium hover:bg-white/20"
-              >
-                Skip
-              </button>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-
-      {/* Stage 3: Client-Impressing Editorial Scroll Chapters Overlay */}
-      {stage === 'ready' && viewMode === '3d' && !freeOrbit && (
-        <>
-          <div className="pointer-events-none fixed inset-y-0 left-0 z-20 flex items-center px-5 sm:px-10 lg:px-14 max-w-[min(92vw,600px)]">
-            <AnimatePresence mode="wait">
-              <motion.div
-                key={activeChapter.id}
-                initial={{ opacity: 0, y: 24, scale: 0.98 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -18, scale: 0.98 }}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                className="pointer-events-auto"
-              >
-                <div className={chapterIndex === 0 ? '' : 'glass-panel-strong rounded-md p-6 sm:p-7'}>
-                  <div className="flex items-center gap-3 font-sans text-[11px] font-medium uppercase tracking-[0.22em] text-[#505038] dark:text-[#D8C098]">
-                    <span className="h-px w-8 bg-[#505038] dark:bg-[#D8C098]" />
-                    <span>
-                      {activeChapter.num} / 06 · {activeChapter.tag}
-                    </span>
-                  </div>
-
-                  <h1
-                    className={`mt-4 font-display font-semibold leading-[1.06] tracking-[-0.01em] ${
-                      isLight ? 'text-[#17281E]' : 'text-[#E0D0B0]'
-                    } ${
-                      chapterIndex === 0
-                        ? 'text-[clamp(2.5rem,1.6rem+3.8vw,5rem)]'
-                        : 'text-[clamp(1.85rem,1.3rem+2vw,3rem)]'
-                    }`}
-                  >
-                    {activeChapter.title}
-                    <br />
-                    <span className="text-gradient-neural">{activeChapter.italicLine}</span>
-                  </h1>
-
-                  <p className={`mt-4 text-sm sm:text-[15px] leading-[1.7] max-w-md ${isLight ? 'text-[#2C3E34]' : 'text-[#D0C8B0]'}`}>
-                    {activeChapter.body}
-                  </p>
-
-                  {/* Impressive capability strip on hero */}
-                  {chapterIndex === 0 && (
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {HERO_BADGES.map(({ icon: Icon, label }) => (
-                        <span
-                          key={label}
-                          className="glass-panel inline-flex items-center gap-1.5 rounded-sm px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.12em] text-[var(--fg-body)]"
-                        >
-                          <Icon className="h-3 w-3 text-[#505038] dark:text-[#D8C098]" />
-                          <span>{label}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
-
-                  <div className="mt-7 flex flex-wrap items-center gap-3">
-                    {chapterIndex === 0 ? (
-                      <>
-                        <SoapBubbleButton
-                          onClick={() => {
-                            continueAsGuest();
-                            navigate('/hub');
-                          }}
-                          className="h-11 px-6 text-xs sm:text-sm font-bold text-white"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <Sparkles className="h-3.5 w-3.5 text-cyan-300" />
-                            {user ? 'Enter 3D Hub' : 'Launch Hub Free'}
-                          </span>
-                        </SoapBubbleButton>
-                        <SoapBubbleButton
-                          onClick={() => setChapterIndex(1)}
-                          className="h-11 px-5 text-xs sm:text-sm font-semibold text-slate-200"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            Explore tour <ArrowDown className="h-3.5 w-3.5" />
-                          </span>
-                        </SoapBubbleButton>
-                        <SoapBubbleButton
-                          onClick={() => setFreeOrbit(true)}
-                          className="h-11 px-4 text-xs sm:text-sm font-semibold text-slate-200"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            <Globe2 className="h-3.5 w-3.5 text-cyan-300" />
-                            Free orbit
-                          </span>
-                        </SoapBubbleButton>
-                      </>
-                    ) : (
-                      <>
-                        <SoapBubbleButton
-                          onClick={() => {
-                            if (!user) continueAsGuest();
-                            navigate(activeChapter.ctaTo ?? '/hub?guest=1');
-                          }}
-                          className="h-11 px-5 text-xs sm:text-sm font-bold text-cyan-200"
-                        >
-                          <span className="inline-flex items-center gap-2">
-                            {activeChapter.ctaLabel ?? 'Open Feature'}
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </span>
-                        </SoapBubbleButton>
-                        {chapterIndex < CHAPTERS.length - 1 && (
-                          <button
-                            type="button"
-                            onClick={() => setChapterIndex((p) => p + 1)}
-                            className="glass-panel rounded-full px-4 py-2.5 text-xs font-medium hover:bg-white/10"
-                          >
-                            Next chapter
-                          </button>
-                        )}
-                      </>
-                    )}
-                  </div>
-
-                  <div className={`mt-6 flex flex-wrap items-center gap-x-3 gap-y-1 font-mono-tech text-[10px] tracking-[0.2em] ${isLight ? 'text-slate-600' : 'text-slate-300/80'}`}>
-                    <ShieldCheck className="h-3 w-3 text-cyan-500" />
-                    {activeChapter.meta.map((m, i) => (
-                      <React.Fragment key={m}>
-                        <span>{m}</span>
-                        {i < activeChapter.meta.length - 1 && <span className="opacity-40">·</span>}
-                      </React.Fragment>
-                    ))}
-                  </div>
-                </div>
-              </motion.div>
-            </AnimatePresence>
+            )}
           </div>
 
-          {/* Right Vertical Chapter Capsule Rail */}
-          <aside
-            aria-label="Scene chapters"
-            className="fixed right-3 sm:right-6 top-1/2 -translate-y-1/2 z-30 glass-panel rounded-full py-3 px-2 flex flex-col items-center gap-2"
-          >
-            {CHAPTERS.map((ch, idx) => {
-              const active = idx === chapterIndex;
-              return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  onClick={() => setChapterIndex(idx)}
-                  aria-label={`Chapter ${ch.num}: ${ch.tag}`}
-                  className={`flex items-center gap-1.5 rounded-sm px-1.5 py-1 font-mono-tech text-[10px] transition ${
-                    active ? 'text-[#D8C098] font-semibold' : 'text-[#A39B84] hover:text-[#E0D0B0]'
-                  }`}
-                >
-                  <span
-                    className={`h-[1.5px] transition-all ${
-                      active ? 'w-4 bg-[#D8C098]' : 'w-1.5 bg-[#505038]'
-                    }`}
-                  />
-                  <span>{ch.num}</span>
-                </button>
-              );
-            })}
-          </aside>
+          <div className="mt-5 flex flex-wrap justify-center gap-2">
+            {HERO_BADGES.map(({ icon: Icon, label }) => (
+              <span
+                key={label}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#e6ebf2]/15 bg-[#070c14]/65 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#e6ebf2]/80"
+              >
+                <Icon className="h-3 w-3 text-[#61dca3]" />
+                <span>{label}</span>
+              </span>
+            ))}
+          </div>
 
-          {/* Bottom-left Scroll Cue */}
-          <div className="fixed bottom-6 left-5 sm:left-10 lg:left-14 z-20 flex items-center gap-2.5 font-mono-tech text-[10px] tracking-[0.26em] text-[#A39B84]">
-            <span className="h-4 w-px bg-[#D8C098]/70" />
+          {/* Soap Bubble Hero CTA Buttons */}
+          <div className="hero-bubble-scope mt-8 flex flex-wrap items-center justify-center gap-3.5">
+            <SoapBubbleMaterial
+              glass={0.92}
+              iridescence={1.4}
+              filmScale={4.85}
+              oilOpacity={0.9}
+              oilCoverage={0.85}
+              oilEdge={16}
+              oilEdgeFade={1.2}
+              clearCenter={0.65}
+              thickness={460}
+              drainage={0.35}
+              swirl={0.45}
+              reflectivity={1.2}
+              refraction={0.14}
+              dispersion={0.9}
+              bevel={12}
+              environment="auto"
+            >
+              <SoapBubbleButton
+                onClick={() => openRoute('/planner')}
+                className="h-12 px-7 text-xs sm:text-sm font-bold text-[#e6ebf2]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  <Sparkles className="h-4 w-4 text-[#61dca3]" />
+                  {user ? 'Open Planner' : 'Get Started Free'}
+                </span>
+              </SoapBubbleButton>
+              <SoapBubbleButton
+                onClick={() => navigate(user ? '/language' : '/login')}
+                className="h-12 px-6 text-xs sm:text-sm font-semibold text-[#e6ebf2]"
+              >
+                <span className="inline-flex items-center gap-2">
+                  {user ? 'Language Matrix' : 'Sign In'} <ArrowRight className="h-4 w-4" />
+                </span>
+              </SoapBubbleButton>
+            </SoapBubbleMaterial>
+          </div>
+        </div>
+
+        {/* Bottom 4-Tile Quick Workspace Dock */}
+        <div className="relative z-20 mx-auto w-full max-w-6xl">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+            {QUICK_MODULES.map(({ num, title, desc, to, icon: Icon }) => (
+              <button
+                key={title}
+                type="button"
+                onClick={() => openRoute(to)}
+                className="group relative overflow-hidden rounded-xl border border-[#e6ebf2]/14 bg-[#070c14]/78 p-4 text-left transition duration-200 hover:-translate-y-1 hover:border-[#61dca3]/50"
+              >
+                <span className="pointer-events-none absolute inset-x-0 top-0 h-[1.5px] bg-[#61dca3] opacity-0 transition-opacity duration-200 group-hover:opacity-100" />
+                <div className="flex items-center justify-between">
+                  <span className="font-mono-tech text-[10px] tracking-[0.2em] text-[#e6ebf2]/55">{num}</span>
+                  <ArrowUpRight className="h-3.5 w-3.5 text-[#e6ebf2]/55 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#61dca3]" />
+                </div>
+                <div className="mt-2.5 flex items-center gap-2">
+                  <Icon className="h-4 w-4 shrink-0 text-[#61dca3]" />
+                  <h2 className="font-display text-sm font-bold text-[#e6ebf2]">{title}</h2>
+                </div>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#e6ebf2]/68">{desc}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 2. KEY METRICS BAR ==================== */}
+      <section className="border-y border-[#e6ebf2]/10 bg-[#070c14]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-8 py-14 grid grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+          {STATS.map((s) => (
+            <div key={s.label}>
+              <p className="font-display text-3xl sm:text-4xl font-bold text-[#e6ebf2]">{s.value}</p>
+              <p className="mt-1.5 text-[11px] uppercase tracking-[0.16em] text-[#e6ebf2]/62">{s.label}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* ==================== 3. CORE FEATURES (30% Secondary structural lift) ==================== */}
+      <section id="features" className="bg-[#070c14] px-4 sm:px-8 py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl space-y-12">
+          <div className="max-w-2xl">
+            <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#61dca3]">Platform Modules</p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#e6ebf2]">
+              Everything you need to plan, learn, and organise.
+            </h2>
+            <p className="mt-3 text-sm sm:text-base text-[#e6ebf2]/72 leading-relaxed">
+              Four tightly integrated workspaces built to stay fast, responsive, and easy to use across desktop and mobile.
+            </p>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-2">
+            {QUICK_MODULES.map(({ num, title, desc, to, icon: Icon, points }) => (
+              <div
+                key={title}
+                className="flex flex-col justify-between rounded-2xl border border-[#e6ebf2]/12 bg-[#e6ebf2]/[0.035] p-6 sm:p-8 transition hover:border-[#e6ebf2]/28"
+              >
+                <div>
+                  <div className="flex items-center justify-between">
+                    <div className="grid h-11 w-11 place-items-center rounded-xl border border-[#e6ebf2]/14 bg-[#e6ebf2]/[0.05] text-[#61dca3]">
+                      <Icon className="h-5 w-5" />
+                    </div>
+                    <span className="font-mono-tech text-xs text-[#e6ebf2]/48">{num}</span>
+                  </div>
+                  <h3 className="mt-5 font-display text-xl font-bold text-[#e6ebf2]">{title}</h3>
+                  <p className="mt-2 text-sm text-[#e6ebf2]/72 leading-relaxed">{desc}</p>
+                  <ul className="mt-5 space-y-2.5">
+                    {points.map((pt) => (
+                      <li key={pt} className="flex items-start gap-2.5 text-xs sm:text-sm text-[#e6ebf2]/85">
+                        <Check className="h-4 w-4 shrink-0 mt-0.5 text-[#61dca3]" />
+                        <span>{pt}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => openRoute(to)}
+                  className="mt-7 inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.14em] text-[#61dca3] hover:text-[#e6ebf2] transition w-fit"
+                >
+                  Open {title} <ArrowRight className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 4. MULTILINGUAL SHOWCASE ==================== */}
+      <section id="languages" className="border-t border-[#e6ebf2]/10 bg-[#070c14] px-4 sm:px-8 py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl space-y-10">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#61dca3]">Language Matrix</p>
+              <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#e6ebf2]">
+                Built for multilingual clarity.
+              </h2>
+              <p className="mt-3 text-sm sm:text-base text-[#e6ebf2]/72">
+                Translate, hear native HD voices, follow live captions, and practise up to six Indian languages side by side.
+              </p>
+            </div>
             <button
               type="button"
-              onClick={() => setChapterIndex((p) => (p + 1) % CHAPTERS.length)}
-              className="hover:text-cyan-400 transition"
+              onClick={() => openRoute('/language')}
+              className="inline-flex items-center gap-2 rounded-lg border border-[#e6ebf2]/20 bg-[#e6ebf2]/[0.04] px-5 py-2.5 text-xs font-semibold text-[#e6ebf2] hover:border-[#61dca3]/55 hover:bg-[#e6ebf2]/[0.08] transition w-fit"
             >
-              {chapterIndex < CHAPTERS.length - 1 ? 'SCROLL / SWIPE TO EXPLORE' : 'BACK TO CHAPTER 01'}
+              Launch Language Matrix <ArrowRight className="h-3.5 w-3.5" />
             </button>
           </div>
-        </>
-      )}
 
-      {/* Free Orbit Active Pill */}
-      {freeOrbit && viewMode === '3d' && (
-        <div className="fixed bottom-7 inset-x-0 z-30 flex justify-center px-4">
-          <div className="glass-panel-strong flex items-center gap-3 rounded-full px-5 py-2.5 border border-cyan-400/45">
-            <Globe2 className="h-4 w-4 text-cyan-400" />
-            <span className="text-xs">
-              Drag to orbit · Scroll to zoom · Click any 3D station
-            </span>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {SCRIPT_GREETINGS.map((item) => (
+              <button
+                key={item.lang}
+                type="button"
+                onClick={() => openRoute('/language')}
+                className="rounded-xl border border-[#e6ebf2]/12 bg-[#e6ebf2]/[0.03] p-4 text-left transition hover:-translate-y-0.5 hover:border-[#61dca3]/55"
+              >
+                <p className="text-lg sm:text-xl font-semibold text-[#e6ebf2]">{item.script}</p>
+                <p className="mt-1 text-xs font-semibold text-[#61dca3]">{item.lang}</p>
+                <p className="text-[11px] text-[#e6ebf2]/60">{item.translit}</p>
+              </button>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 5. HOW IT WORKS ==================== */}
+      <section id="workflow" className="border-t border-[#e6ebf2]/10 bg-[#070c14] px-4 sm:px-8 py-20 sm:py-24">
+        <div className="mx-auto max-w-6xl space-y-12">
+          <div className="max-w-xl">
+            <p className="font-mono-tech text-[11px] uppercase tracking-[0.22em] text-[#61dca3]">How It Works</p>
+            <h2 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[#e6ebf2]">
+              Simple daily workflow.
+            </h2>
+          </div>
+
+          <div className="grid gap-6 md:grid-cols-3">
+            {WORKFLOW_STEPS.map((s) => (
+              <div key={s.step} className="rounded-2xl border border-[#e6ebf2]/12 bg-[#e6ebf2]/[0.035] p-6 sm:p-7">
+                <span className="font-mono-tech text-xs font-semibold text-[#61dca3]">{s.step}</span>
+                <h3 className="mt-3 font-display text-lg font-bold text-[#e6ebf2]">{s.title}</h3>
+                <p className="mt-2 text-sm text-[#e6ebf2]/72 leading-relaxed">{s.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ==================== 6. CLOSING CTA BANNER ==================== */}
+      <section className="border-t border-[#e6ebf2]/10 bg-[#070c14] px-4 sm:px-8 py-20">
+        <div className="mx-auto max-w-4xl rounded-3xl border border-[#e6ebf2]/14 bg-[#e6ebf2]/[0.04] px-6 py-14 sm:px-12 text-center space-y-5">
+          <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#e6ebf2]">
+            Start organising and learning in one place.
+          </h2>
+          <p className="mx-auto max-w-xl text-sm sm:text-base text-[#e6ebf2]/72">
+            Jump straight into Smart Planner, Language Matrix, Camera Scanner, and Document Vault — free and ready on desktop or mobile.
+          </p>
+          <div className="pt-2 flex flex-wrap items-center justify-center gap-3">
             <button
               type="button"
-              onClick={() => setFreeOrbit(false)}
-              className="rounded-full bg-cyan-500/20 px-3 py-1 text-xs font-semibold text-cyan-300 hover:bg-cyan-500/30"
+              onClick={() => openRoute('/planner')}
+              className="inline-flex items-center gap-2 rounded-lg bg-[#61dca3] px-6 py-3 text-sm font-bold text-[#070c14] transition hover:brightness-110"
             >
-              Exit orbit
+              Get Started Free <ArrowRight className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => navigate(user ? '/planner' : '/login')}
+              className="rounded-lg border border-[#e6ebf2]/20 px-6 py-3 text-sm font-semibold text-[#e6ebf2] transition hover:bg-[#e6ebf2]/[0.06]"
+            >
+              {user ? 'Open Workspace' : 'Sign In'}
             </button>
           </div>
         </div>
-      )}
+      </section>
+
+      {/* ==================== 7. OFFICIAL FOOTER ==================== */}
+      <footer className="border-t border-[#e6ebf2]/10 bg-[#070c14] px-4 sm:px-8 py-12">
+        <div className="mx-auto max-w-6xl flex flex-col md:flex-row items-start md:items-center justify-between gap-8">
+          <div className="space-y-2 max-w-sm">
+            <Link to="/" className="inline-flex items-center gap-2.5">
+              <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-sm" />
+              <span className="font-display text-sm font-bold tracking-[0.14em] text-[#e6ebf2]">
+                SMART <span className="text-[#61dca3]">LIFE</span>
+              </span>
+            </Link>
+            <p className="text-xs text-[#e6ebf2]/60 leading-relaxed">
+              Unified personal productivity, multilingual learning, document scanning, and private storage.
+            </p>
+          </div>
+
+          <div className="flex flex-wrap gap-x-10 gap-y-4 text-xs">
+            <div className="space-y-2">
+              <p className="font-semibold uppercase tracking-[0.14em] text-[#e6ebf2]">Workspaces</p>
+              <ul className="space-y-1.5 text-[#e6ebf2]/62">
+                <li><button type="button" onClick={() => openRoute('/planner')} className="hover:text-[#e6ebf2] transition">Smart Planner</button></li>
+                <li><button type="button" onClick={() => openRoute('/language')} className="hover:text-[#e6ebf2] transition">Language Matrix</button></li>
+                <li><button type="button" onClick={() => openRoute('/scanner')} className="hover:text-[#e6ebf2] transition">Camera Scanner</button></li>
+                <li><button type="button" onClick={() => openRoute('/vault')} className="hover:text-[#e6ebf2] transition">Document Vault</button></li>
+              </ul>
+            </div>
+            <div className="space-y-2">
+              <p className="font-semibold uppercase tracking-[0.14em] text-[#e6ebf2]">Account</p>
+              <ul className="space-y-1.5 text-[#e6ebf2]/62">
+                <li><Link to="/login" className="hover:text-[#e6ebf2] transition">Sign In</Link></li>
+                <li><Link to="/register" className="hover:text-[#e6ebf2] transition">Create Account</Link></li>
+                <li><a href="#features" className="hover:text-[#e6ebf2] transition">Features</a></li>
+                <li><a href="#languages" className="hover:text-[#e6ebf2] transition">Languages</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-10 max-w-6xl border-t border-[#e6ebf2]/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px] text-[#e6ebf2]/48">
+          <p>© {new Date().getFullYear()} Smart Life. All rights reserved.</p>
+          <p>Built for desktop, tablet &amp; mobile.</p>
+        </div>
+      </footer>
     </div>
   );
 };

@@ -22,9 +22,12 @@ import {
   type TtsStatus,
 } from '@/types/tts';
 import { convertAudioBlobToWav, synthesizeSpeech, TtsRequestError } from '@/services/ttsService';
+import { translateText } from '@/services/translateService';
+import type { MatrixLangCode } from '@/types/matrix';
 import { speakText } from '@/utils/speech';
 import { SoapBubbleSlider } from '@/components/soap-bubble';
 import { saveVerbaConfig } from '@/services/verbaTts';
+import { LiveCaptions } from './LiveCaptions';
 import type { LanguageCode } from '@/types';
 
 interface VerbaTtsStudioProps {
@@ -51,6 +54,10 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
   const [lastProvider, setLastProvider] = useState<string | null>(null);
   const [isFallbackMode, setIsFallbackMode] = useState<boolean>(false);
   const [isCached, setIsCached] = useState<boolean>(false);
+  const [autoTranslate, setAutoTranslate] = useState<boolean>(true);
+  const [translatedPreview, setTranslatedPreview] = useState<{ text: string; from: string; pronunciation?: string } | null>(null);
+  const [showCaptions, setShowCaptions] = useState<boolean>(true);
+  const [audioProgress, setAudioProgress] = useState<number>(0);
   const [wavUrl, setWavUrl] = useState<string | null>(null);
   const [lastBlob, setLastBlob] = useState<{ blob: Blob; mimeType: string; sampleRate: number } | null>(null);
 
@@ -166,20 +173,50 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
     setStatus('preparing');
     setStatusMessage('Getting ready…');
     setIsCached(false);
+    setTranslatedPreview(null);
 
     // Brief microtask allows the "Getting ready…" state to paint before fetching
     await new Promise((r) => window.setTimeout(r, 40));
     if (controller.signal.aborted) return;
 
-    setStatus('synthesizing');
-    setStatusMessage(`Synthesizing ${langMeta.name} (${activeVoice.label})…`);
-
     // Keep global voice gender preference synced for card buttons
     saveVerbaConfig({ gender: activeVoice.gender });
 
+    // Translate source text into the selected target language first (when enabled)
+    let textToSpeak = trimmed;
+    if (autoTranslate) {
+      setStatusMessage(`Translating into ${langMeta.name}…`);
+      try {
+        const tx = await translateText({
+          text: trimmed,
+          sourceLang: 'auto',
+          targetLang: language as MatrixLangCode,
+          tone: 'natural',
+          signal: controller.signal,
+        });
+        if (controller.signal.aborted) return;
+        if (tx.translatedText && tx.translatedText.trim()) {
+          textToSpeak = tx.translatedText.trim();
+          if (tx.detectedSourceLang !== language) {
+            setTranslatedPreview({
+              text: textToSpeak,
+              from: tx.detectedSourceLang,
+              pronunciation: tx.pronunciation || undefined,
+            });
+          }
+        }
+      } catch (txErr) {
+        if (txErr instanceof Error && txErr.name === 'AbortError') return;
+        setWarning('Auto-translation could not reach the server; speaking original text instead.');
+      }
+    }
+
+    setStatus('synthesizing');
+    setStatusMessage(`Synthesizing ${langMeta.name} (${activeVoice.label})…`);
+
     try {
       const result = await synthesizeSpeech({
-        text: trimmed,
+        text: textToSpeak,
         language,
         voice: activeVoice.id,
         speed,
@@ -199,7 +236,7 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
             'Server TTS is unavailable — playing with browser speech fallback (WAV download disabled).'
         );
         setStatusMessage(`Playing ${langMeta.name} via browser fallback…`);
-        speakText(trimmed, language as LanguageCode, speed);
+        speakText(textToSpeak, language as LanguageCode, speed);
         return;
       }
 
@@ -213,15 +250,23 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
       audio.playbackRate = speed;
       audioRef.current = audio;
 
+      audio.ontimeupdate = () => {
+        if (audio.duration && Number.isFinite(audio.duration) && audio.duration > 0) {
+          setAudioProgress(audio.currentTime / audio.duration);
+        }
+      };
       audio.onended = () => {
+        setAudioProgress(1);
         setStatus('ready');
         setStatusMessage('Finished playback. Replay or download WAV anytime.');
       };
       audio.onerror = () => {
+        setAudioProgress(0);
         setStatus('error');
         setError('Could not play the synthesized audio buffer in this browser.');
       };
 
+      setAudioProgress(0);
       setStatus('playing');
       setStatusMessage(
         `Playing ${langMeta.name} (${activeVoice.id}) · ${result.sampleRate / 1000} kHz${result.cached ? ' · cached' : ''}`
@@ -427,8 +472,34 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
           rows={4}
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder={`Type or paste ${langMeta.name} text here…`}
+          placeholder={`Type or paste text in any language — it will auto-translate into ${langMeta.name}…`}
           className="w-full rounded-2xl border lm-card-alt px-4 py-3 text-base leading-relaxed focus:border-sky-400 focus:outline-none"
+        />
+        <label className="inline-flex items-center gap-2 pt-1 text-xs font-semibold lm-muted cursor-pointer select-none">
+          <input
+            type="checkbox"
+            checked={autoTranslate}
+            onChange={(e) => setAutoTranslate(e.target.checked)}
+            className="h-4 w-4 accent-cyan-400 rounded"
+          />
+          <span>Auto-translate input into {langMeta.name} before speaking</span>
+        </label>
+        {translatedPreview && (
+          <div className="mt-2 rounded-2xl border border-cyan-400/35 bg-cyan-500/10 px-4 py-3 space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+              Converted to {langMeta.name} ({translatedPreview.from.toUpperCase()} → {language.toUpperCase()})
+            </span>
+            <p className="text-base leading-relaxed text-[var(--fg-primary)]">{translatedPreview.text}</p>
+          </div>
+        )}
+        <LiveCaptions
+          text={translatedPreview?.text ?? text}
+          pronunciation={translatedPreview?.pronunciation}
+          languageLabel={langMeta.name}
+          isPlaying={status === 'playing'}
+          progress={audioProgress}
+          visible={showCaptions}
+          onToggleVisible={() => setShowCaptions((v) => !v)}
         />
       </div>
 

@@ -114,7 +114,7 @@ export const Vault: React.FC = () => {
 
   return (
     <AppShell>
-      <div className="space-y-6">
+      <div className="space-y-6 lg:pl-[220px]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="font-mono-tech text-[11px] tracking-[0.22em] text-emerald-300">
@@ -161,18 +161,18 @@ export const Vault: React.FC = () => {
           </div>
         )}
 
-        <div className="grid gap-6 lg:grid-cols-4">
+        <div className="grid gap-6">
           {/* Folders Sidebar */}
-          <aside className="glass-panel rounded-3xl p-4 space-y-2 h-fit">
-            <div className="flex items-center justify-between px-2 pb-2 border-b border-white/10">
-              <span className="font-display text-xs font-semibold uppercase tracking-wider text-slate-300">
+          <aside className="slh-navy-sidebar slh-navy-sidebar-fixed glass-panel rounded-3xl p-4 space-y-2 h-fit">
+            <div className="slh-sidebar-header flex items-center justify-between px-2 pb-2 border-b border-white/10">
+              <span className="slh-sidebar-title font-display text-xs font-semibold uppercase tracking-wider text-slate-300">
                 Folders
               </span>
               <button
                 type="button"
                 aria-label="Create folder"
                 onClick={() => setShowNewFolder((v) => !v)}
-                className="rounded-lg p-1 text-cyan-300 hover:bg-white/10"
+                className="rounded-lg p-1 text-[#b3b8d4] hover:text-white hover:bg-white/10 transition"
               >
                 <FolderPlus className="h-4 w-4" />
               </button>
@@ -187,7 +187,7 @@ export const Vault: React.FC = () => {
                   setNewFolderName('');
                   setShowNewFolder(false);
                 }}
-                className="flex gap-1.5 pb-2"
+                className="flex gap-1.5 pb-2 px-3"
               >
                 <input
                   type="text"
@@ -205,14 +205,14 @@ export const Vault: React.FC = () => {
             <button
               type="button"
               onClick={() => setSelectedFolder('all')}
-              className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs transition ${
+              className={`slh-sidebar-item w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs transition ${
                 selectedFolder === 'all'
-                  ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
+                  ? 'slh-sidebar-active bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
                   : 'text-slate-300 hover:bg-white/5 border border-transparent'
               }`}
             >
               <span className="flex items-center gap-2"><Folder className="h-4 w-4" /> All Documents</span>
-              <span className="font-mono-tech text-[10px]">{documents.length}</span>
+              <span className="ml-auto font-mono-tech text-[10px]">{documents.length}</span>
             </button>
 
             {folders.map((f) => {
@@ -222,25 +222,25 @@ export const Vault: React.FC = () => {
                   key={f.id}
                   type="button"
                   onClick={() => setSelectedFolder(f.id)}
-                  className={`w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs transition ${
+                  className={`slh-sidebar-item w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs transition ${
                     selectedFolder === f.id
-                      ? 'bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
+                      ? 'slh-sidebar-active bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
                       : 'text-slate-300 hover:bg-white/5 border border-transparent'
                   }`}
                 >
                   <span className="flex items-center gap-2 truncate"><Folder className="h-4 w-4 shrink-0" /> {f.name}</span>
-                  <span className="font-mono-tech text-[10px]">{count}</span>
+                  <span className="ml-auto font-mono-tech text-[10px]">{count}</span>
                 </button>
               );
             })}
 
-            <div className="pt-3 mt-2 border-t border-white/10 px-2 text-[11px] text-slate-400">
+            <div className="slh-sidebar-footer pt-3 mt-2 border-t border-white/10 px-2 text-[11px]">
               Total stored: <strong className="text-white">{formatBytes(totalStorage)}</strong>
             </div>
           </aside>
 
           {/* Documents Grid */}
-          <div className="lg:col-span-3 space-y-4">
+          <div className="space-y-4">
             <div className="relative">
               <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input

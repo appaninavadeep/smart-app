@@ -1,0 +1,200 @@
+/* ==========================================================================
+   Scoped Navy Night-Landscape Sidebar Theme
+   Strictly scoped under .slh-navy-sidebar so nothing leaks outside.
+   ========================================================================== */
+
+.slh-navy-sidebar {
+  position: relative;
+  overflow: hidden;
+  font-family: 'Roboto', Arial, sans-serif;
+  color: #b3b8d4;
+  background-color: #0f1b31;
+  background-image:
+    /* Dark blue readability overlay: nearly solid navy at top, ~80% over landscape */
+    linear-gradient(
+      180deg,
+      rgba(15, 27, 49, 0.98) 0%,
+      rgba(15, 27, 49, 0.94) 24%,
+      rgba(15, 27, 49, 0.78) 46%,
+      rgba(12, 22, 42, 0.76) 70%,
+      rgba(9, 17, 33, 0.88) 100%
+    ),
+    /* Calm night landscape: layered pine forest, mountains & river silhouettes (inline SVG) */
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 640' preserveAspectRatio='xMidYMax slice'%3E%3Cdefs%3E%3ClinearGradient id='sky' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f1b31'/%3E%3Cstop offset='42%25' stop-color='%23162b4d'/%3E%3Cstop offset='68%25' stop-color='%2321406e'/%3E%3Cstop offset='100%25' stop-color='%230c182c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='320' height='640' fill='url(%23sky)'/%3E%3Ccircle cx='170' cy='295' r='70' fill='%23335a8c' opacity='0.18'/%3E%3Cpath d='M0 365 L52 325 L108 352 L162 308 L224 345 L278 318 L320 342 L320 640 L0 640 Z' fill='%23162b4a'/%3E%3Cpath d='M0 408 L44 378 L98 398 L150 360 L210 392 L265 368 L320 396 L320 640 L0 640 Z' fill='%2311223b'/%3E%3Cpath d='M0 455 Q70 430 135 456 T270 448 L320 460 L320 640 L0 640 Z' fill='%230d1a30'/%3E%3Cpath d='M110 478 Q155 488 182 504 Q198 514 148 532 Q95 552 165 574 Q225 592 140 622 L105 640 L215 640 Q245 602 192 574 Q145 550 205 530 Q248 515 206 496 Q170 480 120 474 Z' fill='%23234672' opacity='0.55'/%3E%3Cpath d='M122 480 Q158 490 176 504 Q132 522 156 544 Q190 568 134 606 L160 640 L186 640 Q218 602 174 568 Q156 546 196 526 Q220 508 184 492 Q154 480 126 476 Z' fill='%233b6699' opacity='0.32'/%3E%3Cpath d='M0 468 L14 432 L22 468 L30 422 L40 468 L50 438 L58 470 L72 444 L80 474 L94 452 L102 478 L112 466 L120 492 L0 520 Z' fill='%23081120'/%3E%3Cpath d='M320 456 L306 404 L298 446 L288 392 L278 442 L268 412 L258 450 L248 424 L240 456 L228 436 L220 466 L208 452 L200 486 L320 515 Z' fill='%23081120'/%3E%3Cpath d='M0 518 L18 472 L28 510 L42 458 L54 504 L68 476 L78 516 L96 492 L108 530 L0 565 Z' fill='%23070e1b' opacity='0.92'/%3E%3Cpath d='M320 506 L300 452 L290 494 L274 440 L262 488 L248 462 L238 504 L222 482 L210 522 L320 558 Z' fill='%23070e1b' opacity='0.92'/%3E%3Cpath d='M0 605 Q85 588 148 614 T320 600 L320 640 L0 640 Z' fill='%23060c18'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: center bottom;
+  background-size: cover;
+  border: 1px solid rgba(83, 93, 125, 0.3);
+  border-radius: 0.75rem;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0.75rem 0;
+}
+
+.slh-navy-sidebar .slh-sidebar-header {
+  border-bottom: 1px solid rgba(83, 93, 125, 0.3);
+  padding: 16px 20px 18px;
+  margin-bottom: 8px;
+}
+
+.slh-navy-sidebar .slh-sidebar-title {
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: #ffffff;
+}
+
+.slh-navy-sidebar .slh-sidebar-title span {
+  color: inherit;
+}
+
+.slh-navy-sidebar .slh-sidebar-subtitle {
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 11px;
+  font-weight: 400;
+  letter-spacing: 0.08em;
+  color: rgba(179, 184, 212, 0.78);
+  margin-top: 4px;
+}
+
+.slh-navy-sidebar .slh-sidebar-item,
+.slh-navy-sidebar .slh-sidebar-footer {
+  font-family: 'Roboto', Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.02em;
+  color: #b3b8d4;
+  background-color: transparent;
+  border: none;
+  border-radius: 0;
+  min-height: 46px;
+  padding: 0 20px;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  transition: color 0.2s ease, background-color 0.2s ease;
+}
+
+.slh-navy-sidebar .slh-sidebar-item svg,
+.slh-navy-sidebar .slh-sidebar-footer svg {
+  color: #b3b8d4 !important;
+  transition: color 0.2s ease;
+}
+
+.slh-navy-sidebar .slh-sidebar-item:hover,
+.slh-navy-sidebar .slh-sidebar-footer:hover {
+  color: #ffffff;
+  background-color: rgba(255, 255, 255, 0.04);
+}
+
+.slh-navy-sidebar .slh-sidebar-item:hover svg,
+.slh-navy-sidebar .slh-sidebar-footer:hover svg {
+  color: #ffffff !important;
+}
+
+.slh-navy-sidebar .slh-sidebar-active,
+.slh-navy-sidebar .slh-sidebar-active:hover {
+  color: #ffffff;
+  background-color: rgba(11, 20, 40, 0.6);
+  border: none;
+  box-shadow: inset 3px 0 0 #ffffff;
+}
+
+.slh-navy-sidebar.slh-navy-sidebar-right .slh-sidebar-active,
+.slh-navy-sidebar.slh-navy-sidebar-right .slh-sidebar-active:hover {
+  box-shadow: inset -3px 0 0 #ffffff;
+}
+
+.slh-navy-sidebar .slh-sidebar-item {
+  width: 100%;
+  text-align: left;
+  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.slh-navy-sidebar .slh-sidebar-active svg,
+.slh-navy-sidebar .slh-sidebar-active:hover svg {
+  color: #ffffff !important;
+}
+
+/* Open submenu container background support */
+.slh-navy-sidebar .slh-sidebar-submenu {
+  background-color: rgba(11, 20, 40, 0.6);
+}
+
+.slh-navy-sidebar .slh-sidebar-footer {
+  border-top: 1px solid rgba(83, 93, 125, 0.3);
+  margin-top: auto;
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+/* Fixed full-height left sidebar on desktop (top to bottom, pinned in place) */
+@media (min-width: 1024px) {
+  .slh-navy-sidebar.slh-navy-sidebar-fixed {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 240px;
+    height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+    border-top: none;
+    border-left: none;
+    border-bottom: none;
+    z-index: 30;
+    padding-top: 68px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+/* Keep mobile horizontal scrolling clean without vertical divider clipping */
+@media (max-width: 1023px) {
+  .slh-navy-sidebar {
+    padding: 6px;
+    gap: 4px;
+    overflow-x: auto;
+  }
+
+  .slh-navy-sidebar .slh-sidebar-item,
+  .slh-navy-sidebar .slh-sidebar-footer {
+    width: auto;
+    min-height: 40px;
+    padding: 0 14px;
+    border-top: none;
+    margin-top: 0;
+    border-radius: 6px;
+  }
+
+  .slh-navy-sidebar .slh-sidebar-active,
+  .slh-navy-sidebar .slh-sidebar-active:hover {
+    box-shadow: inset 0 -2px 0 #ffffff;
+  }
+}
+
+/* Respect light mode site-wide without changing the dark navy sidebar */
+.light .slh-navy-sidebar,
+.dark .slh-navy-sidebar {
+  color: #b3b8d4;
+  background-color: #0f1b31;
+}
+
+.light .slh-navy-sidebar .slh-sidebar-item,
+.light .slh-navy-sidebar .slh-sidebar-footer {
+  color: #b3b8d4;
+}
+
+.light .slh-navy-sidebar .slh-sidebar-item:hover,
+.light .slh-navy-sidebar .slh-sidebar-footer:hover,
+.light .slh-navy-sidebar .slh-sidebar-active {
+  color: #ffffff;
+}

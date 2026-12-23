@@ -3,9 +3,10 @@ import { MsEdgeTTS, OUTPUT_FORMAT } from 'msedge-tts';
 
 const ALLOWED_LANGS = new Set([
   'en', 'hi', 'kn', 'ta', 'te', 'ml', 'bn', 'mr', 'gu', 'pa', 'or', 'as', 'ur', 'sa', 'kok', 'mai', 'ne', 'doi', 'brx',
+  'es', 'fr', 'de', 'ja', 'zh', 'ko', 'ar', 'pt', 'ru',
 ]);
 
-// High-quality Microsoft Neural Indian voices (Male & Female) — zero API key required!
+// High-quality Microsoft Neural voices (Male & Female) — zero API key required!
 const NEURAL_VOICE_MAP: Record<string, { f: string; m: string }> = {
   en: { f: 'en-IN-NeerjaNeural', m: 'en-IN-PrabhatNeural' },
   hi: { f: 'hi-IN-SwaraNeural', m: 'hi-IN-MadhurNeural' },
@@ -27,6 +28,16 @@ const NEURAL_VOICE_MAP: Record<string, { f: string; m: string }> = {
   ne: { f: 'hi-IN-SwaraNeural', m: 'hi-IN-MadhurNeural' },
   doi: { f: 'hi-IN-SwaraNeural', m: 'hi-IN-MadhurNeural' },
   brx: { f: 'hi-IN-SwaraNeural', m: 'hi-IN-MadhurNeural' },
+  // Global languages
+  es: { f: 'es-ES-ElviraNeural', m: 'es-ES-AlvaroNeural' },
+  fr: { f: 'fr-FR-DeniseNeural', m: 'fr-FR-HenriNeural' },
+  de: { f: 'de-DE-KatjaNeural', m: 'de-DE-ConradNeural' },
+  ja: { f: 'ja-JP-NanamiNeural', m: 'ja-JP-KeitaNeural' },
+  zh: { f: 'zh-CN-XiaoxiaoNeural', m: 'zh-CN-YunxiNeural' },
+  ko: { f: 'ko-KR-SunHiNeural', m: 'ko-KR-InJoonNeural' },
+  ar: { f: 'ar-SA-ZariyahNeural', m: 'ar-SA-HamedNeural' },
+  pt: { f: 'pt-BR-FranciscaNeural', m: 'pt-BR-AntonioNeural' },
+  ru: { f: 'ru-RU-SvetlanaNeural', m: 'ru-RU-DmitryNeural' },
 };
 
 const MAX_CHARS = 1000;
