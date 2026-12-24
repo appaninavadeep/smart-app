@@ -182,6 +182,7 @@ interface AppState {
   clearNotifications: () => void;
 }
 
+let activeSyncUid: string | null = null;
 let pendingSmsChallengeToken = '';
 let pendingSmsPhone = '';
 
@@ -217,7 +218,49 @@ export const useAppStore = create<AppState>()(
 
       syncFromSupabase: async (uid, email, fallbackName, createdAt) => {
         if (!supabase) return;
+
+        // Immediately unblock UI & route guards with session user (zero waiting for 10 DB queries!)
+        const existingUser = get().user;
+        if (!existingUser || existingUser.id !== uid) {
+          const fastProfile: UserProfile = {
+            id: uid,
+            full_name: fallbackName,
+            email,
+            phone: null,
+            avatar_url: null,
+            selected_languages: ['en', 'hi', 'kn', 'ml', 'ta', 'te'],
+            daily_reminder_time: '08:00',
+            notifications_enabled: false,
+            push_enabled: false,
+            theme_preference: get().theme,
+            view_mode: get().viewMode,
+            onboarding_completed: true,
+            created_at: createdAt,
+            auth_mode: 'supabase',
+          };
+          set((s) => ({
+            user: fastProfile,
+            folders: s.folders.length ? s.folders : createInitialFolders(uid),
+            lastSyncError: null,
+            authInitialized: true,
+          }));
+        } else {
+          set({ authInitialized: true });
+        }
+
+        // Avoid duplicate concurrent background DB syncs for the same user
+        if (activeSyncUid === uid) return;
+        activeSyncUid = uid;
+
         try {
+          const withTimeout = <T,>(p: PromiseLike<T>, ms = 6000): Promise<T> =>
+            Promise.race([
+              Promise.resolve(p),
+              new Promise<T>((_, reject) =>
+                window.setTimeout(() => reject(new Error('Cloud sync timed out.')), ms)
+              ),
+            ]);
+
           const [
             { data: profileRow },
             { data: langRows },
@@ -229,21 +272,23 @@ export const useAppStore = create<AppState>()(
             { data: docRows },
             { data: notifPref },
             { data: ulpRow },
-          ] = await Promise.all([
-            supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
-            supabase.from('user_languages').select('language_code').eq('user_id', uid),
-            supabase.from('goals').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
-            supabase.from('daily_tasks').select('*').eq('user_id', uid),
-            supabase.from('goal_progress').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(60),
-            supabase.from('quiz_results').select('*').eq('user_id', uid).order('completed_at', { ascending: false }).limit(50),
-            supabase.from('document_folders').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
-            supabase.from('documents').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
-            supabase.from('notification_preferences').select('*').eq('user_id', uid).maybeSingle(),
-            supabase.from('user_learning_progress').select('*').eq('user_id', uid).maybeSingle(),
-          ]);
+          ] = await withTimeout(
+            Promise.all([
+              supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
+              supabase.from('user_languages').select('language_code').eq('user_id', uid),
+              supabase.from('goals').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
+              supabase.from('daily_tasks').select('*').eq('user_id', uid),
+              supabase.from('goal_progress').select('*').eq('user_id', uid).order('created_at', { ascending: false }).limit(60),
+              supabase.from('quiz_results').select('*').eq('user_id', uid).order('completed_at', { ascending: false }).limit(50),
+              supabase.from('document_folders').select('*').eq('user_id', uid).order('created_at', { ascending: true }),
+              supabase.from('documents').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
+              supabase.from('notification_preferences').select('*').eq('user_id', uid).maybeSingle(),
+              supabase.from('user_learning_progress').select('*').eq('user_id', uid).maybeSingle(),
+            ])
+          );
 
           if (!profileRow && uid) {
-            await supabase.from('profiles').upsert({
+            void supabase.from('profiles').upsert({
               id: uid,
               full_name: fallbackName,
               email,
@@ -296,11 +341,11 @@ export const useAppStore = create<AppState>()(
             authInitialized: true,
           });
           applyThemeToDocument(profile.theme_preference);
-        } catch (err) {
-          set({
-            lastSyncError: err instanceof Error ? err.message : 'Failed to sync cloud data.',
-            authInitialized: true,
-          });
+        } catch {
+          // Session user is already active; keep workspace open without blocking UI
+          set({ authInitialized: true });
+        } finally {
+          if (activeSyncUid === uid) activeSyncUid = null;
         }
       },
 
@@ -315,7 +360,8 @@ export const useAppStore = create<AppState>()(
           authSubscriptionRegistered = true;
           supabase.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_OUT') {
-              set({ user: null });
+              activeSyncUid = null;
+              set({ user: null, authInitialized: true });
             } else if (
               session?.user &&
               (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')
@@ -332,24 +378,42 @@ export const useAppStore = create<AppState>()(
         }
 
         try {
-          // Handle explicit PKCE ?code=... OAuth callbacks if Supabase didn't exchange yet
           const params = new URLSearchParams(window.location.search);
           const oauthCode = params.get('code');
-          let { data } = await supabase.auth.getSession();
 
-          if (!data.session && oauthCode) {
-            const exchanged = await supabase.auth.exchangeCodeForSession(oauthCode);
-            if (exchanged.data?.session) {
-              data = { session: exchanged.data.session };
+          // Bound getSession / code exchange to 5s so initial load NEVER hangs indefinitely
+          const sessionRes = await Promise.race([
+            supabase.auth.getSession(),
+            new Promise<{ data: { session: null } }>((resolve) =>
+              window.setTimeout(() => resolve({ data: { session: null } }), 5000)
+            ),
+          ]);
+          let session = sessionRes.data.session;
+
+          if (!session && oauthCode) {
+            try {
+              const exchanged = await Promise.race([
+                supabase.auth.exchangeCodeForSession(oauthCode),
+                new Promise<{ data: { session: null } }>((resolve) =>
+                  window.setTimeout(() => resolve({ data: { session: null } }), 5000)
+                ),
+              ]);
+              if (exchanged.data?.session) {
+                session = exchanged.data.session;
+              }
+            } catch {
+              // ignore expired/reused code
             }
-            // Strip ?code=... cleanly after exchange without losing route
+          }
+
+          if (oauthCode) {
             params.delete('code');
             const nextQs = params.toString();
             const cleanUrl = `${window.location.pathname}${nextQs ? `?${nextQs}` : ''}${window.location.hash}`;
             window.history.replaceState({}, document.title, cleanUrl);
           }
 
-          const u = data.session?.user;
+          const u = session?.user;
           if (u) {
             await get().syncFromSupabase(
               u.id,
