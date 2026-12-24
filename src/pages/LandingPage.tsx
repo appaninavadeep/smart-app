@@ -251,6 +251,15 @@ export const LandingPage: React.FC = () => {
     navigate(to);
   };
 
+  useEffect(() => {
+    const hasOAuthReturn =
+      window.location.search.includes('code=') ||
+      window.location.hash.includes('access_token=');
+    if (hasOAuthReturn && user) {
+      navigate('/planner', { replace: true });
+    }
+  }, [user, navigate]);
+
   return (
     <div className="relative min-h-dvh w-full overflow-x-clip bg-[#070c14] text-[#e6ebf2]">
       {/* Official Fixed Top Navbar (60% Dominant · 30% Secondary · 10% Accent) */}

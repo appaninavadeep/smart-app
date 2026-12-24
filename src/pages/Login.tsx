@@ -37,6 +37,8 @@ export const GoogleIcon: React.FC = () => (
 export const Login: React.FC = () => {
   const navigate = useNavigate();
   const location = useLocation();
+  const user = useAppStore((s) => s.user);
+  const authInitialized = useAppStore((s) => s.authInitialized);
   const loginUser = useAppStore((s) => s.loginUser);
   const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
   const continueAsGuest = useAppStore((s) => s.continueAsGuest);
@@ -81,6 +83,12 @@ export const Login: React.FC = () => {
   }, [mode]);
 
   const from = (location.state as { from?: string } | null)?.from || '/planner';
+
+  useEffect(() => {
+    if (authInitialized && user) {
+      navigate(from, { replace: true });
+    }
+  }, [authInitialized, user, from, navigate]);
 
   useEffect(() => {
     const searchParams = new URLSearchParams(window.location.search);

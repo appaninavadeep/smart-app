@@ -40,6 +40,8 @@ type RegisterForm = z.infer<typeof registerSchema>;
 
 export const Register: React.FC = () => {
   const navigate = useNavigate();
+  const user = useAppStore((s) => s.user);
+  const authInitialized = useAppStore((s) => s.authInitialized);
   const registerUser = useAppStore((s) => s.registerUser);
   const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
   const continueAsGuest = useAppStore((s) => s.continueAsGuest);
@@ -68,6 +70,12 @@ export const Register: React.FC = () => {
   const [otpSent, setOtpSent] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
   const [smsStatus, setSmsStatus] = useState<{ ready: boolean; label: string } | null>(null);
+
+  useEffect(() => {
+    if (authInitialized && user) {
+      navigate('/planner', { replace: true });
+    }
+  }, [authInitialized, user, navigate]);
 
   useEffect(() => {
     if (mode !== 'phone') return;

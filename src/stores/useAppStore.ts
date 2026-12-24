@@ -316,12 +316,15 @@ export const useAppStore = create<AppState>()(
           supabase.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_OUT') {
               set({ user: null });
-            } else if (session?.user && (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED')) {
+            } else if (
+              session?.user &&
+              (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')
+            ) {
               const u = session.user;
               void get().syncFromSupabase(
                 u.id,
                 u.email ?? '',
-                u.user_metadata?.full_name ?? u.email?.split('@')[0] ?? 'Learner',
+                u.user_metadata?.full_name ?? u.user_metadata?.name ?? u.email?.split('@')[0] ?? 'Learner',
                 u.created_at
               );
             }
@@ -329,13 +332,29 @@ export const useAppStore = create<AppState>()(
         }
 
         try {
-          const { data } = await supabase.auth.getSession();
+          // Handle explicit PKCE ?code=... OAuth callbacks if Supabase didn't exchange yet
+          const params = new URLSearchParams(window.location.search);
+          const oauthCode = params.get('code');
+          let { data } = await supabase.auth.getSession();
+
+          if (!data.session && oauthCode) {
+            const exchanged = await supabase.auth.exchangeCodeForSession(oauthCode);
+            if (exchanged.data?.session) {
+              data = { session: exchanged.data.session };
+            }
+            // Strip ?code=... cleanly after exchange without losing route
+            params.delete('code');
+            const nextQs = params.toString();
+            const cleanUrl = `${window.location.pathname}${nextQs ? `?${nextQs}` : ''}${window.location.hash}`;
+            window.history.replaceState({}, document.title, cleanUrl);
+          }
+
           const u = data.session?.user;
           if (u) {
             await get().syncFromSupabase(
               u.id,
               u.email ?? '',
-              u.user_metadata?.full_name ?? u.email?.split('@')[0] ?? 'Learner',
+              u.user_metadata?.full_name ?? u.user_metadata?.name ?? u.email?.split('@')[0] ?? 'Learner',
               u.created_at
             );
           } else {

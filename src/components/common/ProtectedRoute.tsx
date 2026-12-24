@@ -9,6 +9,9 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
   const location = useLocation();
 
   const wantsGuest = new URLSearchParams(location.search).get('guest') === '1';
+  const hasPendingOAuth =
+    location.search.includes('code=') ||
+    location.hash.includes('access_token=');
 
   useEffect(() => {
     if (wantsGuest && !user) {
@@ -29,7 +32,7 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
     );
   }
 
-  if (!authInitialized) {
+  if (!authInitialized || (!user && hasPendingOAuth)) {
     return (
       <div className="grid min-h-dvh place-items-center bg-[var(--bg-base)] text-[var(--fg-primary)]">
         <div className="flex flex-col items-center gap-4">
