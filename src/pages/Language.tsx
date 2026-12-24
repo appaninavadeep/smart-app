@@ -751,10 +751,10 @@ export const Language: React.FC = () => {
     color: string;
   }> = [
     { id: 'learn', label: 'ROAD (∞)', icon: Home, color: '#ff9600' },
+    { id: 'matrix', label: 'MATRIX', icon: Globe2, color: '#58cc02' },
     { id: 'letters', label: 'LETTERS', icon: BookOpen, color: '#49c0f8' },
     { id: 'notes', label: 'ALL NOTES', icon: FileText, color: '#10b981' },
     { id: 'studio', label: 'VOICE STUDIO', icon: Volume2, color: '#22d3ee' },
-    { id: 'matrix', label: 'MATRIX', icon: Globe2, color: '#58cc02' },
   ];
 
   return (
