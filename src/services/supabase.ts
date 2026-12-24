@@ -53,9 +53,19 @@ export function extractOAuthErrorFromUrl(
     searchParams.get('error') ||
     hashParams.get('error');
   if (!rawDesc) return null;
-  const decoded = decodeURIComponent(rawDesc.replace(/\+/g, ' ')).trim();
+  let decoded = rawDesc.trim();
+  try {
+    if (/%[0-9A-Fa-f]{2}/.test(decoded)) {
+      decoded = decodeURIComponent(decoded.replace(/\+/g, ' ')).trim();
+    }
+  } catch {
+    // URLSearchParams already decodes once; keep original decoded value if secondary decode fails
+  }
   if (decoded.toLowerCase() === 'access_denied') {
     return 'Google sign-in was cancelled. You can try again whenever you are ready.';
+  }
+  if (decoded.toLowerCase().includes('unable to exchange external code')) {
+    return `${decoded} — Google rejected Supabase's token exchange. Verify in Supabase Dashboard → Authentication → Providers → Google that Client ID matches Google Cloud Console and Client Secret (GOCSPX-...) is active with no extra spaces, and that the Google OAuth client type is Web application.`;
   }
   return decoded;
 }
