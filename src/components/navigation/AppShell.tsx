@@ -27,10 +27,11 @@ import {
 } from '@/components/soap-bubble';
 
 const NAV_ITEMS = [
-  { to: '/planner', label: 'Planner', icon: CalendarCheck2 },
   { to: '/language', label: 'Languages', icon: Globe2 },
+  { to: '/planner', label: 'Planner', icon: CalendarCheck2 },
   { to: '/scanner', label: 'Scanner', icon: Camera },
   { to: '/vault', label: 'Vault', icon: FolderLock },
+  { to: '/profile', label: 'Profile', icon: User },
 ];
 
 interface AppShellProps {
@@ -271,7 +272,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               key={to}
               to={to}
               className={({ isActive }) =>
-                `slh-mobile-target relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 min-h-[46px] text-[10px] font-semibold transition ${
+                `slh-mobile-target relative z-10 flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 min-h-[46px] text-[10px] font-semibold transition ${
                   isActive
                     ? 'bg-sky-500/20 dark:bg-cyan-400/20 text-sky-700 dark:text-cyan-200 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]'
                     : 'text-slate-800 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white'

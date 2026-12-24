@@ -12,6 +12,7 @@ import {
   Infinity as InfinityIcon,
   Menu,
   Sparkles,
+  User,
   X,
 } from 'lucide-react';
 import { HeroBackground } from '@/components/common/HeroBackground';
@@ -68,19 +69,7 @@ const SCRIPT_GREETINGS = [
 const QUICK_MODULES = [
   {
     num: '01',
-    title: 'Smart Planner',
-    desc: 'Adaptive daily goals, calendar & workspace notes',
-    to: '/planner',
-    icon: CalendarCheck2,
-    points: [
-      'Workspaces, nested notes & block editor',
-      'Kanban, table, calendar & timeline views',
-      'Focus timer & global Ctrl+K search',
-    ],
-  },
-  {
-    num: '02',
-    title: 'Language Matrix',
+    title: 'Languages',
     desc: 'Translate, listen with captions & practise 20+ languages',
     to: '/language',
     icon: Globe2,
@@ -91,8 +80,20 @@ const QUICK_MODULES = [
     ],
   },
   {
+    num: '02',
+    title: 'Planner',
+    desc: 'Adaptive daily goals, calendar & workspace notes',
+    to: '/planner',
+    icon: CalendarCheck2,
+    points: [
+      'Workspaces, nested notes & block editor',
+      'Kanban, table, calendar & timeline views',
+      'Focus timer & global Ctrl+K search',
+    ],
+  },
+  {
     num: '03',
-    title: 'Camera Scanner',
+    title: 'Scanner',
     desc: 'Capture documents & export clean A4 PDFs',
     to: '/scanner',
     icon: Camera,
@@ -104,7 +105,7 @@ const QUICK_MODULES = [
   },
   {
     num: '04',
-    title: 'Document Vault',
+    title: 'Vault',
     desc: 'Private folder storage & instant search',
     to: '/vault',
     icon: FolderLock,
@@ -112,6 +113,18 @@ const QUICK_MODULES = [
       'Organized folders for IDs, notes & bills',
       'Private per-user storage access control',
       'Instant file preview, search & download',
+    ],
+  },
+  {
+    num: '05',
+    title: 'Profile',
+    desc: 'XP streaks, language preferences & account settings',
+    to: '/profile',
+    icon: User,
+    points: [
+      'Track XP streaks, combo packs & active goals',
+      'Manage your 6 chosen Indian languages',
+      'View cloud sync status & account details',
     ],
   },
 ];
@@ -479,9 +492,9 @@ export const LandingPage: React.FC = () => {
           </div>
         </div>
 
-        {/* Bottom 4-Tile Quick Workspace Dock */}
+        {/* Bottom 5-Tile Quick Workspace Dock */}
         <div className="relative z-20 mx-auto w-full max-w-6xl">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
             {QUICK_MODULES.map(({ num, title, desc, to, icon: Icon }) => (
               <button
                 key={title}
@@ -526,7 +539,7 @@ export const LandingPage: React.FC = () => {
               Everything you need to plan, learn, and organise.
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#e6ebf2]/72 leading-relaxed">
-              Four tightly integrated workspaces built to stay fast, responsive, and easy to use across desktop and mobile.
+              Five tightly integrated tools built to stay fast, responsive, and easy to use across desktop and mobile.
             </p>
           </div>
 
@@ -534,7 +547,7 @@ export const LandingPage: React.FC = () => {
             {QUICK_MODULES.map(({ num, title, desc, to, icon: Icon, points }) => (
               <div
                 key={title}
-                className="flex flex-col justify-between rounded-2xl border border-[#e6ebf2]/12 bg-[#e6ebf2]/[0.035] p-6 sm:p-8 transition hover:border-[#e6ebf2]/28"
+                className="flex flex-col justify-between rounded-2xl border border-[#e6ebf2]/12 bg-[#e6ebf2]/[0.035] p-6 sm:p-8 transition hover:border-[#e6ebf2]/28 md:last:col-span-2"
               >
                 <div>
                   <div className="flex items-center justify-between">
