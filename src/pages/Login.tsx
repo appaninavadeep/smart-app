@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
-import { isSupabaseConfigured } from '@/services/supabase';
+import { getSmsProviderStatus, isSupabaseConfigured } from '@/services/supabase';
 import { SoapBubbleButton, SoapBubbleSurface } from '@/components/soap-bubble';
 
 const loginSchema = z.object({
@@ -54,6 +54,31 @@ export const Login: React.FC = () => {
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [phoneLoading, setPhoneLoading] = useState(false);
+  const [smsStatus, setSmsStatus] = useState<{ ready: boolean; label: string } | null>(null);
+
+  useEffect(() => {
+    if (mode !== 'phone') return;
+    let active = true;
+    void getSmsProviderStatus().then((st) => {
+      if (!active) return;
+      if (st.supabasePhone) {
+        setSmsStatus({ ready: true, label: 'Connected via Supabase Phone Auth (Twilio SMS)' });
+      } else if (st.twilioConfigured) {
+        setSmsStatus({
+          ready: true,
+          label: `Connected via Direct Twilio ${st.twilioMode === 'verify' ? 'Verify' : 'SMS'}`,
+        });
+      } else {
+        setSmsStatus({
+          ready: false,
+          label: 'Twilio SMS not connected yet — add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN & TWILIO_VERIFY_SERVICE_SID (or TWILIO_FROM_NUMBER) in .env / Vercel.',
+        });
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, [mode]);
 
   const from = (location.state as { from?: string } | null)?.from || '/hub';
 
@@ -272,6 +297,17 @@ export const Login: React.FC = () => {
           </form>
         ) : !otpSent ? (
           <form onSubmit={handleSendOtp} className="mt-5 space-y-4">
+            {smsStatus && (
+              <div
+                className={`rounded-xl border px-3 py-2 text-[11px] ${
+                  smsStatus.ready
+                    ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200'
+                    : 'border-amber-400/40 bg-amber-500/10 text-amber-200'
+                }`}
+              >
+                {smsStatus.label}
+              </div>
+            )}
             <div>
               <label className="block text-xs font-medium text-slate-300 mb-1.5">
                 Mobile number

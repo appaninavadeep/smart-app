@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'node:path';
 import ttsHandler from './api/tts';
 import translateHandler from './api/translate';
+import smsOtpHandler from './api/sms-otp';
 
 function localApiPlugin(): Plugin {
   return {
@@ -19,6 +20,13 @@ function localApiPlugin(): Plugin {
       server.middlewares.use('/api/translate', (req, res, next) => {
         if (req.method === 'POST' || req.method === 'OPTIONS') {
           void translateHandler(req, res);
+          return;
+        }
+        next();
+      });
+      server.middlewares.use('/api/sms-otp', (req, res, next) => {
+        if (req.method === 'GET' || req.method === 'POST' || req.method === 'OPTIONS') {
+          void smsOtpHandler(req, res);
           return;
         }
         next();

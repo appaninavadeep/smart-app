@@ -46,6 +46,24 @@ export async function getAuthProviderStatus(): Promise<{
   }
 }
 
+export async function getSmsProviderStatus(): Promise<{
+  supabasePhone: boolean;
+  twilioConfigured: boolean;
+  twilioMode: 'verify' | 'messaging' | null;
+}> {
+  const [supaStatus, twRes] = await Promise.all([
+    getAuthProviderStatus(),
+    fetch('/api/sms-otp', { method: 'GET' })
+      .then(async (r) => (r.ok ? ((await r.json()) as { configured?: boolean; mode?: 'verify' | 'messaging' | null }) : null))
+      .catch(() => null),
+  ]);
+  return {
+    supabasePhone: Boolean(supaStatus?.phone),
+    twilioConfigured: Boolean(twRes?.configured),
+    twilioMode: twRes?.mode ?? null,
+  };
+}
+
 export const isGoogleAuthEnabled = isSupabaseConfigured;
 export const isPhoneAuthEnabled = isSupabaseConfigured;
 

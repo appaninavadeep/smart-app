@@ -182,6 +182,9 @@ interface AppState {
   clearNotifications: () => void;
 }
 
+let pendingSmsChallengeToken = '';
+let pendingSmsPhone = '';
+
 export const useAppStore = create<AppState>()(
   persist(
     (set, get) => ({
@@ -615,39 +618,121 @@ export const useAppStore = create<AppState>()(
       },
 
       sendPhoneOtp: async (phone) => {
-        if (!isSupabaseConfigured || !supabase) {
-          return { ok: false, error: 'Phone OTP requires Supabase SMS configuration.' };
+        const cleaned = phone.replace(/[\s()-]/g, '').trim();
+        if (!/^\+[1-9]\d{7,14}$/.test(cleaned)) {
+          return { ok: false, error: 'Enter a valid mobile number with country code (e.g. +919876543210).' };
         }
-        const status = await getAuthProviderStatus();
-        if (status && !status.phone) {
-          return {
-            ok: false,
-            error:
-              'Phone SMS login is currently OFF on Supabase. Enable it in Supabase Dashboard → Authentication → Providers → Phone and connect Twilio / MessageBird / Vonage.',
-          };
+
+        // 1. Try Supabase built-in Phone Auth when enabled
+        if (isSupabaseConfigured && supabase) {
+          const status = await getAuthProviderStatus();
+          if (status?.phone) {
+            const { error } = await supabase.auth.signInWithOtp({ phone: cleaned });
+            if (error) return { ok: false, error: error.message };
+            pendingSmsPhone = cleaned;
+            pendingSmsChallengeToken = '';
+            return { ok: true };
+          }
         }
-        const cleaned = phone.replace(/\s+/g, '');
-        const { error } = await supabase.auth.signInWithOtp({ phone: cleaned });
-        if (error) return { ok: false, error: error.message };
-        return { ok: true };
+
+        // 2. Otherwise use direct Twilio SMS OTP server endpoint (/api/sms-otp)
+        try {
+          const res = await fetch('/api/sms-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'send', phone: cleaned }),
+          });
+          const data = (await res.json()) as { ok?: boolean; challengeToken?: string; error?: string };
+          if (!res.ok || !data.ok) {
+            return {
+              ok: false,
+              error:
+                data.error ??
+                'Failed to send SMS OTP. Add Twilio credentials in .env / Vercel or enable Phone Auth in Supabase.',
+            };
+          }
+          pendingSmsPhone = cleaned;
+          pendingSmsChallengeToken = data.challengeToken ?? '';
+          return { ok: true };
+        } catch {
+          return { ok: false, error: 'Could not reach SMS OTP service (/api/sms-otp).' };
+        }
       },
 
       verifyPhoneOtp: async (phone, token, fullName) => {
-        if (!isSupabaseConfigured || !supabase) {
-          return { ok: false, error: 'Phone OTP requires Supabase configuration.' };
+        const cleaned = phone.replace(/[\s()-]/g, '').trim();
+        const code = token.trim();
+
+        // 1. Try Supabase built-in Phone OTP verification when enabled
+        if (isSupabaseConfigured && supabase) {
+          const status = await getAuthProviderStatus();
+          if (status?.phone) {
+            const { data, error } = await supabase.auth.verifyOtp({
+              phone: cleaned,
+              token: code,
+              type: 'sms',
+            });
+            if (error) return { ok: false, error: error.message };
+            if (data.user && fullName?.trim()) {
+              await supabase.from('profiles').update({ full_name: fullName.trim() }).eq('id', data.user.id);
+            }
+            await get().initAuth();
+            return { ok: true };
+          }
         }
-        const cleaned = phone.replace(/\s+/g, '');
-        const { data, error } = await supabase.auth.verifyOtp({
-          phone: cleaned,
-          token: token.trim(),
-          type: 'sms',
-        });
-        if (error) return { ok: false, error: error.message };
-        if (data.user && fullName?.trim()) {
-          await supabase.from('profiles').update({ full_name: fullName.trim() }).eq('id', data.user.id);
+
+        // 2. Verify with direct Twilio SMS backend (/api/sms-otp)
+        try {
+          const res = await fetch('/api/sms-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              action: 'verify',
+              phone: cleaned,
+              code,
+              challengeToken: pendingSmsPhone === cleaned ? pendingSmsChallengeToken : '',
+            }),
+          });
+          const data = (await res.json()) as { verified?: boolean; error?: string };
+          if (!res.ok || !data.verified) {
+            return { ok: false, error: data.error ?? 'Invalid or expired OTP code.' };
+          }
+
+          pendingSmsChallengeToken = '';
+          pendingSmsPhone = '';
+
+          const existing = get().user;
+          const uid = `sms-${cleaned.replace(/\D/g, '')}`;
+          const now = new Date().toISOString();
+          const profile: UserProfile = {
+            id: uid,
+            full_name: fullName?.trim() || existing?.full_name || `User ${cleaned.slice(-4)}`,
+            email: existing?.email && existing.email !== 'guest@local.device' ? existing.email : `${uid}@sms.smartlife.app`,
+            phone: cleaned,
+            selected_languages: existing?.selected_languages?.length
+              ? existing.selected_languages
+              : ['en', 'hi', 'kn', 'ml', 'ta', 'te'],
+            daily_reminder_time: existing?.daily_reminder_time ?? '08:00',
+            notifications_enabled: existing?.notifications_enabled ?? false,
+            push_enabled: existing?.push_enabled ?? false,
+            theme_preference: get().theme,
+            view_mode: get().viewMode,
+            onboarding_completed: true,
+            created_at: existing?.created_at ?? now,
+            auth_mode: 'local',
+          };
+          const starter = get().goals.length === 0 ? createStarterGoal(uid) : null;
+          set((s) => ({
+            user: profile,
+            folders: s.folders.length ? s.folders : createInitialFolders(uid),
+            goals: starter ? [starter.goal] : s.goals,
+            dailyTasks: starter ? starter.tasks : s.dailyTasks,
+            authInitialized: true,
+          }));
+          return { ok: true };
+        } catch {
+          return { ok: false, error: 'Could not verify OTP with SMS server.' };
         }
-        await get().initAuth();
-        return { ok: true };
       },
 
       updatePassword: async (newPassword) => {
