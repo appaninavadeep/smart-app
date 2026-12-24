@@ -251,7 +251,13 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
 
       {/* Active View Body */}
       {activeDb && view === 'table' && (
-        <SoapBubbleSurface radius={18} className="p-3 overflow-x-auto">
+        <SoapBubbleSurface
+          radius={18}
+          tabIndex={0}
+          role="region"
+          aria-label="Database records table"
+          className="p-3 overflow-x-auto"
+        >
           <table className="relative z-10 w-full min-w-[680px] text-left text-xs">
             <thead>
               <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">

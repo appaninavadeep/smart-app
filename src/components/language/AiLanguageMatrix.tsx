@@ -626,7 +626,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
               Translate paragraphs across 20 languages, listen with natural voices, check grammar, build vocabulary, and practise interactively.
             </p>
           </div>
-          <div className="flex flex-wrap gap-1.5">
+          <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5">
             {[
               { id: 'translator', label: 'AI Translator', icon: Languages },
               { id: 'simultaneous', label: '6-Lang Cards', icon: Globe2 },
@@ -637,14 +637,14 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 key={id}
                 type="button"
                 onClick={() => setSubTab(id as MatrixSubTab)}
-                className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition ${
+                className={`slh-mobile-target inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition ${
                   subTab === id
                     ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
                     : 'border-[var(--lm-border)] bg-black/25 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-white/10'
                 }`}
               >
-                <Icon className="h-3.5 w-3.5" />
-                {label}
+                <Icon className="h-3.5 w-3.5 shrink-0" />
+                <span className="truncate">{label}</span>
               </button>
             ))}
           </div>

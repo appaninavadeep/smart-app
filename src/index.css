@@ -93,6 +93,11 @@
 }
 
 @layer base {
+  html {
+    scroll-padding-top: calc(4.75rem + env(safe-area-inset-top, 0px));
+    scroll-padding-bottom: calc(5.25rem + env(safe-area-inset-bottom, 0px));
+  }
+
   html,
   body {
     margin: 0;
@@ -102,8 +107,40 @@
     color: var(--fg-primary);
     font-family: var(--font-sans);
     overflow-x: clip;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  :where(a, code) {
+    overflow-wrap: anywhere;
+  }
+
+  img,
+  video {
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
+
+  p,
+  li {
+    text-wrap: pretty;
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea,
+  [role='button'] {
+    touch-action: manipulation;
   }
 
   h1 {
@@ -607,12 +644,32 @@ dialog::backdrop {
   }
 }
 
-/* Safe area padding helpers for mobile bottom nav */
+/* Mobile-first input ergonomics & coarse-pointer touch targets */
+@media (max-width: 767px) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+}
+
+@media (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']),
+  select,
+  textarea,
+  .slh-mobile-target,
+  header nav a,
+  footer a {
+    min-block-size: 44px;
+  }
+}
+
+/* Safe area padding helpers for mobile bottom nav & top notch clearance */
 .pb-safe {
-  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+  padding-bottom: max(0.5rem, env(safe-area-inset-bottom, 0px));
 }
 .pt-safe {
-  padding-top: max(0.75rem, env(safe-area-inset-top));
+  padding-top: env(safe-area-inset-top, 0px);
 }
 
 /* Legacy scrollbar fallback */

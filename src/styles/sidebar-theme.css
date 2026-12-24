@@ -162,18 +162,26 @@
 @media (max-width: 1023px) {
   .slh-navy-sidebar {
     padding: 6px;
-    gap: 4px;
+    gap: 6px;
     overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .slh-navy-sidebar::-webkit-scrollbar {
+    display: none;
   }
 
   .slh-navy-sidebar .slh-sidebar-item,
   .slh-navy-sidebar .slh-sidebar-footer {
     width: auto;
-    min-height: 40px;
+    min-height: 44px;
     padding: 0 14px;
     border-top: none;
     margin-top: 0;
     border-radius: 6px;
+    scroll-snap-align: start;
   }
 
   .slh-navy-sidebar .slh-sidebar-active,

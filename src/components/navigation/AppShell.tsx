@@ -70,16 +70,19 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
     <div className="relative min-h-dvh flex flex-col bg-transparent text-[var(--fg-primary)]">
       {/* Persistent Top Soap Bubble Navigation */}
       <header className="fixed inset-x-0 top-0 z-40 pt-safe">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
+        <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
           <SoapBubbleSurface
             radius={9999}
             interactive={0.35}
-            className="flex items-center gap-2.5 px-3.5 py-1.5"
+            className="flex items-center gap-2 px-3 py-1.5"
           >
-            <Link to="/" className="relative z-10 flex items-center gap-2.5">
+            <Link to="/" className="relative z-10 flex items-center gap-2 min-h-[32px]">
               <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-md" />
-              <span className="font-display text-xs sm:text-sm font-bold tracking-wide hidden sm:inline text-[var(--fg-primary)]">
-                Smart Life <span className="text-sky-600 dark:text-cyan-400">Hub</span>
+              <span className="font-display text-xs sm:text-sm font-bold tracking-wide text-[var(--fg-primary)]">
+                <span className="sm:hidden">SLH</span>
+                <span className="hidden sm:inline">
+                  Smart Life <span className="text-sky-600 dark:text-cyan-400">Hub</span>
+                </span>
               </span>
             </Link>
           </SoapBubbleSurface>
@@ -117,11 +120,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             <SoapBubbleIconButton
               aria-label={`Notifications (${unreadCount} unread)`}
               onClick={() => setNotifOpen((v) => !v)}
-              className="relative h-8 w-8 text-slate-700 dark:text-slate-200"
+              className="slh-mobile-target relative h-10 w-10 sm:h-9 sm:w-9 text-slate-700 dark:text-slate-200"
             >
-              <Bell className="h-3.5 w-3.5" />
+              <Bell className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
               {unreadCount > 0 && (
-                <span className="absolute right-0.5 top-0.5 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-cyan-400 px-1 text-[9px] font-bold text-slate-950">
+                <span className="absolute right-1 top-1 grid h-3.5 min-w-3.5 place-items-center rounded-full bg-cyan-400 px-1 text-[9px] font-bold text-slate-950">
                   {unreadCount > 9 ? '9+' : unreadCount}
                 </span>
               )}
@@ -131,27 +134,27 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               aria-label="Profile"
               title="Profile"
               onClick={() => navigate('/profile')}
-              className="h-8 w-8 text-slate-700 dark:text-slate-200"
+              className="slh-mobile-target h-10 w-10 sm:h-9 sm:w-9 text-slate-700 dark:text-slate-200"
             >
-              <User className="h-3.5 w-3.5" />
+              <User className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             </SoapBubbleIconButton>
 
             <SoapBubbleIconButton
               aria-label="Settings"
               title="Settings"
               onClick={() => navigate('/settings')}
-              className="h-8 w-8 text-slate-700 dark:text-slate-200"
+              className="slh-mobile-target h-10 w-10 sm:h-9 sm:w-9 text-slate-700 dark:text-slate-200"
             >
-              <Settings className="h-3.5 w-3.5" />
+              <Settings className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             </SoapBubbleIconButton>
 
             <SoapBubbleIconButton
               aria-label="Log out"
               title="Log out"
               onClick={handleLogout}
-              className="h-8 w-8 text-rose-500 dark:text-rose-300"
+              className="slh-mobile-target h-10 w-10 sm:h-9 sm:w-9 text-rose-500 dark:text-rose-300"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
             </SoapBubbleIconButton>
           </SoapBubbleSurface>
         </div>
@@ -235,7 +238,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
       )}
 
       {/* Main Content */}
-      <main className={fullBleed ? 'flex-1 w-full' : 'flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 pt-22 pb-24 md:pb-10'}>
+      <main className={fullBleed ? 'flex-1 w-full' : 'flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-20 pb-24 md:pb-10'}>
         {lastSyncError && (
           <SoapBubbleSurface
             role="alert"
@@ -256,27 +259,27 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
       </main>
 
       {/* Mobile Bottom Soap Bubble Navigation */}
-      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden pb-safe px-3">
+      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden pb-safe px-2.5">
         <SoapBubbleSurface
           as="nav"
           aria-label="Mobile navigation"
           radius={9999}
-          className="flex items-center justify-around p-1.5"
+          className="flex items-center justify-between gap-1 p-1.5"
         >
           {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
             <NavLink
               key={to}
               to={to}
               className={({ isActive }) =>
-                `relative z-10 flex flex-col items-center gap-0.5 rounded-full px-3 py-1.5 text-[10px] font-semibold transition ${
+                `slh-mobile-target relative z-10 flex flex-1 flex-col items-center justify-center gap-0.5 rounded-full px-2 py-1.5 min-h-[46px] text-[10px] font-semibold transition ${
                   isActive
-                    ? 'bg-sky-500/20 dark:bg-cyan-400/20 text-sky-700 dark:text-cyan-200'
+                    ? 'bg-sky-500/20 dark:bg-cyan-400/20 text-sky-700 dark:text-cyan-200 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]'
                     : 'text-slate-800 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white'
                 }`
               }
             >
-              <Icon className="h-4 w-4" />
-              <span>{label}</span>
+              <Icon className="h-4 w-4 shrink-0" />
+              <span className="truncate">{label}</span>
             </NavLink>
           ))}
         </SoapBubbleSurface>

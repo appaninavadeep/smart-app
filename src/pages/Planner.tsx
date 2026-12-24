@@ -225,7 +225,7 @@ export const Planner: React.FC = () => {
 
   return (
     <AppShell fullBleed>
-      <div className="min-h-dvh theme-planner pt-20 pb-24 md:pb-12 px-4 sm:px-6 lg:pl-[264px]">
+      <div className="min-h-dvh theme-planner pt-20 pb-24 md:pb-12 px-3.5 sm:px-6 lg:pl-[264px]">
         <div className="mx-auto max-w-7xl flex flex-col gap-6">
           {/* Main Session Content */}
           <div className="min-w-0 space-y-6 order-2">
@@ -370,7 +370,7 @@ export const Planner: React.FC = () => {
                             key={cell.key}
                             type="button"
                             onClick={() => setSelectedDay(cell.key!)}
-                            className={`aspect-square rounded-xl border p-1.5 flex flex-col items-center justify-between text-xs transition ${isSelected
+                            className={`min-h-[44px] sm:aspect-square rounded-xl border p-1.5 flex flex-col items-center justify-between text-xs transition ${isSelected
                                 ? 'border-indigo-500 bg-indigo-500/20 text-indigo-900 dark:text-white'
                                 : isToday
                                   ? 'border-purple-500/60 bg-purple-500/10 text-indigo-700 dark:text-indigo-200'
