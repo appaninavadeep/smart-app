@@ -80,7 +80,16 @@ export const Login: React.FC = () => {
     };
   }, [mode]);
 
-  const from = (location.state as { from?: string } | null)?.from || '/hub';
+  const from = (location.state as { from?: string } | null)?.from || '/planner';
+
+  useEffect(() => {
+    const searchParams = new URLSearchParams(window.location.search);
+    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+    const errDesc = searchParams.get('error_description') || hashParams.get('error_description');
+    if (errDesc) {
+      setAuthError(decodeURIComponent(errDesc.replace(/\+/g, ' ')));
+    }
+  }, []);
 
   const {
     register,

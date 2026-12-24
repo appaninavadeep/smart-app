@@ -242,6 +242,15 @@ export const useAppStore = create<AppState>()(
             supabase.from('user_learning_progress').select('*').eq('user_id', uid).maybeSingle(),
           ]);
 
+          if (!profileRow && uid) {
+            await supabase.from('profiles').upsert({
+              id: uid,
+              full_name: fallbackName,
+              email,
+              onboarding_completed: true,
+            });
+          }
+
           const langs = (langRows?.map((r) => r.language_code as LanguageCode) ?? ['en', 'hi', 'kn', 'ml', 'ta', 'te']).slice(0, 6);
           const profile: UserProfile = {
             id: uid,
@@ -609,7 +618,7 @@ export const useAppStore = create<AppState>()(
         }
         const { error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: `${window.location.origin}/hub` },
+          options: { redirectTo: `${window.location.origin}/planner` },
         });
         if (error) {
           return { ok: false, error: error.message };
