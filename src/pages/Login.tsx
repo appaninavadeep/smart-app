@@ -57,6 +57,15 @@ export const Login: React.FC = () => {
     return () => window.removeEventListener('pageshow', resetGoogleLoading);
   }, []);
 
+  useEffect(() => {
+    if (!googleLoading) return;
+    const timer = window.setTimeout(() => {
+      setGoogleLoading(false);
+      setAuthError((prev) => prev || 'Navigation to Google took too long or was blocked. Please try again.');
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [googleLoading]);
+
   // Phone OTP state
   const [countryCode, setCountryCode] = useState('+91');
   const [phoneNum, setPhoneNum] = useState('');
@@ -191,9 +200,14 @@ export const Login: React.FC = () => {
             setAuthError(null);
             setInfoMsg(null);
             setGoogleLoading(true);
-            const res = await loginWithGoogle(from);
-            if (!res.ok) {
-              setAuthError(res.error ?? 'Google sign-in failed.');
+            try {
+              const res = await loginWithGoogle(from);
+              if (!res.ok) {
+                setAuthError(res.error ?? 'Google sign-in failed.');
+                setGoogleLoading(false);
+              }
+            } catch (err) {
+              setAuthError(err instanceof Error ? err.message : 'Google sign-in failed.');
               setGoogleLoading(false);
             }
           }}

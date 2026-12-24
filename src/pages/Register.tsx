@@ -69,6 +69,15 @@ export const Register: React.FC = () => {
     return () => window.removeEventListener('pageshow', resetGoogleLoading);
   }, []);
 
+  useEffect(() => {
+    if (!googleLoading) return;
+    const timer = window.setTimeout(() => {
+      setGoogleLoading(false);
+      setAuthError((prev) => prev || 'Navigation to Google took too long or was blocked. Please try again.');
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [googleLoading]);
+
   // Phone signup state
   const [phoneName, setPhoneName] = useState('');
   const [countryCode, setCountryCode] = useState('+91');
@@ -211,9 +220,14 @@ export const Register: React.FC = () => {
             setAuthError(null);
             setInfoMsg(null);
             setGoogleLoading(true);
-            const res = await loginWithGoogle('/planner');
-            if (!res.ok) {
-              setAuthError(res.error ?? 'Google sign-up failed.');
+            try {
+              const res = await loginWithGoogle('/planner');
+              if (!res.ok) {
+                setAuthError(res.error ?? 'Google sign-up failed.');
+                setGoogleLoading(false);
+              }
+            } catch (err) {
+              setAuthError(err instanceof Error ? err.message : 'Google sign-up failed.');
               setGoogleLoading(false);
             }
           }}

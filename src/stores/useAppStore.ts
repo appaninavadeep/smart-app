@@ -729,40 +729,41 @@ export const useAppStore = create<AppState>()(
         if (!isSupabaseConfigured || !supabase) {
           return { ok: false, error: 'Google OAuth requires Supabase configuration.' };
         }
-        if (googleAuthInFlight) {
-          return { ok: true };
-        }
         googleAuthInFlight = true;
 
         try {
-          sessionStorage.setItem(OAUTH_NEXT_STORAGE_KEY, sanitizePostAuthPath(redirectToPath));
-        } catch {
-          // ignore sessionStorage restrictions
-        }
+          try {
+            sessionStorage.setItem(OAUTH_NEXT_STORAGE_KEY, sanitizePostAuthPath(redirectToPath));
+          } catch {
+            // ignore sessionStorage restrictions
+          }
 
-        const { data, error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: `${window.location.origin}/auth/callback`,
-            skipBrowserRedirect: true,
-          },
-        });
-        if (error) {
-          googleAuthInFlight = false;
-          return { ok: false, error: error.message };
-        }
-        if (!data?.url) {
-          googleAuthInFlight = false;
-          return { ok: false, error: 'Could not build Google OAuth URL.' };
-        }
+          const { data, error } = await supabase.auth.signInWithOAuth({
+            provider: 'google',
+            options: {
+              redirectTo: `${window.location.origin}/auth/callback`,
+              skipBrowserRedirect: true,
+            },
+          });
+          if (error) {
+            return { ok: false, error: error.message };
+          }
+          if (!data?.url) {
+            return { ok: false, error: 'Could not build Google OAuth URL.' };
+          }
 
-        // Safety reset if browser navigation is cancelled or restored from bfcache
-        window.setTimeout(() => {
-          googleAuthInFlight = false;
-        }, 10000);
-
-        window.location.assign(data.url);
-        return { ok: true };
+          window.location.assign(data.url);
+          return { ok: true };
+        } catch (err) {
+          return {
+            ok: false,
+            error: err instanceof Error ? err.message : 'Unable to start Google sign-in.',
+          };
+        } finally {
+          window.setTimeout(() => {
+            googleAuthInFlight = false;
+          }, 3000);
+        }
       },
 
       sendPhoneOtp: async (phone) => {

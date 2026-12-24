@@ -28,6 +28,15 @@ export const AuthCallback: React.FC = () => {
   }, []);
 
   useEffect(() => {
+    if (!retrying) return;
+    const timer = window.setTimeout(() => {
+      setRetrying(false);
+      setRetryError((prev) => prev || 'Navigation to Google took too long or was blocked. Please try again.');
+    }, 6000);
+    return () => window.clearTimeout(timer);
+  }, [retrying]);
+
+  useEffect(() => {
     if (urlError) return;
     void initAuth();
   }, [initAuth, urlError]);
@@ -67,9 +76,14 @@ export const AuthCallback: React.FC = () => {
     } catch {
       nextPath = '/planner';
     }
-    const res = await loginWithGoogle(nextPath);
-    if (!res.ok) {
-      setRetryError(res.error ?? 'Could not restart Google sign-in.');
+    try {
+      const res = await loginWithGoogle(nextPath);
+      if (!res.ok) {
+        setRetryError(res.error ?? 'Could not restart Google sign-in.');
+        setRetrying(false);
+      }
+    } catch (err) {
+      setRetryError(err instanceof Error ? err.message : 'Could not restart Google sign-in.');
       setRetrying(false);
     }
   };
