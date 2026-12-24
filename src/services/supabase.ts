@@ -14,6 +14,7 @@ export const isSupabaseConfigured = Boolean(
 export const supabase: SupabaseClient | null = isSupabaseConfigured
   ? createClient(supabaseUrl!, supabaseAnonKey!, {
       auth: {
+        flowType: 'pkce',
         persistSession: true,
         autoRefreshToken: true,
         detectSessionInUrl: true,
@@ -21,6 +22,43 @@ export const supabase: SupabaseClient | null = isSupabaseConfigured
       },
     })
   : null;
+
+export const OAUTH_NEXT_STORAGE_KEY = 'slh-oauth-next';
+
+export function sanitizePostAuthPath(path?: string | null): string {
+  if (!path || !path.startsWith('/') || path.startsWith('//')) {
+    return '/planner';
+  }
+  const pathname = path.split('?')[0]?.split('#')[0] ?? path;
+  if (
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/auth/callback' ||
+    pathname === '/forgot-password'
+  ) {
+    return '/planner';
+  }
+  return path;
+}
+
+export function extractOAuthErrorFromUrl(
+  search = typeof window !== 'undefined' ? window.location.search : '',
+  hash = typeof window !== 'undefined' ? window.location.hash : ''
+): string | null {
+  const searchParams = new URLSearchParams(search);
+  const hashParams = new URLSearchParams(hash.replace(/^#/, ''));
+  const rawDesc =
+    searchParams.get('error_description') ||
+    hashParams.get('error_description') ||
+    searchParams.get('error') ||
+    hashParams.get('error');
+  if (!rawDesc) return null;
+  const decoded = decodeURIComponent(rawDesc.replace(/\+/g, ' ')).trim();
+  if (decoded.toLowerCase() === 'access_denied') {
+    return 'Google sign-in was cancelled. You can try again whenever you are ready.';
+  }
+  return decoded;
+}
 
 export async function getAuthProviderStatus(): Promise<{
   email: boolean;

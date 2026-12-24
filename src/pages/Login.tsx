@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
-import { getSmsProviderStatus, isSupabaseConfigured } from '@/services/supabase';
+import { extractOAuthErrorFromUrl, getSmsProviderStatus, isSupabaseConfigured } from '@/services/supabase';
 import { SoapBubbleButton, SoapBubbleSurface } from '@/components/soap-bubble';
 
 const loginSchema = z.object({
@@ -49,6 +49,13 @@ export const Login: React.FC = () => {
   const [showPwd, setShowPwd] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  useEffect(() => {
+    const resetGoogleLoading = () => setGoogleLoading(false);
+    window.addEventListener('pageshow', resetGoogleLoading);
+    return () => window.removeEventListener('pageshow', resetGoogleLoading);
+  }, []);
 
   // Phone OTP state
   const [countryCode, setCountryCode] = useState('+91');
@@ -91,11 +98,9 @@ export const Login: React.FC = () => {
   }, [authInitialized, user, from, navigate]);
 
   useEffect(() => {
-    const searchParams = new URLSearchParams(window.location.search);
-    const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
-    const errDesc = searchParams.get('error_description') || hashParams.get('error_description');
-    if (errDesc) {
-      setAuthError(decodeURIComponent(errDesc.replace(/\+/g, ' ')));
+    const errMsg = extractOAuthErrorFromUrl();
+    if (errMsg) {
+      setAuthError(errMsg);
     }
   }, []);
 
@@ -180,16 +185,23 @@ export const Login: React.FC = () => {
 
         {/* Google Account Sign-In */}
         <SoapBubbleButton
+          disabled={googleLoading}
           onClick={async () => {
+            if (googleLoading) return;
             setAuthError(null);
-            const res = await loginWithGoogle();
-            if (!res.ok) setAuthError(res.error ?? 'Google sign-in failed.');
+            setInfoMsg(null);
+            setGoogleLoading(true);
+            const res = await loginWithGoogle(from);
+            if (!res.ok) {
+              setAuthError(res.error ?? 'Google sign-in failed.');
+              setGoogleLoading(false);
+            }
           }}
           className="mt-5 w-full h-11 text-xs font-semibold text-white"
         >
           <span className="inline-flex items-center justify-center gap-2.5">
-            <GoogleIcon />
-            Continue with Google
+            {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+            {googleLoading ? 'Connecting to Google...' : 'Continue with Google'}
           </span>
         </SoapBubbleButton>
 

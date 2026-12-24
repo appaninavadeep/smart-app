@@ -16,7 +16,13 @@ import type {
 } from '@/types';
 import { DEFAULT_VAULT_FOLDERS } from '@/data/vocabulary';
 import { addDays, recalculateGoalSchedule, todayKey } from '@/utils/planner';
-import { getAuthProviderStatus, isSupabaseConfigured, supabase } from '@/services/supabase';
+import {
+  getAuthProviderStatus,
+  isSupabaseConfigured,
+  OAUTH_NEXT_STORAGE_KEY,
+  sanitizePostAuthPath,
+  supabase,
+} from '@/services/supabase';
 import { deleteVaultBlob, putVaultBlob } from '@/utils/vaultDb';
 import { safeHashPassword, safeUUID } from '@/utils/safeCrypto';
 
@@ -82,6 +88,9 @@ function createStarterGoal(userId: string): { goal: Goal; tasks: DailyTask[] } {
 }
 
 let authSubscriptionRegistered = false;
+let initAuthPromise: Promise<void> | null = null;
+let googleAuthInFlight = false;
+const attemptedOAuthCodes = new Set<string>();
 
 interface AppState {
   user: UserProfile | null;
@@ -128,7 +137,7 @@ interface AppState {
   }) => Promise<{ ok: boolean; error?: string }>;
   loginUser: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   continueAsGuest: () => void;
-  loginWithGoogle: () => Promise<{ ok: boolean; error?: string }>;
+  loginWithGoogle: (redirectToPath?: string) => Promise<{ ok: boolean; error?: string }>;
   sendPhoneOtp: (phone: string) => Promise<{ ok: boolean; error?: string }>;
   verifyPhoneOtp: (phone: string, token: string, fullName?: string) => Promise<{ ok: boolean; error?: string }>;
   updatePassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
@@ -377,56 +386,85 @@ export const useAppStore = create<AppState>()(
           });
         }
 
-        try {
-          const params = new URLSearchParams(window.location.search);
-          const oauthCode = params.get('code');
-
-          // Bound getSession / code exchange to 5s so initial load NEVER hangs indefinitely
-          const sessionRes = await Promise.race([
-            supabase.auth.getSession(),
-            new Promise<{ data: { session: null } }>((resolve) =>
-              window.setTimeout(() => resolve({ data: { session: null } }), 5000)
-            ),
-          ]);
-          let session = sessionRes.data.session;
-
-          if (!session && oauthCode) {
-            try {
-              const exchanged = await Promise.race([
-                supabase.auth.exchangeCodeForSession(oauthCode),
-                new Promise<{ data: { session: null } }>((resolve) =>
-                  window.setTimeout(() => resolve({ data: { session: null } }), 5000)
-                ),
-              ]);
-              if (exchanged.data?.session) {
-                session = exchanged.data.session;
-              }
-            } catch {
-              // ignore expired/reused code
-            }
-          }
-
-          if (oauthCode) {
-            params.delete('code');
-            const nextQs = params.toString();
-            const cleanUrl = `${window.location.pathname}${nextQs ? `?${nextQs}` : ''}${window.location.hash}`;
-            window.history.replaceState({}, document.title, cleanUrl);
-          }
-
-          const u = session?.user;
-          if (u) {
-            await get().syncFromSupabase(
-              u.id,
-              u.email ?? '',
-              u.user_metadata?.full_name ?? u.user_metadata?.name ?? u.email?.split('@')[0] ?? 'Learner',
-              u.created_at
-            );
-          } else {
-            set({ authInitialized: true });
-          }
-        } catch {
-          set({ authInitialized: true });
+        if (initAuthPromise) {
+          return initAuthPromise;
         }
+
+        initAuthPromise = (async () => {
+          try {
+            const params = new URLSearchParams(window.location.search);
+            const oauthCode = params.get('code');
+            const hasHashToken = window.location.hash.includes('access_token=');
+            let timedOut = false;
+
+            // Wait once for Supabase's internal _initialize() / detectSessionInUrl, bounded to 5s
+            const sessionRes = await Promise.race([
+              supabase.auth.getSession(),
+              new Promise<{ data: { session: null } }>((resolve) =>
+                window.setTimeout(() => {
+                  timedOut = true;
+                  resolve({ data: { session: null } });
+                }, 5000)
+              ),
+            ]);
+            let session = sessionRes.data.session;
+            let oauthExchangeError: string | null = null;
+
+            if (!session && oauthCode && !attemptedOAuthCodes.has(oauthCode)) {
+              attemptedOAuthCodes.add(oauthCode);
+              try {
+                const exchanged = await Promise.race([
+                  supabase.auth.exchangeCodeForSession(oauthCode),
+                  new Promise<{ data: { session: null }; error?: { message: string } | null }>((resolve) =>
+                    window.setTimeout(
+                      () => resolve({ data: { session: null }, error: { message: 'Authentication timed out while verifying Google session.' } }),
+                      5000
+                    )
+                  ),
+                ]);
+                if (exchanged.data?.session) {
+                  session = exchanged.data.session;
+                } else if ('error' in exchanged && exchanged.error?.message) {
+                  oauthExchangeError = exchanged.error.message;
+                }
+              } catch (err) {
+                oauthExchangeError =
+                  err instanceof Error ? err.message : 'Could not complete Google session verification.';
+              }
+            }
+
+            if (oauthCode) {
+              params.delete('code');
+              const nextQs = params.toString();
+              const cleanUrl = `${window.location.pathname}${nextQs ? `?${nextQs}` : ''}${window.location.hash}`;
+              window.history.replaceState({}, document.title, cleanUrl);
+            }
+
+            const u = session?.user;
+            if (u) {
+              await get().syncFromSupabase(
+                u.id,
+                u.email ?? '',
+                u.user_metadata?.full_name ?? u.user_metadata?.name ?? u.email?.split('@')[0] ?? 'Learner',
+                u.created_at
+              );
+            } else {
+              const currentUser = get().user;
+              const clearStaleSupabase = !timedOut && !oauthCode && !hasHashToken && currentUser?.auth_mode === 'supabase';
+              set({
+                ...(clearStaleSupabase ? { user: null } : {}),
+                ...(oauthExchangeError ? { lastSyncError: oauthExchangeError } : {}),
+                authInitialized: true,
+              });
+            }
+          } catch {
+            set({ authInitialized: true });
+          } finally {
+            initAuthPromise = null;
+          }
+        })();
+
+        return initAuthPromise;
       },
 
       registerUser: async ({ fullName, email, password, selectedLanguages, dailyReminderTime, notificationsEnabled }) => {
@@ -687,49 +725,41 @@ export const useAppStore = create<AppState>()(
         }));
       },
 
-      loginWithGoogle: async () => {
+      loginWithGoogle: async (redirectToPath) => {
         if (!isSupabaseConfigured || !supabase) {
           return { ok: false, error: 'Google OAuth requires Supabase configuration.' };
         }
-        const status = await getAuthProviderStatus();
-        if (status && !status.google) {
-          return {
-            ok: false,
-            error:
-              'Google login is currently OFF on Supabase. Enable it in Supabase Dashboard → Authentication → Providers → Google (add your Google Cloud Client ID & Secret).',
-          };
+        if (googleAuthInFlight) {
+          return { ok: true };
         }
+        googleAuthInFlight = true;
+
+        try {
+          sessionStorage.setItem(OAUTH_NEXT_STORAGE_KEY, sanitizePostAuthPath(redirectToPath));
+        } catch {
+          // ignore sessionStorage restrictions
+        }
+
         const { data, error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
           options: {
-            redirectTo: `${window.location.origin}/planner`,
+            redirectTo: `${window.location.origin}/auth/callback`,
             skipBrowserRedirect: true,
           },
         });
         if (error) {
+          googleAuthInFlight = false;
           return { ok: false, error: error.message };
         }
         if (!data?.url) {
+          googleAuthInFlight = false;
           return { ok: false, error: 'Could not build Google OAuth URL.' };
         }
 
-        // Probe authorize endpoint first so Supabase misconfig (like missing OAuth secret) stays in-app
-        try {
-          const probe = await fetch(data.url, { method: 'GET', redirect: 'manual' });
-          if (probe.status === 400) {
-            const body = (await probe.json().catch(() => ({}))) as { msg?: string };
-            if (body.msg?.toLowerCase().includes('missing oauth secret')) {
-              return {
-                ok: false,
-                error:
-                  'Supabase Google provider is missing your Google OAuth Client Secret. Open Supabase Dashboard → Authentication → Providers → Google, paste BOTH "Client IDs" and "Client Secret (for OAuth)" from Google Cloud Console, and click Save.',
-              };
-            }
-            return { ok: false, error: body.msg || 'Google OAuth configuration error on Supabase.' };
-          }
-        } catch {
-          // If network/opaque check throws, proceed to normal browser redirect below
-        }
+        // Safety reset if browser navigation is cancelled or restored from bfcache
+        window.setTimeout(() => {
+          googleAuthInFlight = false;
+        }, 10000);
 
         window.location.assign(data.url);
         return { ok: true };
@@ -890,11 +920,19 @@ export const useAppStore = create<AppState>()(
       },
 
       logout: async () => {
+        activeSyncUid = null;
+        googleAuthInFlight = false;
+        try {
+          sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
+        } catch {
+          // ignore storage errors
+        }
         if (isSupabaseConfigured && supabase) {
           await supabase.auth.signOut().catch(() => undefined);
         }
         set({
           user: null,
+          authInitialized: true,
           goals: [],
           dailyTasks: [],
           progressLogs: [],

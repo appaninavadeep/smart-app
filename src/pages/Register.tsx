@@ -61,6 +61,13 @@ export const Register: React.FC = () => {
   const [showPwd, setShowPwd] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  useEffect(() => {
+    const resetGoogleLoading = () => setGoogleLoading(false);
+    window.addEventListener('pageshow', resetGoogleLoading);
+    return () => window.removeEventListener('pageshow', resetGoogleLoading);
+  }, []);
 
   // Phone signup state
   const [phoneName, setPhoneName] = useState('');
@@ -198,15 +205,22 @@ export const Register: React.FC = () => {
         {/* Google Sign-Up */}
         <button
           type="button"
+          disabled={googleLoading}
           onClick={async () => {
+            if (googleLoading) return;
             setAuthError(null);
-            const res = await loginWithGoogle();
-            if (!res.ok) setAuthError(res.error ?? 'Google sign-up failed.');
+            setInfoMsg(null);
+            setGoogleLoading(true);
+            const res = await loginWithGoogle('/planner');
+            if (!res.ok) {
+              setAuthError(res.error ?? 'Google sign-up failed.');
+              setGoogleLoading(false);
+            }
           }}
-          className="mt-5 w-full flex items-center justify-center gap-2.5 rounded-xl border border-white/20 bg-white/10 py-2.5 text-sm font-medium text-white transition hover:bg-white/15"
+          className="mt-5 w-full flex items-center justify-center gap-2.5 rounded-xl border border-white/20 bg-white/10 py-2.5 text-sm font-medium text-white transition hover:bg-white/15 disabled:opacity-60 disabled:cursor-not-allowed"
         >
-          <GoogleIcon />
-          Sign up with Google
+          {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <GoogleIcon />}
+          {googleLoading ? 'Connecting to Google...' : 'Sign up with Google'}
         </button>
 
         <div className="my-4 flex items-center gap-3 text-[11px] text-slate-500">
