@@ -138,13 +138,13 @@
 /* Fixed full-height left sidebar on desktop (top to bottom, pinned in place) */
 @media (min-width: 1024px) {
   .slh-navy-sidebar.slh-navy-sidebar-fixed {
-    position: fixed;
-    top: 0;
-    left: 0;
-    bottom: 0;
-    width: 240px;
-    height: 100dvh;
-    margin: 0;
+    position: fixed !important;
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+    width: 240px !important;
+    height: 100dvh !important;
+    margin: 0 !important;
     border-radius: 0;
     border-top: none;
     border-left: none;
@@ -152,6 +152,7 @@
     z-index: 30;
     padding-top: 68px;
     overflow-y: auto;
+    transform: none !important;
     display: flex;
     flex-direction: column;
   }
