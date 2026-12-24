@@ -232,6 +232,41 @@ function extractKeyWords(text: string, limit = 6): string[] {
   return picked.sort((a, b) => b.length - a.length).slice(0, limit);
 }
 
+async function callClients5Translate(
+  text: string,
+  sl: string,
+  tl: string
+): Promise<{ translated: string; detected: string; translit: string }> {
+  const url = `https://clients5.google.com/translate_a/t?client=dict-chrome-ex&sl=${encodeURIComponent(
+    sl
+  )}&tl=${encodeURIComponent(tl)}&q=${encodeURIComponent(text)}`;
+
+  const resp = await fetch(url, {
+    method: 'GET',
+    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SmartLifeHub/1.0)' },
+  });
+  if (!resp.ok) {
+    throw new Error(`Fallback translation upstream returned HTTP ${resp.status}`);
+  }
+  const data = (await resp.json()) as unknown;
+  let translated = '';
+  let detected = sl === 'auto' ? 'en' : sl;
+
+  if (Array.isArray(data)) {
+    const first = data[0];
+    if (typeof first === 'string') {
+      translated = data.filter((v): v is string => typeof v === 'string').join(' ');
+    } else if (Array.isArray(first)) {
+      if (typeof first[0] === 'string') translated = first[0];
+      if (typeof first[1] === 'string' && sl === 'auto') detected = first[1];
+    }
+  }
+  if (!translated) {
+    throw new Error('Fallback translation returned an empty result');
+  }
+  return { translated, detected, translit: '' };
+}
+
 async function callGtxTranslate(
   text: string,
   sl: string,
@@ -241,27 +276,32 @@ async function callGtxTranslate(
     sl
   )}&tl=${encodeURIComponent(tl)}&dt=t&dt=rm&q=${encodeURIComponent(text)}`;
 
-  const resp = await fetch(url, {
-    method: 'GET',
-    headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SmartLifeHub/1.0)' },
-  });
-  if (!resp.ok) {
-    throw new Error(`Translation upstream returned HTTP ${resp.status}`);
-  }
-  const data = (await resp.json()) as unknown[];
-  const segs = Array.isArray(data[0]) ? (data[0] as unknown[][]) : [];
-  let translated = '';
-  let translit = '';
-  for (const seg of segs) {
-    if (typeof seg[0] === 'string') translated += seg[0];
-    // dt=rm transliteration segment has null first item and string at index 2 or 3
-    if (seg[0] === null) {
-      if (typeof seg[2] === 'string' && seg[2].trim()) translit += (translit ? ' ' : '') + seg[2].trim();
-      else if (typeof seg[3] === 'string' && seg[3].trim()) translit += (translit ? ' ' : '') + seg[3].trim();
+  try {
+    const resp = await fetch(url, {
+      method: 'GET',
+      headers: { 'User-Agent': 'Mozilla/5.0 (compatible; SmartLifeHub/1.0)' },
+    });
+    if (!resp.ok) {
+      throw new Error(`Translation upstream returned HTTP ${resp.status}`);
     }
+    const data = (await resp.json()) as unknown[];
+    const segs = Array.isArray(data[0]) ? (data[0] as unknown[][]) : [];
+    let translated = '';
+    let translit = '';
+    for (const seg of segs) {
+      if (typeof seg[0] === 'string') translated += seg[0];
+      // dt=rm transliteration segment has null first item and string at index 2 or 3
+      if (seg[0] === null) {
+        if (typeof seg[2] === 'string' && seg[2].trim()) translit += (translit ? ' ' : '') + seg[2].trim();
+        else if (typeof seg[3] === 'string' && seg[3].trim()) translit += (translit ? ' ' : '') + seg[3].trim();
+      }
+    }
+    const detected = typeof data[2] === 'string' ? data[2] : sl === 'auto' ? 'en' : sl;
+    if (!translated) throw new Error('Empty GTX translation');
+    return { translated, detected, translit };
+  } catch {
+    return await callClients5Translate(text, sl, tl);
   }
-  const detected = typeof data[2] === 'string' ? data[2] : sl === 'auto' ? 'en' : sl;
-  return { translated, detected, translit };
 }
 
 async function translateWithAiProvider(
@@ -361,25 +401,27 @@ async function translateWithGtxFallback(
   const isLatinTarget = LATIN_SCRIPT_LANGS.has(targetLang);
   const pronunciation = isLatinTarget ? '' : translitParts.join(' ');
 
-  // Extract key vocabulary from the source and translate in parallel (up to 6 words)
+  // Extract key vocabulary from the source in a single batched upstream request (prevents 429 rate-limits)
   const keyWords = extractKeyWords(text, 6);
-  const vocabResults = await Promise.all(
-    keyWords.map(async (word): Promise<VocabOut | null> => {
-      try {
-        const r = await callGtxTranslate(word, detected || sourceLang, targetLang);
-        if (!r.translated.trim()) return null;
-        return {
-          word,
-          translated: r.translated.trim(),
-          pronunciation: isLatinTarget ? undefined : r.translit || undefined,
-        };
-      } catch {
-        return null;
+  const vocabulary: VocabOut[] = [];
+  if (keyWords.length > 0) {
+    try {
+      const batch = await callGtxTranslate(keyWords.join('\n'), detected || sourceLang, targetLang);
+      const translatedLines = batch.translated.split(/\r?\n/).map((s) => s.trim());
+      if (translatedLines.length === keyWords.length) {
+        for (let i = 0; i < keyWords.length; i++) {
+          if (translatedLines[i]) {
+            vocabulary.push({
+              word: keyWords[i],
+              translated: translatedLines[i],
+            });
+          }
+        }
       }
-    })
-  );
-
-  const vocabulary = vocabResults.filter((v): v is VocabOut => Boolean(v));
+    } catch {
+      // Non-fatal: keep main translation even if optional vocab extraction hits upstream limits
+    }
+  }
   const difficultWords = translatedText
     .split(/[\s,.;:!?()[\]{}"'“”‘’/\\—–।॥、。！？-]+/)
     .filter((w) => w.length >= 6)
