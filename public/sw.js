@@ -1,5 +1,5 @@
-/* Smart Life Hub Service Worker v3 — Network-First Updates & Offline Shell */
-const CACHE_NAME = 'smart-life-hub-v3';
+/* Smart Life Hub Service Worker v4 — Network-First Updates & Safe Offline Fallback */
+const CACHE_NAME = 'smart-life-hub-v4';
 const APP_SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -22,9 +22,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(self.location.origin)) return;
 
-  // Never cache Vite dev/HMR modules or API calls
+  // Never intercept Vite dev/HMR modules or API routes
   const url = new URL(request.url);
   if (
+    url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src/') ||
     url.pathname.startsWith('/node_modules/') ||
@@ -33,16 +34,27 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Always network-first so every update appears immediately; offline fallback when unreachable
+  // Always network-first so updates appear immediately; always resolve to a valid Response
   if (request.mode === 'navigate') {
     event.respondWith(
       fetch(request, { cache: 'no-store' })
         .then((response) => {
-          const copy = response.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)).catch(() => undefined);
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put('/', copy)).catch(() => undefined);
+          }
           return response;
         })
-        .catch(() => caches.match('/offline.html').then((r) => r || caches.match('/')))
+        .catch(async () => {
+          const cached = (await caches.match('/offline.html')) || (await caches.match('/'));
+          return (
+            cached ||
+            new Response('Offline — please reconnect and reload.', {
+              status: 503,
+              headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+            })
+          );
+        })
     );
     return;
   }
@@ -56,7 +68,10 @@ self.addEventListener('fetch', (event) => {
         }
         return response;
       })
-      .catch(() => caches.match(request))
+      .catch(async () => {
+        const cached = await caches.match(request);
+        return cached || Response.error();
+      })
   );
 });
 
