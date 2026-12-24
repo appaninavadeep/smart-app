@@ -17,7 +17,6 @@ import type {
 import { DEFAULT_VAULT_FOLDERS } from '@/data/vocabulary';
 import { addDays, recalculateGoalSchedule, todayKey } from '@/utils/planner';
 import {
-  getAuthProviderStatus,
   isSupabaseConfigured,
   OAUTH_NEXT_STORAGE_KEY,
   sanitizePostAuthPath,
@@ -138,8 +137,13 @@ interface AppState {
   loginUser: (email: string, password: string) => Promise<{ ok: boolean; error?: string }>;
   continueAsGuest: () => void;
   loginWithGoogle: (redirectToPath?: string) => Promise<{ ok: boolean; error?: string }>;
-  sendPhoneOtp: (phone: string) => Promise<{ ok: boolean; error?: string }>;
-  verifyPhoneOtp: (phone: string, token: string, fullName?: string) => Promise<{ ok: boolean; error?: string }>;
+  sendEmailOtp: (email: string, fullName?: string) => Promise<{ ok: boolean; error?: string }>;
+  verifyEmailOtp: (
+    email: string,
+    token: string,
+    fullName?: string,
+    selectedLanguages?: LanguageCode[]
+  ) => Promise<{ ok: boolean; error?: string }>;
   updatePassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
   sendPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
   persistLearningProgress: () => Promise<void>;
@@ -192,8 +196,6 @@ interface AppState {
 }
 
 let activeSyncUid: string | null = null;
-let pendingSmsChallengeToken = '';
-let pendingSmsPhone = '';
 
 export const useAppStore = create<AppState>()(
   persist(
@@ -766,121 +768,105 @@ export const useAppStore = create<AppState>()(
         }
       },
 
-      sendPhoneOtp: async (phone) => {
-        const cleaned = phone.replace(/[\s()-]/g, '').trim();
-        if (!/^\+[1-9]\d{7,14}$/.test(cleaned)) {
-          return { ok: false, error: 'Enter a valid mobile number with country code (e.g. +919876543210).' };
+      sendEmailOtp: async (email, fullName) => {
+        const cleanEmail = email.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          return { ok: false, error: 'Enter a valid email address.' };
+        }
+        if (!isSupabaseConfigured || !supabase) {
+          return {
+            ok: false,
+            error: 'Email OTP requires Supabase configuration (.env). Use Email Password or Guest Mode locally.',
+          };
         }
 
-        // 1. Try Supabase built-in Phone Auth when enabled
-        if (isSupabaseConfigured && supabase) {
-          const status = await getAuthProviderStatus();
-          if (status?.phone) {
-            const { error } = await supabase.auth.signInWithOtp({ phone: cleaned });
-            if (error) return { ok: false, error: error.message };
-            pendingSmsPhone = cleaned;
-            pendingSmsChallengeToken = '';
-            return { ok: true };
-          }
-        }
-
-        // 2. Otherwise use direct Twilio SMS OTP server endpoint (/api/sms-otp)
         try {
-          const res = await fetch('/api/sms-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'send', phone: cleaned }),
+          const { error } = await supabase.auth.signInWithOtp({
+            email: cleanEmail,
+            options: {
+              shouldCreateUser: true,
+              emailRedirectTo: `${window.location.origin}/auth/callback`,
+              ...(fullName?.trim() ? { data: { full_name: fullName.trim() } } : {}),
+            },
           });
-          const data = (await res.json()) as { ok?: boolean; challengeToken?: string; error?: string };
-          if (!res.ok || !data.ok) {
-            return {
-              ok: false,
-              error:
-                data.error ??
-                'Failed to send SMS OTP. Add Twilio credentials in .env / Vercel or enable Phone Auth in Supabase.',
-            };
+          if (error) {
+            const msg = error.message.toLowerCase();
+            if (msg.includes('rate limit') || msg.includes('security purposes')) {
+              return {
+                ok: false,
+                error:
+                  'Email OTP limit reached. Check your inbox/Spam for the code already sent, or wait ~60 seconds before requesting another.',
+              };
+            }
+            return { ok: false, error: error.message };
           }
-          pendingSmsPhone = cleaned;
-          pendingSmsChallengeToken = data.challengeToken ?? '';
           return { ok: true };
-        } catch {
-          return { ok: false, error: 'Could not reach SMS OTP service (/api/sms-otp).' };
+        } catch (err) {
+          return {
+            ok: false,
+            error: err instanceof Error ? err.message : 'Unable to send Email OTP.',
+          };
         }
       },
 
-      verifyPhoneOtp: async (phone, token, fullName) => {
-        const cleaned = phone.replace(/[\s()-]/g, '').trim();
-        const code = token.trim();
-
-        // 1. Try Supabase built-in Phone OTP verification when enabled
-        if (isSupabaseConfigured && supabase) {
-          const status = await getAuthProviderStatus();
-          if (status?.phone) {
-            const { data, error } = await supabase.auth.verifyOtp({
-              phone: cleaned,
-              token: code,
-              type: 'sms',
-            });
-            if (error) return { ok: false, error: error.message };
-            if (data.user && fullName?.trim()) {
-              await supabase.from('profiles').update({ full_name: fullName.trim() }).eq('id', data.user.id);
-            }
-            await get().initAuth();
-            return { ok: true };
-          }
+      verifyEmailOtp: async (email, token, fullName, selectedLanguages) => {
+        const cleanEmail = email.trim().toLowerCase();
+        const code = token.replace(/\s+/g, '').trim();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+          return { ok: false, error: 'Enter a valid email address.' };
+        }
+        if (!/^\d{6,8}$/.test(code)) {
+          return { ok: false, error: 'Enter the 6-digit verification code sent to your email.' };
+        }
+        if (!isSupabaseConfigured || !supabase) {
+          return {
+            ok: false,
+            error: 'Email OTP requires Supabase configuration (.env).',
+          };
         }
 
-        // 2. Verify with direct Twilio SMS backend (/api/sms-otp)
         try {
-          const res = await fetch('/api/sms-otp', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-              action: 'verify',
-              phone: cleaned,
-              code,
-              challengeToken: pendingSmsPhone === cleaned ? pendingSmsChallengeToken : '',
-            }),
+          const { data, error } = await supabase.auth.verifyOtp({
+            email: cleanEmail,
+            token: code,
+            type: 'email',
           });
-          const data = (await res.json()) as { verified?: boolean; error?: string };
-          if (!res.ok || !data.verified) {
-            return { ok: false, error: data.error ?? 'Invalid or expired OTP code.' };
+          if (error) {
+            return { ok: false, error: error.message };
+          }
+          if (!data.user) {
+            return { ok: false, error: 'Verification succeeded without an active user session. Please try again.' };
           }
 
-          pendingSmsChallengeToken = '';
-          pendingSmsPhone = '';
+          const uid = data.user.id;
+          const resolvedName =
+            fullName?.trim() ||
+            data.user.user_metadata?.full_name ||
+            data.user.user_metadata?.name ||
+            cleanEmail.split('@')[0] ||
+            'Learner';
 
-          const existing = get().user;
-          const uid = `sms-${cleaned.replace(/\D/g, '')}`;
-          const now = new Date().toISOString();
-          const profile: UserProfile = {
-            id: uid,
-            full_name: fullName?.trim() || existing?.full_name || `User ${cleaned.slice(-4)}`,
-            email: existing?.email && existing.email !== 'guest@local.device' ? existing.email : `${uid}@sms.smartlife.app`,
-            phone: cleaned,
-            selected_languages: existing?.selected_languages?.length
-              ? existing.selected_languages
-              : ['en', 'hi', 'kn', 'ml', 'ta', 'te'],
-            daily_reminder_time: existing?.daily_reminder_time ?? '08:00',
-            notifications_enabled: existing?.notifications_enabled ?? false,
-            push_enabled: existing?.push_enabled ?? false,
-            theme_preference: get().theme,
-            view_mode: get().viewMode,
-            onboarding_completed: true,
-            created_at: existing?.created_at ?? now,
-            auth_mode: 'local',
-          };
-          const starter = get().goals.length === 0 ? createStarterGoal(uid) : null;
-          set((s) => ({
-            user: profile,
-            folders: s.folders.length ? s.folders : createInitialFolders(uid),
-            goals: starter ? [starter.goal] : s.goals,
-            dailyTasks: starter ? starter.tasks : s.dailyTasks,
-            authInitialized: true,
-          }));
+          if (fullName?.trim()) {
+            await supabase
+              .from('profiles')
+              .upsert({ id: uid, full_name: fullName.trim(), email: cleanEmail, onboarding_completed: true });
+          }
+
+          if (selectedLanguages?.length) {
+            const langs = selectedLanguages.slice(0, 6);
+            await supabase.from('user_languages').delete().eq('user_id', uid);
+            await supabase
+              .from('user_languages')
+              .insert(langs.map((language_code, idx) => ({ user_id: uid, language_code, priority: idx + 1 })));
+          }
+
+          await get().syncFromSupabase(uid, data.user.email ?? cleanEmail, resolvedName, data.user.created_at);
           return { ok: true };
-        } catch {
-          return { ok: false, error: 'Could not verify OTP with SMS server.' };
+        } catch (err) {
+          return {
+            ok: false,
+            error: err instanceof Error ? err.message : 'Unable to verify Email OTP.',
+          };
         }
       },
 

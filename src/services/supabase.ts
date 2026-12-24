@@ -70,50 +70,8 @@ export function extractOAuthErrorFromUrl(
   return decoded;
 }
 
-export async function getAuthProviderStatus(): Promise<{
-  email: boolean;
-  google: boolean;
-  phone: boolean;
-} | null> {
-  if (!isSupabaseConfigured || !supabaseUrl || !supabaseAnonKey) return null;
-  try {
-    const res = await fetch(`${supabaseUrl}/auth/v1/settings`, {
-      headers: { apikey: supabaseAnonKey },
-    });
-    if (!res.ok) return null;
-    const json = (await res.json()) as {
-      external?: { email?: boolean; google?: boolean; phone?: boolean };
-    };
-    return {
-      email: Boolean(json.external?.email),
-      google: Boolean(json.external?.google),
-      phone: Boolean(json.external?.phone),
-    };
-  } catch {
-    return null;
-  }
-}
-
-export async function getSmsProviderStatus(): Promise<{
-  supabasePhone: boolean;
-  twilioConfigured: boolean;
-  twilioMode: 'verify' | 'messaging' | null;
-}> {
-  const [supaStatus, twRes] = await Promise.all([
-    getAuthProviderStatus(),
-    fetch('/api/sms-otp', { method: 'GET' })
-      .then(async (r) => (r.ok ? ((await r.json()) as { configured?: boolean; mode?: 'verify' | 'messaging' | null }) : null))
-      .catch(() => null),
-  ]);
-  return {
-    supabasePhone: Boolean(supaStatus?.phone),
-    twilioConfigured: Boolean(twRes?.configured),
-    twilioMode: twRes?.mode ?? null,
-  };
-}
-
 export const isGoogleAuthEnabled = isSupabaseConfigured;
-export const isPhoneAuthEnabled = isSupabaseConfigured;
+export const isEmailOtpEnabled = isSupabaseConfigured;
 
 export const vapidPublicKey = (import.meta.env.VITE_VAPID_PUBLIC_KEY as string | undefined) || '';
 export const isPushConfigured =

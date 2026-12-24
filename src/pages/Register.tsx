@@ -9,15 +9,14 @@ import {
   Clock,
   Eye,
   EyeOff,
+  KeyRound,
   Loader2,
   Lock,
   Mail,
-  Phone,
   ShieldCheck,
   User,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
-import { getSmsProviderStatus } from '@/services/supabase';
 import { type LanguageCode } from '@/types';
 import { LanguagePicker } from '@/components/common/LanguagePicker';
 import { GoogleIcon } from '@/pages/Login';
@@ -45,10 +44,10 @@ export const Register: React.FC = () => {
   const registerUser = useAppStore((s) => s.registerUser);
   const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
   const continueAsGuest = useAppStore((s) => s.continueAsGuest);
-  const sendPhoneOtp = useAppStore((s) => s.sendPhoneOtp);
-  const verifyPhoneOtp = useAppStore((s) => s.verifyPhoneOtp);
+  const sendEmailOtp = useAppStore((s) => s.sendEmailOtp);
+  const verifyEmailOtp = useAppStore((s) => s.verifyEmailOtp);
 
-  const [mode, setMode] = useState<'email' | 'phone'>('email');
+  const [mode, setMode] = useState<'email' | 'email-otp'>('email');
   const [selectedLangs, setSelectedLangs] = useState<LanguageCode[]>([
     'en',
     'hi',
@@ -78,44 +77,18 @@ export const Register: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [googleLoading]);
 
-  // Phone signup state
-  const [phoneName, setPhoneName] = useState('');
-  const [countryCode, setCountryCode] = useState('+91');
-  const [phoneNum, setPhoneNum] = useState('');
+  // Email OTP signup state
+  const [otpName, setOtpName] = useState('');
+  const [otpEmail, setOtpEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [phoneLoading, setPhoneLoading] = useState(false);
-  const [smsStatus, setSmsStatus] = useState<{ ready: boolean; label: string } | null>(null);
+  const [otpLoading, setOtpLoading] = useState(false);
 
   useEffect(() => {
     if (authInitialized && user) {
       navigate('/planner', { replace: true });
     }
   }, [authInitialized, user, navigate]);
-
-  useEffect(() => {
-    if (mode !== 'phone') return;
-    let active = true;
-    void getSmsProviderStatus().then((st) => {
-      if (!active) return;
-      if (st.supabasePhone) {
-        setSmsStatus({ ready: true, label: 'Connected via Supabase Phone Auth (Twilio SMS)' });
-      } else if (st.twilioConfigured) {
-        setSmsStatus({
-          ready: true,
-          label: `Connected via Direct Twilio ${st.twilioMode === 'verify' ? 'Verify' : 'SMS'}`,
-        });
-      } else {
-        setSmsStatus({
-          ready: false,
-          label: 'Twilio SMS not connected yet — add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN & TWILIO_VERIFY_SERVICE_SID (or TWILIO_FROM_NUMBER) in .env / Vercel.',
-        });
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [mode]);
 
   const {
     register,
@@ -149,42 +122,41 @@ export const Register: React.FC = () => {
     navigate('/hub', { replace: true });
   };
 
-  const handlePhoneSignup = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleEmailOtpSignup = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setAuthError(null);
     setInfoMsg(null);
-    if (phoneName.trim().length < 2) {
+    if (otpName.trim().length < 2) {
       setAuthError('Enter your full name.');
       return;
     }
-    const digits = phoneNum.replace(/\D/g, '');
-    if (digits.length < 8) {
-      setAuthError('Enter a valid phone number.');
+    const clean = otpEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      setAuthError('Enter a valid email address.');
       return;
     }
-    setPhoneLoading(true);
-    const res = await sendPhoneOtp(`${countryCode}${digits}`);
-    setPhoneLoading(false);
+    setOtpLoading(true);
+    const res = await sendEmailOtp(clean, otpName.trim());
+    setOtpLoading(false);
     if (!res.ok) {
-      setAuthError(res.error ?? 'Failed to send SMS OTP.');
+      setAuthError(res.error ?? 'Failed to send Email OTP.');
       return;
     }
     setOtpSent(true);
-    setInfoMsg(`Verification code sent to ${countryCode}${digits}.`);
+    setInfoMsg(`Verification code sent to ${clean}. Check your inbox or Spam folder.`);
   };
 
-  const handleVerifyPhone = async (e: React.FormEvent) => {
+  const handleVerifyEmailOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    const digits = phoneNum.replace(/\D/g, '');
-    setPhoneLoading(true);
-    const res = await verifyPhoneOtp(`${countryCode}${digits}`, otpCode, phoneName.trim());
-    setPhoneLoading(false);
+    setOtpLoading(true);
+    const res = await verifyEmailOtp(otpEmail, otpCode, otpName.trim(), selectedLangs);
+    setOtpLoading(false);
     if (!res.ok) {
-      setAuthError(res.error ?? 'Invalid OTP code.');
+      setAuthError(res.error ?? 'Invalid or expired Email OTP code.');
       return;
     }
-    navigate('/onboarding', { replace: true });
+    navigate('/planner', { replace: true });
   };
 
   return (
@@ -207,7 +179,7 @@ export const Register: React.FC = () => {
         <div className="mt-4 text-center">
           <h1 className="font-display text-2xl font-bold text-white">Create your account</h1>
           <p className="mt-1 text-xs text-slate-400">
-            Sign up with Google, Phone OTP, or Email &amp; pick up to 6 Indian languages
+            Sign up with Google, Email OTP, or Email &amp; Password &amp; pick up to 6 Indian languages
           </p>
         </div>
 
@@ -259,14 +231,15 @@ export const Register: React.FC = () => {
           <button
             type="button"
             onClick={() => {
-              setMode('phone');
+              setMode('email-otp');
               setAuthError(null);
+              setInfoMsg(null);
             }}
             className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold ${
-              mode === 'phone' ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40' : 'text-slate-400'
+              mode === 'email-otp' ? 'bg-purple-500/25 text-purple-200 border border-purple-400/40' : 'text-slate-400'
             }`}
           >
-            <Phone className="h-3.5 w-3.5" /> Phone Number (OTP)
+            <KeyRound className="h-3.5 w-3.5" /> Email OTP
           </button>
         </div>
 
@@ -288,7 +261,7 @@ export const Register: React.FC = () => {
         )}
 
         {mode === 'email' ? (
-          <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
+          <form key="reg-password-form" onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
             <div className="grid gap-3 sm:grid-cols-2">
               <div>
                 <label htmlFor="reg-name" className="block text-xs font-medium text-slate-300 mb-1">
@@ -416,82 +389,103 @@ export const Register: React.FC = () => {
             </button>
           </form>
         ) : !otpSent ? (
-          <form onSubmit={handlePhoneSignup} className="mt-5 space-y-4">
-            {smsStatus && (
-              <div
-                className={`rounded-xl border px-3 py-2 text-[11px] ${
-                  smsStatus.ready
-                    ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200'
-                    : 'border-amber-400/40 bg-amber-500/10 text-amber-200'
-                }`}
-              >
-                {smsStatus.label}
-              </div>
-            )}
+          <form key="reg-otp-send-form" onSubmit={handleEmailOtpSignup} className="mt-5 space-y-4">
+            <div className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3 py-2 text-[11px] text-cyan-200">
+              Passwordless signup via Supabase Email OTP. We&apos;ll send a verification code to your email.
+            </div>
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Full name</label>
+              <label htmlFor="otp-reg-name" className="block text-xs font-medium text-slate-300 mb-1">
+                Full name
+              </label>
               <input
+                id="otp-reg-name"
                 type="text"
                 required
-                value={phoneName}
-                onChange={(e) => setPhoneName(e.target.value)}
+                value={otpName}
+                onChange={(e) => setOtpName(e.target.value)}
                 placeholder="Aarav Nair"
-                className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1">Mobile number</label>
-              <div className="flex gap-2">
-                <select
-                  aria-label="Country code"
-                  value={countryCode}
-                  onChange={(e) => setCountryCode(e.target.value)}
-                  className="rounded-xl border border-white/15 bg-slate-950/80 px-2.5 py-2.5 text-sm text-white"
-                >
-                  <option value="+91">+91 (IN)</option>
-                  <option value="+1">+1 (US)</option>
-                  <option value="+44">+44 (UK)</option>
-                  <option value="+971">+971 (AE)</option>
-                </select>
-                <input
-                  type="tel"
-                  required
-                  value={phoneNum}
-                  onChange={(e) => setPhoneNum(e.target.value)}
-                  placeholder="9876543210"
-                  className="flex-1 min-w-0 rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
-                />
-              </div>
+              <label htmlFor="otp-reg-email" className="block text-xs font-medium text-slate-300 mb-1">
+                Email address
+              </label>
+              <input
+                id="otp-reg-email"
+                type="email"
+                autoComplete="email"
+                required
+                value={otpEmail}
+                onChange={(e) => setOtpEmail(e.target.value)}
+                placeholder="you@example.com"
+                className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+              />
+            </div>
+            <div className="rounded-2xl border border-white/10 bg-white/[0.02] p-3.5">
+              <span className="block text-xs font-semibold text-slate-200 mb-2">
+                Preferred Indian Languages (max 6)
+              </span>
+              <LanguagePicker selected={selectedLangs} onChange={setSelectedLangs} compact />
             </div>
             <button
               type="submit"
-              disabled={phoneLoading}
+              disabled={otpLoading}
               className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-purple-600 py-3 text-sm font-semibold text-white disabled:opacity-60"
             >
-              {phoneLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              Send Verification OTP
+              {otpLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {otpLoading ? 'Sending Email OTP...' : 'Send Email OTP'}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleVerifyPhone} className="mt-5 space-y-4">
-            <input
-              type="text"
-              inputMode="numeric"
-              maxLength={6}
-              required
-              value={otpCode}
-              onChange={(e) => setOtpCode(e.target.value)}
-              placeholder="Enter 6-digit OTP"
-              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-3 text-center font-mono-tech text-lg tracking-[0.35em] text-white"
-            />
+          <form key="reg-otp-verify-form" onSubmit={handleVerifyEmailOtp} className="mt-5 space-y-4">
+            <div>
+              <label htmlFor="otp-reg-code" className="block text-xs font-medium text-slate-300 mb-1.5">
+                Enter verification code from email
+              </label>
+              <input
+                id="otp-reg-code"
+                type="text"
+                inputMode="numeric"
+                autoComplete="one-time-code"
+                maxLength={8}
+                required
+                value={otpCode}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
+                placeholder="Enter 6-digit OTP"
+                className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-3 text-center font-mono-tech text-lg tracking-[0.35em] text-white"
+              />
+            </div>
             <button
               type="submit"
-              disabled={phoneLoading}
-              className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-semibold text-slate-950"
+              disabled={otpLoading}
+              className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-semibold text-slate-950 disabled:opacity-60"
             >
-              {phoneLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              Verify OTP &amp; Continue
+              {otpLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {otpLoading ? 'Verifying...' : 'Verify Email OTP & Continue'}
             </button>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <button
+                type="button"
+                disabled={otpLoading}
+                onClick={() => void handleEmailOtpSignup()}
+                className="text-cyan-300 hover:underline disabled:opacity-50"
+              >
+                Resend code
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode('');
+                  setAuthError(null);
+                  setInfoMsg(null);
+                }}
+                className="text-slate-400 hover:text-cyan-300"
+              >
+                Change email address
+              </button>
+            </div>
           </form>
         )}
 

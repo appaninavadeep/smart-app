@@ -7,15 +7,15 @@ import {
   AlertCircle,
   Eye,
   EyeOff,
+  KeyRound,
   Loader2,
   Lock,
   Mail,
-  Phone,
   ShieldCheck,
   Sparkles,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
-import { extractOAuthErrorFromUrl, getSmsProviderStatus, isSupabaseConfigured } from '@/services/supabase';
+import { extractOAuthErrorFromUrl, isSupabaseConfigured } from '@/services/supabase';
 import { SoapBubbleButton, SoapBubbleSurface } from '@/components/soap-bubble';
 
 const loginSchema = z.object({
@@ -42,10 +42,10 @@ export const Login: React.FC = () => {
   const loginUser = useAppStore((s) => s.loginUser);
   const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
   const continueAsGuest = useAppStore((s) => s.continueAsGuest);
-  const sendPhoneOtp = useAppStore((s) => s.sendPhoneOtp);
-  const verifyPhoneOtp = useAppStore((s) => s.verifyPhoneOtp);
+  const sendEmailOtp = useAppStore((s) => s.sendEmailOtp);
+  const verifyEmailOtp = useAppStore((s) => s.verifyEmailOtp);
 
-  const [mode, setMode] = useState<'email' | 'phone'>('email');
+  const [mode, setMode] = useState<'email' | 'email-otp'>('email');
   const [showPwd, setShowPwd] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
@@ -66,37 +66,11 @@ export const Login: React.FC = () => {
     return () => window.clearTimeout(timer);
   }, [googleLoading]);
 
-  // Phone OTP state
-  const [countryCode, setCountryCode] = useState('+91');
-  const [phoneNum, setPhoneNum] = useState('');
+  // Email OTP state
+  const [otpEmail, setOtpEmail] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [otpSent, setOtpSent] = useState(false);
-  const [phoneLoading, setPhoneLoading] = useState(false);
-  const [smsStatus, setSmsStatus] = useState<{ ready: boolean; label: string } | null>(null);
-
-  useEffect(() => {
-    if (mode !== 'phone') return;
-    let active = true;
-    void getSmsProviderStatus().then((st) => {
-      if (!active) return;
-      if (st.supabasePhone) {
-        setSmsStatus({ ready: true, label: 'Connected via Supabase Phone Auth (Twilio SMS)' });
-      } else if (st.twilioConfigured) {
-        setSmsStatus({
-          ready: true,
-          label: `Connected via Direct Twilio ${st.twilioMode === 'verify' ? 'Verify' : 'SMS'}`,
-        });
-      } else {
-        setSmsStatus({
-          ready: false,
-          label: 'Twilio SMS not connected yet — add TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN & TWILIO_VERIFY_SERVICE_SID (or TWILIO_FROM_NUMBER) in .env / Vercel.',
-        });
-      }
-    });
-    return () => {
-      active = false;
-    };
-  }, [mode]);
+  const [otpLoading, setOtpLoading] = useState(false);
 
   const from = (location.state as { from?: string } | null)?.from || '/planner';
 
@@ -135,35 +109,34 @@ export const Login: React.FC = () => {
     navigate(from, { replace: true });
   };
 
-  const handleSendOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSendOtp = async (e?: React.FormEvent) => {
+    e?.preventDefault();
     setAuthError(null);
     setInfoMsg(null);
-    const digits = phoneNum.replace(/\D/g, '');
-    if (digits.length < 8) {
-      setAuthError('Enter a valid phone number.');
+    const clean = otpEmail.trim().toLowerCase();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(clean)) {
+      setAuthError('Enter a valid email address.');
       return;
     }
-    setPhoneLoading(true);
-    const res = await sendPhoneOtp(`${countryCode}${digits}`);
-    setPhoneLoading(false);
+    setOtpLoading(true);
+    const res = await sendEmailOtp(clean);
+    setOtpLoading(false);
     if (!res.ok) {
-      setAuthError(res.error ?? 'Failed to send OTP.');
+      setAuthError(res.error ?? 'Failed to send Email OTP.');
       return;
     }
     setOtpSent(true);
-    setInfoMsg(`OTP sent to ${countryCode}${digits}. Enter the 6-digit SMS code below.`);
+    setInfoMsg(`Verification code sent to ${clean}. Check your inbox or Spam folder.`);
   };
 
   const handleVerifyOtp = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthError(null);
-    const digits = phoneNum.replace(/\D/g, '');
-    setPhoneLoading(true);
-    const res = await verifyPhoneOtp(`${countryCode}${digits}`, otpCode);
-    setPhoneLoading(false);
+    setOtpLoading(true);
+    const res = await verifyEmailOtp(otpEmail, otpCode);
+    setOtpLoading(false);
     if (!res.ok) {
-      setAuthError(res.error ?? 'Invalid or expired OTP.');
+      setAuthError(res.error ?? 'Invalid or expired Email OTP.');
       return;
     }
     navigate(from, { replace: true });
@@ -189,7 +162,7 @@ export const Login: React.FC = () => {
 
         <div className="mt-5 text-center">
           <h1 className="font-display text-2xl font-bold text-white">Welcome back</h1>
-          <p className="mt-1 text-xs text-slate-400">Sign in with Email, Phone OTP, or Google</p>
+          <p className="mt-1 text-xs text-slate-400">Sign in with Email Password, Email OTP, or Google</p>
         </div>
 
         {/* Google Account Sign-In */}
@@ -225,7 +198,7 @@ export const Login: React.FC = () => {
           <div className="h-px flex-1 bg-[#D8C098]/20" />
         </div>
 
-        {/* Email / Phone Switcher */}
+        {/* Email Password / Email OTP Switcher */}
         <div className="grid grid-cols-2 gap-1 rounded-sm bg-[#122018] p-1 border border-[#D8C098]/20">
           <button
             type="button"
@@ -238,26 +211,26 @@ export const Login: React.FC = () => {
               mode === 'email' ? 'bg-[#D8C098] text-[#17281E]' : 'text-[#A39B84] hover:text-[#E0D0B0]'
             }`}
           >
-            <Mail className="h-3.5 w-3.5" /> Email
+            <Mail className="h-3.5 w-3.5" /> Password
           </button>
           <button
             type="button"
             onClick={() => {
-              setMode('phone');
+              setMode('email-otp');
               setAuthError(null);
               setInfoMsg(null);
             }}
             className={`flex items-center justify-center gap-1.5 rounded-sm py-2 text-[11px] font-medium uppercase tracking-[0.1em] transition ${
-              mode === 'phone' ? 'bg-[#D8C098] text-[#17281E]' : 'text-[#A39B84] hover:text-[#E0D0B0]'
+              mode === 'email-otp' ? 'bg-[#D8C098] text-[#17281E]' : 'text-[#A39B84] hover:text-[#E0D0B0]'
             }`}
           >
-            <Phone className="h-3.5 w-3.5" /> Phone OTP
+            <KeyRound className="h-3.5 w-3.5" /> Email OTP
           </button>
         </div>
 
         {!isSupabaseConfigured && (
           <div className="mt-4 rounded-xl border border-amber-400/30 bg-amber-500/10 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-200">
-            <strong>Local Mode Active:</strong> Configure Supabase in <code>.env</code> for cloud sync, Google &amp; Phone OTP.
+            <strong>Local Mode Active:</strong> Configure Supabase in <code>.env</code> for cloud sync, Google &amp; Email OTP.
           </div>
         )}
 
@@ -279,7 +252,7 @@ export const Login: React.FC = () => {
         )}
 
         {mode === 'email' ? (
-          <form onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
+          <form key="login-password-form" onSubmit={handleSubmit(onSubmit)} className="mt-5 space-y-4" noValidate>
             <div>
               <label htmlFor="login-email" className="block text-xs font-medium text-slate-300 mb-1.5">
                 Email address
@@ -339,85 +312,86 @@ export const Login: React.FC = () => {
             </button>
           </form>
         ) : !otpSent ? (
-          <form onSubmit={handleSendOtp} className="mt-5 space-y-4">
-            {smsStatus && (
-              <div
-                className={`rounded-xl border px-3 py-2 text-[11px] ${
-                  smsStatus.ready
-                    ? 'border-emerald-400/40 bg-emerald-500/10 text-emerald-200'
-                    : 'border-amber-400/40 bg-amber-500/10 text-amber-200'
-                }`}
-              >
-                {smsStatus.label}
-              </div>
-            )}
+          <form key="login-otp-send-form" onSubmit={handleSendOtp} className="mt-5 space-y-4">
+            <div className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3 py-2 text-[11px] text-cyan-200">
+              Passwordless sign-in via Supabase Email OTP. We&apos;ll send a verification code to your inbox.
+            </div>
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Mobile number
+              <label htmlFor="otp-email" className="block text-xs font-medium text-slate-300 mb-1.5">
+                Email address
               </label>
-              <div className="flex gap-2">
-                <select
-                  aria-label="Country code"
-                  value={countryCode}
-                  onChange={(e) => setCountryCode(e.target.value)}
-                  className="rounded-xl border border-white/15 bg-slate-950/80 px-2.5 py-2.5 text-sm text-white"
-                >
-                  <option value="+91">+91 (IN)</option>
-                  <option value="+1">+1 (US)</option>
-                  <option value="+44">+44 (UK)</option>
-                  <option value="+971">+971 (AE)</option>
-                </select>
+              <div className="relative">
+                <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <input
-                  type="tel"
+                  id="otp-email"
+                  type="email"
+                  autoComplete="email"
                   required
-                  value={phoneNum}
-                  onChange={(e) => setPhoneNum(e.target.value)}
-                  placeholder="9876543210"
-                  className="flex-1 min-w-0 rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+                  value={otpEmail}
+                  onChange={(e) => setOtpEmail(e.target.value)}
+                  placeholder="you@example.com"
+                  className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
                 />
               </div>
             </div>
             <button
               type="submit"
-              disabled={phoneLoading}
+              disabled={otpLoading}
               className="w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-3 text-sm font-semibold text-white disabled:opacity-60"
             >
-              {phoneLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              Send SMS OTP
+              {otpLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {otpLoading ? 'Sending Email OTP...' : 'Send Email OTP'}
             </button>
           </form>
         ) : (
-          <form onSubmit={handleVerifyOtp} className="mt-5 space-y-4">
+          <form key="login-otp-verify-form" onSubmit={handleVerifyOtp} className="mt-5 space-y-4">
             <div>
-              <label className="block text-xs font-medium text-slate-300 mb-1.5">
-                Enter 6-digit OTP
+              <label htmlFor="otp-code" className="block text-xs font-medium text-slate-300 mb-1.5">
+                Enter verification code from email
               </label>
               <input
+                id="otp-code"
                 type="text"
                 inputMode="numeric"
-                maxLength={6}
+                autoComplete="one-time-code"
+                maxLength={8}
                 required
                 value={otpCode}
-                onChange={(e) => setOtpCode(e.target.value)}
+                onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                 placeholder="123456"
                 className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-3 text-center font-mono-tech text-lg tracking-[0.35em] text-white focus:border-cyan-400 focus:outline-none"
               />
             </div>
             <button
               type="submit"
-              disabled={phoneLoading}
+              disabled={otpLoading}
               className="w-full flex items-center justify-center gap-2 rounded-xl bg-emerald-500 py-3 text-sm font-semibold text-slate-950 disabled:opacity-60"
             >
-              {phoneLoading && <Loader2 className="h-4 w-4 animate-spin" />}
-              Verify &amp; Sign In
+              {otpLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {otpLoading ? 'Verifying...' : 'Verify & Sign In'}
             </button>
-            <button
-              type="button"
-              onClick={() => setOtpSent(false)}
-              className="w-full text-xs text-slate-400 hover:text-cyan-300"
-            >
-              Change phone number
-            </button>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <button
+                type="button"
+                disabled={otpLoading}
+                onClick={() => void handleSendOtp()}
+                className="text-cyan-300 hover:underline disabled:opacity-50"
+              >
+                Resend code
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setOtpSent(false);
+                  setOtpCode('');
+                  setAuthError(null);
+                  setInfoMsg(null);
+                }}
+                className="text-slate-400 hover:text-cyan-300"
+              >
+                Change email address
+              </button>
+            </div>
           </form>
         )}
 
