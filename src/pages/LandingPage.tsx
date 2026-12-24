@@ -330,17 +330,25 @@ export const LandingPage: React.FC = () => {
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.55, delay: 0.08, ease: [0.22, 1, 0.36, 1] }}
               lang={activeLangCode}
-              className="font-display font-bold leading-[1.06] tracking-[0.04em] text-[#e6ebf2] text-[clamp(2.6rem,1.6rem+5vw,5.8rem)] drop-shadow-[0_12px_36px_rgba(7,12,20,0.85)] min-h-[1.15em]"
+              className="font-display font-bold leading-[1.08] tracking-[0.04em] text-[#e6ebf2] text-[clamp(2rem,1.3rem+4vw,5rem)] whitespace-nowrap drop-shadow-[0_12px_36px_rgba(7,12,20,0.85)] min-h-[1.15em]"
             >
               <DecryptedText
                 text={displayTitle}
-                speed={40}
-                maxIterations={10}
-                sequential
+                animateOn="inViewHover"
+                effect="scramble"
+                sequential={true}
                 revealDirection="start"
+                speed={60}
+                maxIterations={10}
+                hoverRadius={100}
+                scrambleColor="#2bb673"
+                loop={false}
+                loopDelay={2000}
                 useOriginalCharsOnly={false}
-                scrambleChars={activeScramble}
-                encryptedClassName="text-[#61dca3]"
+                characters={activeScramble}
+                parentClassName="!whitespace-nowrap"
+                className="revealed"
+                encryptedClassName="encrypted"
               />
             </motion.h1>
 
@@ -351,12 +359,6 @@ export const LandingPage: React.FC = () => {
               transition={{ duration: 0.65, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
               className="mt-4 h-[1.5px] w-40 sm:w-56 origin-center bg-gradient-to-r from-transparent via-[#61dca3] to-transparent"
             />
-
-            {isCycling && (
-              <span className="mt-2 font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#61dca3]">
-                {CYCLE_LANGS[langIndex]?.label}
-              </span>
-            )}
           </div>
 
           <div className="mt-5 flex flex-wrap justify-center gap-2">
