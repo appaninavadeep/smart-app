@@ -616,13 +616,39 @@ export const useAppStore = create<AppState>()(
               'Google login is currently OFF on Supabase. Enable it in Supabase Dashboard → Authentication → Providers → Google (add your Google Cloud Client ID & Secret).',
           };
         }
-        const { error } = await supabase.auth.signInWithOAuth({
+        const { data, error } = await supabase.auth.signInWithOAuth({
           provider: 'google',
-          options: { redirectTo: `${window.location.origin}/planner` },
+          options: {
+            redirectTo: `${window.location.origin}/planner`,
+            skipBrowserRedirect: true,
+          },
         });
         if (error) {
           return { ok: false, error: error.message };
         }
+        if (!data?.url) {
+          return { ok: false, error: 'Could not build Google OAuth URL.' };
+        }
+
+        // Probe authorize endpoint first so Supabase misconfig (like missing OAuth secret) stays in-app
+        try {
+          const probe = await fetch(data.url, { method: 'GET', redirect: 'manual' });
+          if (probe.status === 400) {
+            const body = (await probe.json().catch(() => ({}))) as { msg?: string };
+            if (body.msg?.toLowerCase().includes('missing oauth secret')) {
+              return {
+                ok: false,
+                error:
+                  'Supabase Google provider is missing your Google OAuth Client Secret. Open Supabase Dashboard → Authentication → Providers → Google, paste BOTH "Client IDs" and "Client Secret (for OAuth)" from Google Cloud Console, and click Save.',
+              };
+            }
+            return { ok: false, error: body.msg || 'Google OAuth configuration error on Supabase.' };
+          }
+        } catch {
+          // If network/opaque check throws, proceed to normal browser redirect below
+        }
+
+        window.location.assign(data.url);
         return { ok: true };
       },
 
