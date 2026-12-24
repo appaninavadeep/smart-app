@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   CheckCircle2,
   HelpCircle,
@@ -11,6 +11,8 @@ import {
   X,
 } from 'lucide-react';
 import { MATRIX_LANG_MAP, type MatrixLangCode, type MatrixVocabItem } from '@/types/matrix';
+import { INITIAL_VOCABULARY } from '@/data/vocabulary';
+import type { LanguageCode } from '@/types';
 
 interface MatrixPracticePanelProps {
   sourceText: string;
@@ -93,8 +95,11 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
   // Sentence Builder state
   const shuffledWords = useMemo(() => {
     const arr = words.slice(0, 12).map((word, idx) => ({ id: `${idx}-${word}`, word }));
-    // Deterministic shuffle so chips don't jump on re-render
-    return [...arr].sort((a, b) => ((a.id.charCodeAt(0) * 31 + a.word.length) % 17) - ((b.id.charCodeAt(0) * 31 + b.word.length) % 17));
+    if (arr.length < 2) return arr;
+    // Deterministic shuffle guaranteed not to stay in identical original order
+    const sorted = [...arr].sort((a, b) => ((a.id.charCodeAt(0) * 31 + a.word.length) % 17) - ((b.id.charCodeAt(0) * 31 + b.word.length) % 17));
+    const sameOrder = sorted.every((item, idx) => item.id === arr[idx].id);
+    return sameOrder ? [...sorted.slice(1), sorted[0]] : sorted;
   }, [words]);
 
   const [pickedIds, setPickedIds] = useState<string[]>([]);
@@ -104,16 +109,40 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
   const quizItem = vocabulary[0] ?? { word: sourceText.slice(0, 30), translated: translatedText.slice(0, 30) };
   const quizOptions = useMemo(() => {
     const distractors = vocabulary.slice(1, 4).map((v) => v.translated);
-    const fallbacks = ['Good evening', 'Tomorrow morning', 'Thank you very much', 'Please wait'];
+    const catalogExtras = INITIAL_VOCABULARY
+      .map((entry) => entry.translations[targetLang as LanguageCode]?.native_script)
+      .filter((t): t is string => Boolean(t && t.trim()));
+    const fallbackPool =
+      catalogExtras.length >= 3
+        ? catalogExtras
+        : ['Good evening', 'Tomorrow morning', 'Thank you very much', 'Please wait'];
     const opts = [quizItem.translated, ...distractors];
-    for (const f of fallbacks) {
+    for (const f of fallbackPool) {
       if (opts.length >= 4) break;
       if (!opts.includes(f)) opts.push(f);
     }
     return opts.slice(0, 4).sort((a, b) => a.localeCompare(b));
-  }, [quizItem, vocabulary]);
+  }, [quizItem, vocabulary, targetLang]);
 
   const [quizChoice, setQuizChoice] = useState<string | null>(null);
+
+  useEffect(() => {
+    recRef.current?.stop();
+    setListening(false);
+    setSpoken('');
+    setMicError(null);
+    setFillInput('');
+    setFillResult('idle');
+    setPickedIds([]);
+    setBuildResult('idle');
+    setQuizChoice(null);
+  }, [translatedText, targetLang]);
+
+  useEffect(() => {
+    return () => {
+      recRef.current?.stop();
+    };
+  }, []);
 
   const langMeta = MATRIX_LANG_MAP[targetLang];
 
@@ -285,7 +314,11 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
       {/* FILL IN THE BLANKS */}
       {mode === 'fill' && (
         <div className="space-y-3 rounded-xl border border-[var(--lm-border)] bg-black/25 p-4">
-          <p className="text-xs text-[var(--fg-secondary)]">Complete the missing word in the translation:</p>
+          <p className="text-xs text-[var(--fg-secondary)]">
+            {words.length <= 1
+              ? `Type the ${langMeta?.name ?? ''} translation for “${sourceText.slice(0, 40)}”:`
+              : 'Complete the missing word in the translation:'}
+          </p>
           <p className="text-base font-medium text-[var(--fg-primary)] leading-relaxed" dir={langMeta?.rtl ? 'rtl' : 'ltr'}>
             {words.map((w, i) => (i === blankIndex ? ' ______ ' : ` ${w} `)).join('')}
           </p>
@@ -327,71 +360,79 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
       {/* SENTENCE BUILDER */}
       {mode === 'build' && (
         <div className="space-y-3 rounded-xl border border-[var(--lm-border)] bg-black/25 p-4">
-          <p className="text-xs text-[var(--fg-secondary)]">Tap the words in order to rebuild the translation:</p>
-          <div className="min-h-[48px] flex flex-wrap gap-1.5 rounded-xl border border-dashed border-white/20 bg-black/30 p-2.5">
-            {pickedIds.length === 0 ? (
-              <span className="text-xs text-[var(--fg-secondary)]">Tap word chips below...</span>
-            ) : (
-              pickedIds.map((id) => {
-                const item = shuffledWords.find((w) => w.id === id);
-                if (!item) return null;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => {
-                      setPickedIds((prev) => prev.filter((x) => x !== id));
-                      setBuildResult('idle');
-                    }}
-                    className="rounded-lg bg-cyan-500/25 border border-cyan-400/45 px-2.5 py-1 text-xs font-semibold text-cyan-100"
-                  >
-                    {item.word}
-                  </button>
-                );
-              })
-            )}
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {shuffledWords
-              .filter((w) => !pickedIds.includes(w.id))
-              .map((w) => (
+          {words.length < 2 ? (
+            <p className="text-xs text-[var(--fg-secondary)]">
+              Sentence Builder needs at least 2 words. Try Listen &amp; Repeat or Quick Quiz, or translate a full sentence.
+            </p>
+          ) : (
+            <>
+              <p className="text-xs text-[var(--fg-secondary)]">Tap the words in order to rebuild the translation:</p>
+              <div className="min-h-[48px] flex flex-wrap gap-1.5 rounded-xl border border-dashed border-white/20 bg-black/30 p-2.5">
+                {pickedIds.length === 0 ? (
+                  <span className="text-xs text-[var(--fg-secondary)]">Tap word chips below...</span>
+                ) : (
+                  pickedIds.map((id) => {
+                    const item = shuffledWords.find((w) => w.id === id);
+                    if (!item) return null;
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        onClick={() => {
+                          setPickedIds((prev) => prev.filter((x) => x !== id));
+                          setBuildResult('idle');
+                        }}
+                        className="rounded-lg bg-cyan-500/25 border border-cyan-400/45 px-2.5 py-1 text-xs font-semibold text-cyan-100"
+                      >
+                        {item.word}
+                      </button>
+                    );
+                  })
+                )}
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {shuffledWords
+                  .filter((w) => !pickedIds.includes(w.id))
+                  .map((w) => (
+                    <button
+                      key={w.id}
+                      type="button"
+                      onClick={() => {
+                        setPickedIds((prev) => [...prev, w.id]);
+                        setBuildResult('idle');
+                      }}
+                      className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[var(--fg-primary)] hover:bg-white/15"
+                    >
+                      {w.word}
+                    </button>
+                  ))}
+              </div>
+              <div className="flex flex-wrap gap-2">
                 <button
-                  key={w.id}
+                  type="button"
+                  onClick={checkBuild}
+                  className="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110"
+                >
+                  Verify Order
+                </button>
+                <button
                   type="button"
                   onClick={() => {
-                    setPickedIds((prev) => [...prev, w.id]);
+                    setPickedIds([]);
                     setBuildResult('idle');
                   }}
-                  className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[var(--fg-primary)] hover:bg-white/15"
+                  className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-xs text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
                 >
-                  {w.word}
+                  <RotateCcw className="h-3.5 w-3.5" /> Reset
                 </button>
-              ))}
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={checkBuild}
-              className="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110"
-            >
-              Verify Order
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setPickedIds([]);
-                setBuildResult('idle');
-              }}
-              className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-xs text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
-            >
-              <RotateCcw className="h-3.5 w-3.5" /> Reset
-            </button>
-          </div>
-          {buildResult === 'correct' && (
-            <p className="text-xs font-semibold text-emerald-300">Exact match! (+15 XP)</p>
-          )}
-          {buildResult === 'wrong' && (
-            <p className="text-xs text-amber-300">Almost there! Double-check the word order or listen again.</p>
+              </div>
+              {buildResult === 'correct' && (
+                <p className="text-xs font-semibold text-emerald-300">Exact match! (+15 XP)</p>
+              )}
+              {buildResult === 'wrong' && (
+                <p className="text-xs text-amber-300">Almost there! Double-check the word order or listen again.</p>
+              )}
+            </>
           )}
         </div>
       )}

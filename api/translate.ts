@@ -89,15 +89,16 @@ function splitIntoChunks(text: string, maxLen = 1400): string[] {
   let current = '';
 
   for (const para of paragraphs) {
-    if ((current + '\n' + para).length <= maxLen) {
-      current = current ? `${current}\n${para}` : para;
+    const candidate = current === '' ? para : `${current}\n${para}`;
+    if (candidate.length <= maxLen) {
+      current = candidate;
     } else {
-      if (current) chunks.push(current);
+      if (current !== '') chunks.push(current);
       if (para.length <= maxLen) {
         current = para;
       } else {
         // Hard split very long single paragraph on sentence boundaries
-        const sentences = para.match(/[^.!?।]+[.!?।]*\s*/g) ?? [para];
+        const sentences = para.match(/[^.!?।॥]+[.!?।॥]*\s*/g) ?? [para];
         let sBuf = '';
         for (const s of sentences) {
           if ((sBuf + s).length <= maxLen) {
@@ -111,7 +112,7 @@ function splitIntoChunks(text: string, maxLen = 1400): string[] {
       }
     }
   }
-  if (current) chunks.push(current);
+  if (current !== '') chunks.push(current);
   return chunks;
 }
 
@@ -215,9 +216,9 @@ function extractKeyWords(text: string, limit = 6): string[] {
     'are', 'was', 'were', 'has', 'had', 'not', 'but', 'you', 'our', 'out', 'all', 'can', 'how', 'why', 'who',
   ]);
   const tokens = text
-    .split(/[\s,.;:!?()[\]{}"'“”‘’/\\—–-]+/)
+    .split(/[\s,.;:!?()[\]{}"'“”‘’/\\—–।॥、。！？-]+/)
     .map((w) => w.trim())
-    .filter((w) => w.length >= 3 && !stop.has(w.toLowerCase()) && !/^\d+$/.test(w));
+    .filter((w) => w.length >= 2 && !stop.has(w.toLowerCase()) && !/^\d+$/.test(w));
 
   const seen = new Set<string>();
   const picked: string[] = [];
@@ -336,6 +337,8 @@ ${text}`;
   };
 }
 
+const LATIN_SCRIPT_LANGS = new Set(['en', 'es', 'fr', 'de', 'pt']);
+
 async function translateWithGtxFallback(
   text: string,
   sourceLang: string,
@@ -355,7 +358,8 @@ async function translateWithGtxFallback(
   }
 
   const translatedText = translatedParts.join('\n');
-  const pronunciation = translitParts.join(' ');
+  const isLatinTarget = LATIN_SCRIPT_LANGS.has(targetLang);
+  const pronunciation = isLatinTarget ? '' : translitParts.join(' ');
 
   // Extract key vocabulary from the source and translate in parallel (up to 6 words)
   const keyWords = extractKeyWords(text, 6);
@@ -367,7 +371,7 @@ async function translateWithGtxFallback(
         return {
           word,
           translated: r.translated.trim(),
-          pronunciation: r.translit || undefined,
+          pronunciation: isLatinTarget ? undefined : r.translit || undefined,
         };
       } catch {
         return null;
@@ -377,7 +381,7 @@ async function translateWithGtxFallback(
 
   const vocabulary = vocabResults.filter((v): v is VocabOut => Boolean(v));
   const difficultWords = translatedText
-    .split(/[\s,.;:!?()[\]{}"'“”‘’/\\—–-]+/)
+    .split(/[\s,.;:!?()[\]{}"'“”‘’/\\—–।॥、。！？-]+/)
     .filter((w) => w.length >= 6)
     .filter((w, i, arr) => arr.indexOf(w) === i)
     .slice(0, 6);

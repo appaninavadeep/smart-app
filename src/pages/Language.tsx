@@ -1913,7 +1913,7 @@ export const Language: React.FC = () => {
                 simultaneousSlot={
                   <div className="space-y-5">
                     <SoapBubbleSurface radius={18} className="p-4 space-y-3">
-                      <div className="relative z-10">
+                      <div className="relative z-10 flex items-center gap-2">
                         <SoapBubbleSearch
                           value={query}
                           onChange={(e) => setQuery(e.target.value)}
@@ -1921,21 +1921,43 @@ export const Language: React.FC = () => {
                           aria-label="Search vocabulary word"
                           className="w-full"
                         />
+                        {query && (
+                          <button
+                            type="button"
+                            onClick={() => setQuery('')}
+                            className="shrink-0 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+                          >
+                            Clear
+                          </button>
+                        )}
                       </div>
                       <div className="relative z-10 flex flex-wrap gap-1.5">
-                        {suggestions.map((v) => (
-                          <SoapBubbleButton
-                            key={v.id}
-                            onClick={() => setSelectedWord(v)}
-                            className={`h-7 px-3 text-xs font-semibold ${
-                              selectedWord.id === v.id
-                                ? 'text-cyan-300'
-                                : 'text-slate-300'
-                            }`}
-                          >
-                            {v.english_word}
-                          </SoapBubbleButton>
-                        ))}
+                        {suggestions.length === 0 ? (
+                          <p className="text-xs lm-muted">
+                            No words match “{query}”.{' '}
+                            <button
+                              type="button"
+                              onClick={() => setQuery('')}
+                              className="text-cyan-300 hover:underline font-semibold"
+                            >
+                              Show all words
+                            </button>
+                          </p>
+                        ) : (
+                          suggestions.map((v) => (
+                            <SoapBubbleButton
+                              key={v.id}
+                              onClick={() => setSelectedWord(v)}
+                              className={`h-7 px-3 text-xs font-semibold ${
+                                selectedWord.id === v.id
+                                  ? 'text-cyan-300'
+                                  : 'text-slate-300'
+                              }`}
+                            >
+                              {v.english_word}
+                            </SoapBubbleButton>
+                          ))
+                        )}
                       </div>
                     </SoapBubbleSurface>
 

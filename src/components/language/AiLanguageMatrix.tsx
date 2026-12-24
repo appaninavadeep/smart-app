@@ -212,6 +212,8 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
   const audioUrlRef = useRef<string | null>(null);
   const ttsAbortRef = useRef<AbortController | null>(null);
   const translateAbortRef = useRef<AbortController | null>(null);
+  const noticeTimerRef = useRef<number | null>(null);
+  const skipAutoRetranslateRef = useRef(false);
   const usingSpeechSynthRef = useRef(false);
 
   // Speech-to-text input mic
@@ -235,8 +237,12 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
   const removeVocabWord = useMatrixStore((s) => s.removeVocabWord);
 
   const flashNotice = (msg: string) => {
+    if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
     setNotice(msg);
-    window.setTimeout(() => setNotice(null), 2600);
+    noticeTimerRef.current = window.setTimeout(() => {
+      setNotice(null);
+      noticeTimerRef.current = null;
+    }, 2600);
   };
 
   const stopAudio = () => {
@@ -273,6 +279,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       stopAudio();
       translateAbortRef.current?.abort();
       recRef.current?.stop();
+      if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
     };
   }, []);
 
@@ -292,13 +299,24 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       voices.find((v) => v.lang.toLowerCase() === lc) ??
       voices.find((v) => v.lang.toLowerCase().startsWith(lang));
     if (match) utt.voice = match;
-    utt.onstart = () => setAudioStatus('playing');
+    utt.onstart = () => {
+      setAudioProgress(0);
+      setAudioStatus('playing');
+    };
+    utt.onboundary = (ev) => {
+      if (text.length > 0 && typeof ev.charIndex === 'number') {
+        const len = Math.max(1, ev.charLength || 1);
+        setAudioProgress(Math.min(0.99, (ev.charIndex + len) / text.length));
+      }
+    };
     utt.onend = () => {
       usingSpeechSynthRef.current = false;
+      setAudioProgress(1);
       setAudioStatus('idle');
     };
     utt.onerror = () => {
       usingSpeechSynthRef.current = false;
+      setAudioProgress(0);
       setAudioStatus('idle');
       setAudioNotice('No voice available for this language in your browser.');
     };
@@ -350,7 +368,18 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
           };
           setAudioProgress(0);
           setAudioStatus('playing');
-          await el.play();
+          try {
+            await el.play();
+          } catch (playErr) {
+            setAudioStatus('idle');
+            setAudioProgress(0);
+            if ((playErr as Error)?.name === 'NotAllowedError') {
+              setAudioNotice('Auto-play blocked by browser — click Listen to hear.');
+            } else {
+              setAudioNotice('Could not play generated audio — using browser voice.');
+              speakWithBrowserFallback(clean.slice(0, 500), resolvedLang, rate);
+            }
+          }
           return;
         }
         setAudioNotice('Using browser speech fallback.');
@@ -407,6 +436,9 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       );
       return;
     }
+    if (shouldSpeak && !audioElRef.current) {
+      audioElRef.current = new Audio();
+    }
     translateAbortRef.current?.abort();
     const ctrl = new AbortController();
     translateAbortRef.current = ctrl;
@@ -451,7 +483,12 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
   const hasResultRef = useRef(false);
   hasResultRef.current = Boolean(result);
   useEffect(() => {
+    if (skipAutoRetranslateRef.current) {
+      skipAutoRetranslateRef.current = false;
+      return;
+    }
     if (!hasResultRef.current || !sourceText.trim()) return;
+    if (sourceLang !== 'auto' && sourceLang === targetLang) return;
     const timer = window.setTimeout(() => {
       void handleTranslate({ sourceLang, targetLang, tone, speakAfter: false });
     }, 180);
@@ -460,18 +497,22 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
   }, [sourceLang, targetLang, tone]);
 
   const handleSwap = () => {
+    setError(null);
     if (sourceLang === 'auto' && !result) {
       setSourceLang(targetLang);
-      setTargetLang('en');
+      setTargetLang(targetLang === 'en' ? 'hi' : 'en');
       return;
     }
     const nextTarget = sourceLang === 'auto' ? result?.detectedSourceLang ?? 'en' : sourceLang;
     const nextSource = targetLang;
+    const resolvedTarget = nextTarget === 'auto' ? 'en' : nextTarget;
     setSourceLang(nextSource);
-    setTargetLang(nextTarget === 'auto' ? 'en' : nextTarget);
+    setTargetLang(resolvedTarget === nextSource ? (nextSource === 'en' ? 'hi' : 'en') : resolvedTarget);
     if (result) {
       setSourceText(result.translatedText);
       setResult(null);
+      setActiveHistoryId(null);
+      stopAudio();
     }
   };
 
@@ -763,8 +804,13 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        translateAbortRef.current?.abort();
+                        stopAudio();
                         setSourceText('');
                         setResult(null);
+                        setActiveHistoryId(null);
+                        setError(null);
+                        setAudioNotice(null);
                         setShowPractice(false);
                       }}
                       className="rounded-xl px-2.5 py-2 text-xs text-[var(--fg-secondary)] hover:text-rose-300"
@@ -1246,10 +1292,12 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                   <button
                     type="button"
                     onClick={() => {
+                      skipAutoRetranslateRef.current = true;
                       setSourceText(item.sourceText);
                       setSourceLang(item.sourceLang);
                       setTargetLang(item.targetLang);
                       setTone(item.tone);
+                      setError(null);
                       setResult({
                         translatedText: item.translatedText,
                         detectedSourceLang: item.sourceLang,
@@ -1355,9 +1403,12 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                       <button
                         type="button"
                         onClick={() => {
+                          skipAutoRetranslateRef.current = true;
                           setSourceText(item.sourceText);
                           setSourceLang(item.sourceLang);
                           setTargetLang(item.targetLang);
+                          setTone(item.tone);
+                          setError(null);
                           setResult({
                             translatedText: item.translatedText,
                             detectedSourceLang: item.sourceLang,
