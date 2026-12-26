@@ -63,9 +63,9 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
             variant="fullscreen"
             title={
               networkState === 'restored'
-                ? 'Back Online'
+                ? 'Connection Restored'
                 : networkState === 'unstable'
-                ? 'Connection Unstable'
+                ? 'Reconnecting...'
                 : 'No Internet Connection'
             }
             messages={

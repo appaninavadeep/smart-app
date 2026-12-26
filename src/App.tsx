@@ -1,4 +1,4 @@
-import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
+import React, { Component, Suspense, lazy, useCallback, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -37,7 +37,15 @@ const RouteLoader: React.FC = () => {
   const hasFullscreenOp = useStatusStore((s) =>
     Object.values(s.operations).some((op) => op.mode === 'fullscreen')
   );
-  if (hasFullscreenOp) return null;
+  // Prevent brief flicker during fast (<220ms) internal route chunk loads
+  const [delayedShow, setDelayedShow] = useState(false);
+
+  useEffect(() => {
+    const id = window.setTimeout(() => setDelayedShow(true), 220);
+    return () => window.clearTimeout(id);
+  }, []);
+
+  if (hasFullscreenOp || !delayedShow) return null;
   return (
     <UniversalStatusAnimation
       variant="fullscreen"
@@ -45,60 +53,6 @@ const RouteLoader: React.FC = () => {
       messages={['Preparing your Zenvora section...', 'Almost ready...']}
     />
   );
-};
-
-const WORKSPACE_SECTIONS = new Set([
-  '/language',
-  '/planner',
-  '/scanner',
-  '/vault',
-  '/profile',
-  '/settings',
-]);
-
-const NavigationTransitionWatcher: React.FC<{ introVisible: boolean }> = ({ introVisible }) => {
-  const { pathname } = useLocation();
-  const prevPathRef = useRef<string | null>(null);
-  const triggerNavigationTransition = useStatusStore((s) => s.triggerNavigationTransition);
-
-  useEffect(() => {
-    const prev = prevPathRef.current;
-    prevPathRef.current = pathname;
-    if (!prev || prev === pathname || introVisible) return;
-
-    const base = (p: string) => `/${p.split('/').filter(Boolean)[0] ?? ''}`;
-    const prevBase = base(prev);
-    const nextBase = base(pathname);
-
-    if (
-      pathname.startsWith('/auth/') ||
-      pathname === '/login' ||
-      pathname === '/register' ||
-      pathname === '/reset-password'
-    ) {
-      return;
-    }
-
-    const fromLandingToSection = prevBase === '/' && nextBase !== '/';
-    const fromLanguageToOther =
-      prevBase === '/language' && nextBase !== '/language';
-    const betweenWorkspaceSections =
-      WORKSPACE_SECTIONS.has(prevBase) &&
-      WORKSPACE_SECTIONS.has(nextBase) &&
-      prevBase !== nextBase;
-    const openingSettings = nextBase === '/settings' && prevBase !== '/settings';
-
-    if (
-      fromLandingToSection ||
-      fromLanguageToOther ||
-      betweenWorkspaceSections ||
-      openingSettings
-    ) {
-      triggerNavigationTransition(pathname);
-    }
-  }, [pathname, introVisible, triggerNavigationTransition]);
-
-  return null;
 };
 
 class AppErrorBoundary extends Component<
@@ -174,9 +128,9 @@ const AnimatedRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
   return (
     <motion.div
       key={routeKey}
-      initial={{ opacity: 0.92 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.14, ease: 'easeOut' }}
+      initial={{ opacity: 0.78, y: 6 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
       className="min-h-dvh"
     >
       <Suspense fallback={<RouteLoader />}>
@@ -271,7 +225,6 @@ export function App() {
         <BubbleThemeProvider>
           <BrowserRouter>
             <BrandIntroSplash visible={showIntro} onComplete={handleIntroComplete} />
-            <NavigationTransitionWatcher introVisible={showIntro} />
             <GlobalStatusHost suppressFullscreen={showIntro} />
             <RouteBackground />
             <div className="relative z-10 min-h-dvh">

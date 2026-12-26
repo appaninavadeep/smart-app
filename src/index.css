@@ -868,3 +868,79 @@ dialog::backdrop {
 :where(.light) .zv-footer-item-idle:focus-visible {
   color: #0f1b31;
 }
+
+/* ZENVORA Transparent Left-to-Right Pet Flight Track (GPU Compositor Only) */
+.zv-pet-lane {
+  container-type: inline-size;
+  overflow: hidden;
+  width: 100%;
+  background: transparent;
+}
+
+.zv-pet-runner {
+  will-change: transform, opacity;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zv-pet-runner-fullscreen {
+    animation: zv-pet-ltr 4.8s cubic-bezier(0.32, 0.04, 0.68, 0.96) infinite;
+  }
+  .zv-pet-runner-inline {
+    animation: zv-pet-ltr-inline 3.8s cubic-bezier(0.32, 0.04, 0.68, 0.96) infinite;
+  }
+}
+
+@keyframes zv-pet-ltr {
+  0% {
+    transform: translate3d(0px, 6px, 0) scale(0.92);
+    opacity: 0;
+  }
+  10% {
+    transform: translate3d(calc((100cqi - 100%) * 0.08), -3px, 0) scale(1);
+    opacity: 1;
+  }
+  30% {
+    transform: translate3d(calc((100cqi - 100%) * 0.3), 4px, 0) scale(1.01);
+    opacity: 1;
+  }
+  55% {
+    transform: translate3d(calc((100cqi - 100%) * 0.56), -4px, 0) scale(1.02);
+    opacity: 1;
+  }
+  80% {
+    transform: translate3d(calc((100cqi - 100%) * 0.82), 3px, 0) scale(1);
+    opacity: 1;
+  }
+  91% {
+    transform: translate3d(calc((100cqi - 100%) * 0.93), -2px, 0) scale(0.98);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100cqi - 100%), 4px, 0) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes zv-pet-ltr-inline {
+  0% {
+    transform: translate3d(0px, 2px, 0) scale(0.9);
+    opacity: 0;
+  }
+  12% {
+    transform: translate3d(calc((100cqi - 100%) * 0.12), -2px, 0) scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: translate3d(calc((100cqi - 100%) * 0.5), 2px, 0) scale(1.02);
+    opacity: 1;
+  }
+  88% {
+    transform: translate3d(calc((100cqi - 100%) * 0.88), -2px, 0) scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(calc(100cqi - 100%), 2px, 0) scale(0.9);
+    opacity: 0;
+  }
+}
