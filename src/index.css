@@ -884,10 +884,10 @@ dialog::backdrop {
 
 @media (prefers-reduced-motion: no-preference) {
   .zv-pet-runner-fullscreen {
-    animation: zv-pet-ltr 2s cubic-bezier(0.28, 0.04, 0.72, 0.96) infinite;
+    animation: zv-pet-ltr 1s cubic-bezier(0.28, 0.04, 0.72, 0.96) infinite;
   }
   .zv-pet-runner-once {
-    animation: zv-pet-ltr 2s cubic-bezier(0.28, 0.04, 0.72, 0.96) 1 forwards;
+    animation: zv-pet-ltr 1s cubic-bezier(0.28, 0.04, 0.72, 0.96) 1 forwards;
   }
 }
 

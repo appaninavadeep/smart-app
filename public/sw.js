@@ -1,6 +1,17 @@
-/* Zenvora Service Worker v9 — Network-First Updates, Offline Media & Safe Fallback */
-const CACHE_NAME = 'zenvora-v9';
-const APP_SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg', '/media/status-bird.mp4'];
+/* Zenvora Service Worker v10 — New Zenvora PNG/SVG Icons, Offline Media & Safe Fallback */
+const CACHE_NAME = 'zenvora-v10';
+const APP_SHELL = [
+  '/',
+  '/offline.html',
+  '/manifest.webmanifest',
+  '/icons/icon.svg',
+  '/icons/zenvora-32.png',
+  '/icons/zenvora-180.png',
+  '/icons/zenvora-192.png',
+  '/icons/zenvora-512.png',
+  '/icons/zenvora-maskable-512.png',
+  '/media/status-bird.mp4',
+];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

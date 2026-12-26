@@ -346,7 +346,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: prefersReduced ? 0.14 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center px-3 sm:px-6 py-6 bg-transparent ${className}`}
+      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center px-3 sm:px-6 py-6 bg-[#070c14]/25 backdrop-blur-md ${className}`}
     >
       {onDismiss && (
         <button

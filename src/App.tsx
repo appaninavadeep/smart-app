@@ -128,9 +128,9 @@ const AnimatedRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
   return (
     <motion.div
       key={routeKey}
-      initial={{ opacity: 0.78, y: 6 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
       className="min-h-dvh"
     >
       <Suspense fallback={<RouteLoader />}>

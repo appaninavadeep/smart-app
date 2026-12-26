@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo } from 'react';
-import { AnimatePresence, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   TransparentPetSprite,
   UniversalStatusAnimation,
@@ -92,14 +92,18 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
           onDismiss={activeFullscreenOp.onDismiss}
         />
       ) : !suppressFullscreen && navGateActive ? (
-        /* Single Bigger Centered Left -> Right Pet Gate (waits 2s before opening target section) */
-        <div
+        /* Single Bigger Centered Left -> Right Pet Gate (1s, blurred transparent backdrop) */
+        <motion.div
           key={`nav-gate-${navGateKey}`}
           role="status"
           aria-live="polite"
           aria-label="Opening section"
           data-zv-nav-pet="true"
-          className="fixed inset-0 z-[150] flex items-center justify-center px-3 sm:px-6 bg-transparent"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: prefersReduced ? 0.1 : 0.16, ease: 'easeOut' }}
+          className="fixed inset-0 z-[150] flex items-center justify-center px-3 sm:px-6 bg-[#070c14]/25 backdrop-blur-md"
         >
           <div className="zv-pet-lane mx-auto max-w-4xl h-40 sm:h-52 md:h-60 flex items-center">
             <div className="zv-pet-runner zv-pet-runner-once h-40 w-40 sm:h-52 sm:w-52 md:h-60 md:w-60">
@@ -109,7 +113,7 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
               />
             </div>
           </div>
-        </div>
+        </motion.div>
       ) : null}
     </AnimatePresence>
   );

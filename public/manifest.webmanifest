@@ -1,8 +1,9 @@
 {
+  "id": "/?zenvora-pwa",
   "name": "ZENVORA",
   "short_name": "Zenvora",
   "description": "Zenvora Interactive Productivity, Multi-Language Learning & Camera-to-PDF Document Vault",
-  "start_url": "/hub",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
@@ -11,10 +12,28 @@
   "categories": ["productivity", "education", "utilities"],
   "icons": [
     {
+      "src": "/icons/zenvora-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/zenvora-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/zenvora-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
       "src": "/icons/icon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ],
   "shortcuts": [
@@ -22,19 +41,19 @@
       "name": "Zenvora Planner",
       "short_name": "Planner",
       "url": "/planner",
-      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+      "icons": [{ "src": "/icons/zenvora-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Language Matrix",
       "short_name": "Languages",
       "url": "/language",
-      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+      "icons": [{ "src": "/icons/zenvora-192.png", "sizes": "192x192", "type": "image/png" }]
     },
     {
       "name": "Document Scanner",
       "short_name": "Scanner",
       "url": "/scanner",
-      "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]
+      "icons": [{ "src": "/icons/zenvora-192.png", "sizes": "192x192", "type": "image/png" }]
     }
   ]
 }

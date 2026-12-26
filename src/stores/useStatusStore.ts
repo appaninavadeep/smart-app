@@ -188,7 +188,7 @@ export const useStatusStore = create<StatusStoreState>((set, get) => ({
     }
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const durationMs = reduced ? 320 : 2000;
+    const durationMs = reduced ? 220 : 1000;
 
     set((s) => ({
       navGateActive: true,
