@@ -44,16 +44,16 @@ import { COMPLETE_LANGUAGE_NOTES } from '@/data/languageNotes';
 import { INDIAN_SCRIPT_CHARTS } from '@/data/scripts';
 import {
   ALL_CURRICULUM_ENTRIES,
-  CURRICULUM_UNITS,
   getAllCatalogNotes,
   getComboMultiplier,
   getCurriculumUnit,
   getStageLessonItems,
   getUnitQuizDistractors,
+  getUnitsRange,
   LESSONS_PER_STAGE,
   SENTENCE_START_UNIT,
   STAGES_PER_UNIT,
-  TOTAL_UNITS,
+  UNITS_PER_PAGE,
   type CurriculumStage,
   type CurriculumUnit,
 } from '@/data/levels';
@@ -70,6 +70,7 @@ import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { JellyfishPet } from '@/components/language/JellyfishPet';
 import { StageCompletePet, UnitGrandPet } from '@/components/language/CelebrationPets';
 import {
+  ScrollFollowerPet,
   StageLessonsView,
   UnitsPathView,
   UnitStagesView,
@@ -127,6 +128,8 @@ export const Language: React.FC = () => {
   const [showLangManager, setShowLangManager] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState<CurriculumUnit | null>(null);
   const [selectedStage, setSelectedStage] = useState<CurriculumStage | null>(null);
+  const [unitPage, setUnitPage] = useState(0); // 0 = Units 1-12, 1 = Units 13-24, ... ∞
+  const [jumpInput, setJumpInput] = useState('10');
   const [guidebookUnit, setGuidebookUnit] = useState<CurriculumUnit | null>(null);
   const [guidebookTab, setGuidebookTab] = useState<'items' | 'notes'>('items');
   const [selectedScript, setSelectedScript] = useState<LanguageCode>('hi');
@@ -326,11 +329,35 @@ export const Language: React.FC = () => {
   };
 
   const activeUnitNumber = useMemo(() => {
-    const firstIncomplete = CURRICULUM_UNITS.find((u) =>
-      u.stages.some((s) => !stageRecords[s.stageKey]?.completed)
-    );
-    return firstIncomplete?.unit ?? Math.min(TOTAL_UNITS, Math.max(1, unlockedLevel));
+    for (let u = 1; u <= 200; u++) {
+      const unitObj = getCurriculumUnit(u);
+      if (unitObj.stages.some((s) => !stageRecords[s.stageKey]?.completed)) {
+        return u;
+      }
+    }
+    return Math.max(1, unlockedLevel);
   }, [stageRecords, unlockedLevel]);
+
+  const pageStart = unitPage * UNITS_PER_PAGE + 1;
+  const pageEnd = (unitPage + 1) * UNITS_PER_PAGE;
+  const visibleUnits = useMemo(() => getUnitsRange(pageStart, pageEnd), [pageStart, pageEnd]);
+
+  const jumpToUnit = (unitNum: number) => {
+    const safe = Number.isFinite(unitNum) ? Math.max(1, Math.floor(unitNum)) : 1;
+    setSection('learn');
+    setSelectedUnit(null);
+    setSelectedStage(null);
+    setUnitPage(Math.floor((safe - 1) / UNITS_PER_PAGE));
+    setJumpInput(String(safe));
+    window.setTimeout(() => {
+      const targetEl = document.querySelector(`[data-unit-card="${safe}"]`) as HTMLElement | null;
+      if (targetEl) {
+        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }, 90);
+  };
 
   // Lazy: only index 60 levels × 10 stages when user actually opens ALL NOTES tab
   const catalogNotes = useMemo(
@@ -506,7 +533,7 @@ export const Language: React.FC = () => {
     const pct = Math.round(((index + (finished ? 1 : 0)) / Math.max(1, steps.length)) * 100);
     const scorePct = totalMcq > 0 ? Math.round((correctCount / totalMcq) * 100) : 100;
     const nextStage = unit.stages.find((s) => s.stageNumber === stage.stageNumber + 1) ?? null;
-    const nextUnit = unit.unit < TOTAL_UNITS ? getCurriculumUnit(unit.unit + 1) : null;
+    const nextUnit = getCurriculumUnit(unit.unit + 1);
 
     if (finished) {
       const stars = scorePct >= 95 ? 3 : scorePct >= 75 ? 2 : 1;
@@ -659,7 +686,14 @@ export const Language: React.FC = () => {
 
     return (
       <AppShell fullBleed>
-        <div className="min-h-dvh theme-language pt-22 pb-28 px-4">
+        <div className="min-h-dvh theme-language pt-22 pb-28 px-4 relative">
+          {/* Scroll-responsive Colored Pet Circle glides smoothly when scrolling lessons */}
+          <ScrollFollowerPet
+            palette={unit.petPalette}
+            mood={feedback?.ok ? 'ecstatic' : unit.petExpression}
+            motionStyle={unit.petMotion}
+            label={`Lesson ${index + 1}`}
+          />
           <div className="max-w-4xl mx-auto space-y-6">
             {/* Top 10-Lesson Progress Road */}
             <div className="flex items-center gap-3">
@@ -700,11 +734,22 @@ export const Language: React.FC = () => {
                 </div>
               )}
               <div className="shrink-0">
-                <JellyfishPet
-                  mood={feedback?.ok ? 'happy' : 'encouraging'}
-                  size="sm"
-                  caption=""
-                />
+                <div
+                  className="grid h-14 w-14 place-items-center rounded-full border-2 shadow-lg"
+                  style={{
+                    background: `radial-gradient(circle at 32% 28%, ${unit.petPalette.bellTop}55, ${unit.petPalette.bellBottom}35 70%, rgba(7,12,20,0.85))`,
+                    borderColor: unit.petPalette.accent,
+                  }}
+                >
+                  <JellyfishPet
+                    asDiv
+                    mood={feedback?.ok ? 'happy' : unit.petExpression}
+                    palette={unit.petPalette}
+                    motionStyle={unit.petMotion}
+                    size="xs"
+                    caption=""
+                  />
+                </div>
               </div>
             </div>
 
@@ -917,7 +962,7 @@ export const Language: React.FC = () => {
                 life <span className="text-emerald-400">lingvo</span>
               </p>
               <p className="slh-sidebar-subtitle text-[10px] font-bold uppercase tracking-widest lm-muted">
-                13 Units · 5 Stages · 10 Lessons
+                ∞ Units · 5 Stages · 10 Lessons
               </p>
             </div>
 
@@ -999,13 +1044,20 @@ export const Language: React.FC = () => {
               />
             )}
 
-            {/* ---------- 1C. UNITS HOME ROAD: ONLY CONNECTED UNITS + TOPIC NAMES ---------- */}
+            {/* ---------- 1C. UNLIMITED UNITS HOME ROAD: PETS INSIDE COLORED CIRCLES ---------- */}
             {section === 'learn' && !selectedUnit && (
               <UnitsPathView
-                units={CURRICULUM_UNITS}
+                visibleUnits={visibleUnits}
+                pageStart={pageStart}
+                pageEnd={pageEnd}
+                unitPage={unitPage}
                 activeUnitNumber={activeUnitNumber}
                 stageRecords={stageRecords}
                 activeLanguagesCount={activeLanguages.length}
+                jumpInput={jumpInput}
+                setJumpInput={setJumpInput}
+                setUnitPage={setUnitPage}
+                onJumpToUnit={jumpToUnit}
                 onSelectUnit={(unitObj) => {
                   setSelectedUnit(unitObj);
                   setSelectedStage(null);
@@ -1578,7 +1630,7 @@ export const Language: React.FC = () => {
                   onClick={() => openUnitOrNextStage(activeUnitNumber)}
                   className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-emerald-300"
                 >
-                  Open Unit {activeUnitNumber} / {TOTAL_UNITS}
+                  Open Unit {activeUnitNumber} / ∞
                 </SoapBubbleButton>
                 <SoapBubbleButton
                   onClick={() => openUnitOrNextStage(SENTENCE_START_UNIT)}
