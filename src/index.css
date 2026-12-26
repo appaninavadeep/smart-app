@@ -869,7 +869,7 @@ dialog::backdrop {
   color: #0f1b31;
 }
 
-/* ZENVORA Transparent Left-to-Right Pet Flight Track (GPU Compositor Only, 2s Glide) */
+/* ZENVORA Single Centered Left-to-Right Pet Flight Track (GPU Compositor Only, 2s) */
 .zv-pet-lane {
   container-type: inline-size;
   overflow: hidden;
@@ -889,30 +889,27 @@ dialog::backdrop {
   .zv-pet-runner-once {
     animation: zv-pet-ltr 2s cubic-bezier(0.28, 0.04, 0.72, 0.96) 1 forwards;
   }
-  .zv-pet-runner-inline {
-    animation: zv-pet-ltr-inline 2s cubic-bezier(0.28, 0.04, 0.72, 0.96) infinite;
-  }
 }
 
 @keyframes zv-pet-ltr {
   0% {
-    transform: translate3d(0px, 4px, 0) scale(0.92);
+    transform: translate3d(0px, 6px, 0) scale(0.92);
     opacity: 0;
   }
   8% {
-    transform: translate3d(calc((100cqi - 100%) * 0.08), -3px, 0) scale(1);
+    transform: translate3d(calc((100cqi - 100%) * 0.08), -4px, 0) scale(1);
     opacity: 1;
   }
-  30% {
-    transform: translate3d(calc((100cqi - 100%) * 0.3), 4px, 0) scale(1.02);
+  32% {
+    transform: translate3d(calc((100cqi - 100%) * 0.32), 5px, 0) scale(1.02);
     opacity: 1;
   }
-  55% {
-    transform: translate3d(calc((100cqi - 100%) * 0.56), -4px, 0) scale(1.03);
+  56% {
+    transform: translate3d(calc((100cqi - 100%) * 0.56), -5px, 0) scale(1.03);
     opacity: 1;
   }
   82% {
-    transform: translate3d(calc((100cqi - 100%) * 0.84), 3px, 0) scale(1);
+    transform: translate3d(calc((100cqi - 100%) * 0.84), 4px, 0) scale(1);
     opacity: 1;
   }
   92% {
@@ -920,30 +917,7 @@ dialog::backdrop {
     opacity: 1;
   }
   100% {
-    transform: translate3d(calc(100cqi - 100%), 4px, 0) scale(0.92);
-    opacity: 0;
-  }
-}
-
-@keyframes zv-pet-ltr-inline {
-  0% {
-    transform: translate3d(0px, 2px, 0) scale(0.9);
-    opacity: 0;
-  }
-  12% {
-    transform: translate3d(calc((100cqi - 100%) * 0.12), -2px, 0) scale(1);
-    opacity: 1;
-  }
-  50% {
-    transform: translate3d(calc((100cqi - 100%) * 0.5), 2px, 0) scale(1.02);
-    opacity: 1;
-  }
-  88% {
-    transform: translate3d(calc((100cqi - 100%) * 0.88), -2px, 0) scale(1);
-    opacity: 1;
-  }
-  100% {
-    transform: translate3d(calc(100cqi - 100%), 2px, 0) scale(0.9);
+    transform: translate3d(calc(100cqi - 100%), 6px, 0) scale(0.92);
     opacity: 0;
   }
 }

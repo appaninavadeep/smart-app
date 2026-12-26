@@ -346,6 +346,11 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ containerRef }) 
     };
 
     const onResize = () => {
+      const rect = canvas.parentElement?.getBoundingClientRect();
+      const nextW = Math.max(1, Math.floor(rect?.width ?? window.innerWidth));
+      const nextH = Math.max(1, Math.floor(rect?.height ?? window.innerHeight));
+      // Ignore small address-bar hide/show height jitter on mobile portrait scrolls
+      if (nextW === width && Math.abs(nextH - height) < 120) return;
       initGrid();
       drawFrame(performance.now() / 1000);
     };

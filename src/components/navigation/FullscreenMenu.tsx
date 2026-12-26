@@ -140,11 +140,13 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
   };
 
   const handleNavigateSubRoute = (to: string, requireWorkspace = false) => {
-    if (requireWorkspace && !user) {
-      continueAsGuest();
-    }
     closeMenu(false);
-    navigate(to);
+    useStatusStore.getState().runPetGateNavigation(() => {
+      if (requireWorkspace && !user) {
+        continueAsGuest();
+      }
+      navigate(to);
+    });
   };
 
   const selectedLanguageLabels = (user?.selected_languages ?? [])
@@ -187,12 +189,12 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
       hint: 'Theme, language & reminders',
       icon: Settings,
       onSelect: () => {
-        setSubPanel((cur) => {
-          const next = cur === 'settings' ? null : 'settings';
-          if (next === 'settings') {
-            useStatusStore.getState().triggerNavPetFlight();
-          }
-          return next;
+        if (subPanel === 'settings') {
+          setSubPanel(null);
+          return;
+        }
+        useStatusStore.getState().runPetGateNavigation(() => {
+          setSubPanel('settings');
         });
       },
       active: subPanel === 'settings' || (location.pathname === '/settings' && !subPanel),

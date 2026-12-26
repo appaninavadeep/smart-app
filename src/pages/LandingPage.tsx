@@ -36,6 +36,7 @@ import {
 import { translateText } from '@/services/translateService';
 import type { MatrixLangCode } from '@/types/matrix';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 
 /**
  * Strict 3-Color System — Classic 60 / 30 / 10 Visual Ratio
@@ -397,8 +398,10 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
   const activeLangCode = CYCLE_LANGS[langIndex]?.code ?? 'en';
 
   const openRoute = (to: string) => {
-    if (!user) continueAsGuest();
-    navigate(to);
+    useStatusStore.getState().runPetGateNavigation(() => {
+      if (!user) continueAsGuest();
+      navigate(to);
+    });
   };
 
   useEffect(() => {
@@ -535,10 +538,10 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
           <motion.div style={prefersReduced ? undefined : { y: heroShiftY }} className="flex flex-col items-center">
           <motion.button
             type="button"
-            initial={prefersReduced ? false : { opacity: 0, y: 12, filter: 'blur(6px)' }}
+            initial={prefersReduced ? false : { opacity: 0, y: 12 }}
             animate={
               introReady
-                ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                ? { opacity: 1, y: 0 }
                 : { opacity: 0, y: 12 }
             }
             transition={{ duration: 0.48, delay: 0.04, ease: [0.22, 1, 0.36, 1] }}
@@ -564,11 +567,11 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
             title="Hover (or tap on mobile) to cycle languages"
           >
             <motion.h1
-              initial={prefersReduced ? false : { opacity: 0, y: 22, filter: 'blur(10px)' }}
+              initial={prefersReduced ? false : { opacity: 0, y: 18 }}
               animate={
                 introReady
-                  ? { opacity: 1, y: 0, filter: 'blur(0px)' }
-                  : { opacity: 0, y: 22 }
+                  ? { opacity: 1, y: 0 }
+                  : { opacity: 0, y: 18 }
               }
               transition={{ duration: 0.62, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
               lang={activeLangCode}
@@ -622,10 +625,10 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
 
           {/* Soap Bubble Hero CTA Buttons */}
           <motion.div
-            initial={prefersReduced ? false : { opacity: 0, y: 14, filter: 'blur(6px)' }}
+            initial={prefersReduced ? false : { opacity: 0, y: 14 }}
             animate={
               introReady
-                ? { opacity: 1, y: 0, filter: 'blur(0px)' }
+                ? { opacity: 1, y: 0 }
                 : { opacity: 0, y: 14 }
             }
             transition={{ duration: 0.5, delay: 0.34, ease: [0.22, 1, 0.36, 1] }}
@@ -758,8 +761,8 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
                 key={title}
                 onPointerMove={handleCardPointerMove}
                 onPointerLeave={handleCardPointerLeave}
-                initial={prefersReduced ? false : { opacity: 0, y: 22, filter: 'blur(6px)' }}
-                whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+                initial={prefersReduced ? false : { opacity: 0, y: 18 }}
+                whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.08 }}
                 transition={{ duration: 0.48, delay: Math.min(idx * 0.07, 0.28), ease: [0.22, 1, 0.36, 1] }}
                 className="zv-cursor-card group flex flex-col justify-between rounded-2xl border border-[#e6ebf2]/12 bg-[#e6ebf2]/[0.035] p-6 sm:p-8 transition hover:border-[#e6ebf2]/28 md:last:col-span-2"

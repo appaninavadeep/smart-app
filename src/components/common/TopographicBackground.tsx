@@ -82,7 +82,8 @@ export const TopographicBackground: React.FC = () => {
     let calm = motionQuery.matches;
 
     const size = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const mobile = window.innerWidth < 768;
+      dpr = Math.min(window.devicePixelRatio || 1, mobile ? 1.25 : 1.75);
       canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
       canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -107,12 +108,14 @@ export const TopographicBackground: React.FC = () => {
       calm = e.matches;
     };
 
+    let lastFrameMs = 0;
     const frame = (now = 0) => {
       if (disposed || !uniforms) return;
-      if (document.hidden) {
-        rafId = requestAnimationFrame(frame);
-        return;
-      }
+      rafId = requestAnimationFrame(frame);
+      if (document.hidden) return;
+      // Throttle background contour shader to ~30fps on phones to prevent UI frame drops
+      if (canvas.width < 1000 && now - lastFrameMs < 32) return;
+      lastFrameMs = now;
       x += (tx - x) * 0.09;
       y += (ty - y) * 0.09;
       power += ((now - last < 1800 ? 1 : 0) - power) * 0.05;
@@ -135,7 +138,6 @@ export const TopographicBackground: React.FC = () => {
       );
       gl.uniform3f(uniforms.rip, rip[0], rip[1], calm ? s * 0.15 - (s - rip[2]) : rip[2]);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
-      rafId = requestAnimationFrame(frame);
     };
 
     const compileShader = (type: number, src: string) => {

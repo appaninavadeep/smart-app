@@ -37,9 +37,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
   const navigate = useNavigate();
 
   const handleSectionHomeClick = (to: string) => {
-    useStatusStore.getState().triggerNavPetFlight();
-    window.dispatchEvent(new CustomEvent('slh:section-home', { detail: { to } }));
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    useStatusStore.getState().runPetGateNavigation(() => {
+      navigate(to, { state: { resetHomeAt: Date.now() } });
+      window.dispatchEvent(new CustomEvent('slh:section-home', { detail: { to } }));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
   };
 
   return (
@@ -79,7 +81,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
                 key={to}
                 to={to}
                 state={{ resetHomeAt: Date.now() }}
-                onClick={() => handleSectionHomeClick(to)}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleSectionHomeClick(to);
+                }}
                 className={({ isActive }) =>
                   `relative z-10 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     isActive
@@ -103,8 +108,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               aria-label="Settings"
               title="Settings"
               onClick={() => {
-                useStatusStore.getState().triggerNavPetFlight();
-                navigate('/settings');
+                useStatusStore.getState().runPetGateNavigation(() => navigate('/settings'));
               }}
               className="slh-mobile-target h-10 w-10 sm:h-9 sm:w-9 text-slate-700 dark:text-slate-200"
             >

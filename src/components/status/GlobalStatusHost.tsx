@@ -12,16 +12,16 @@ import {
 } from '@/stores/useStatusStore';
 
 /**
- * Global host that initializes singleton browser/API network monitoring,
- * prewarms `/media/status-bird.mp4` once per app launch so offline screens never
- * wait on a download, and displays at most one coordinated fullscreen overlay.
+ * Global host that guarantees AT MOST ONE centered pet animation instance renders
+ * at any time in the exact middle of the webpage (network, async ops, or 2s nav gate).
  */
 export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
   suppressFullscreen = false,
 }) => {
   const prefersReduced = Boolean(useReducedMotion());
   const operations = useStatusStore((s) => s.operations);
-  const navPetFlightId = useStatusStore((s) => s.navPetFlightId);
+  const navGateActive = useStatusStore((s) => s.navGateActive);
+  const navGateKey = useStatusStore((s) => s.navGateKey);
   const networkState = useStatusStore((s) => s.networkState);
   const offlineOverlayDismissed = useStatusStore((s) => s.offlineOverlayDismissed);
   const initNetworkListeners = useStatusStore((s) => s.initNetworkListeners);
@@ -36,7 +36,6 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
   const activeFullscreenOp = useMemo(() => {
     const ops = Object.values(operations).filter((op) => op.mode === 'fullscreen');
     if (ops.length === 0) return null;
-    // Prioritize auth / workspace operations over pure route transition visuals
     const priority = { auth: 4, network: 3, workspace: 2, navigation: 1 };
     return ops.sort(
       (a, b) =>
@@ -52,17 +51,58 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
       networkState === 'restored');
 
   return (
-    <>
-      {/* Non-blocking 2-second Left -> Right transparent pet runner above all headers & menus */}
-      {!suppressFullscreen && navPetFlightId > 0 && !showNetworkModal && !activeFullscreenOp && (
+    <AnimatePresence mode="wait">
+      {!suppressFullscreen && showNetworkModal ? (
+        <UniversalStatusAnimation
+          key={`network-${networkState}`}
+          variant="fullscreen"
+          title={
+            networkState === 'restored'
+              ? 'Connection Restored'
+              : networkState === 'unstable'
+              ? 'Reconnecting...'
+              : 'No Internet Connection'
+          }
+          messages={
+            networkState === 'restored' ? RESTORED_MESSAGES : OFFLINE_MESSAGES
+          }
+          isOffline={networkState === 'offline' || networkState === 'unstable'}
+          isRestored={networkState === 'restored'}
+          onRetry={
+            networkState === 'restored'
+              ? undefined
+              : () => {
+                  void verifyConnectivity();
+                }
+          }
+          retryLabel="Retry Connection"
+          onDismiss={
+            networkState === 'restored' ? undefined : dismissOfflineOverlay
+          }
+          dismissLabel="Continue Offline"
+        />
+      ) : !suppressFullscreen && activeFullscreenOp ? (
+        <UniversalStatusAnimation
+          key={`op-${activeFullscreenOp.key}`}
+          variant="fullscreen"
+          title={activeFullscreenOp.title}
+          messages={activeFullscreenOp.messages}
+          error={activeFullscreenOp.error}
+          onRetry={activeFullscreenOp.onRetry}
+          onDismiss={activeFullscreenOp.onDismiss}
+        />
+      ) : !suppressFullscreen && navGateActive ? (
+        /* Single Bigger Centered Left -> Right Pet Gate (waits 2s before opening target section) */
         <div
-          key={`pet-nav-${navPetFlightId}`}
-          aria-hidden="true"
+          key={`nav-gate-${navGateKey}`}
+          role="status"
+          aria-live="polite"
+          aria-label="Opening section"
           data-zv-nav-pet="true"
-          className="pointer-events-none fixed inset-x-0 top-[72px] sm:top-[82px] z-[140] px-2 sm:px-6 bg-transparent"
+          className="fixed inset-0 z-[150] flex items-center justify-center px-3 sm:px-6 bg-transparent"
         >
-          <div className="zv-pet-lane mx-auto max-w-5xl h-20 sm:h-24 md:h-28 flex items-center">
-            <div className="zv-pet-runner zv-pet-runner-once h-20 w-20 sm:h-24 sm:w-24 md:h-28 md:w-28">
+          <div className="zv-pet-lane mx-auto max-w-4xl h-40 sm:h-52 md:h-60 flex items-center">
+            <div className="zv-pet-runner zv-pet-runner-once h-40 w-40 sm:h-52 sm:w-52 md:h-60 md:w-60">
               <TransparentPetSprite
                 reducedMotion={prefersReduced}
                 className="h-full w-full"
@@ -70,50 +110,7 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
             </div>
           </div>
         </div>
-      )}
-
-      <AnimatePresence mode="wait">
-        {!suppressFullscreen && showNetworkModal ? (
-          <UniversalStatusAnimation
-            key={`network-${networkState}`}
-            variant="fullscreen"
-            title={
-              networkState === 'restored'
-                ? 'Connection Restored'
-                : networkState === 'unstable'
-                ? 'Reconnecting...'
-                : 'No Internet Connection'
-            }
-            messages={
-              networkState === 'restored' ? RESTORED_MESSAGES : OFFLINE_MESSAGES
-            }
-            isOffline={networkState === 'offline' || networkState === 'unstable'}
-            isRestored={networkState === 'restored'}
-            onRetry={
-              networkState === 'restored'
-                ? undefined
-                : () => {
-                    void verifyConnectivity();
-                  }
-            }
-            retryLabel="Retry Connection"
-            onDismiss={
-              networkState === 'restored' ? undefined : dismissOfflineOverlay
-            }
-            dismissLabel="Continue Offline"
-          />
-        ) : !suppressFullscreen && activeFullscreenOp ? (
-          <UniversalStatusAnimation
-            key={`op-${activeFullscreenOp.key}`}
-            variant="fullscreen"
-            title={activeFullscreenOp.title}
-            messages={activeFullscreenOp.messages}
-            error={activeFullscreenOp.error}
-            onRetry={activeFullscreenOp.onRetry}
-            onDismiss={activeFullscreenOp.onDismiss}
-          />
-        ) : null}
-      </AnimatePresence>
-    </>
+      ) : null}
+    </AnimatePresence>
   );
 };

@@ -269,7 +269,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
 
   const activeMessage = error || safeMessages[msgIndex % safeMessages.length];
 
-  // Inline transparent left-to-right status strip
+  // Inline status strip: compact static pet icon only (keeps Left->Right movement exclusively centered)
   if (variant === 'inline') {
     return (
       <motion.div
@@ -280,7 +280,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
         role="status"
         aria-live="polite"
         data-zv-status={variant}
-        className={`flex flex-col gap-2 rounded-2xl border px-4 py-3 bg-transparent transition-colors ${
+        className={`flex flex-wrap items-center gap-3.5 rounded-2xl border px-4 py-3 bg-transparent transition-colors ${
           error || isOffline
             ? 'border-amber-400/40 text-amber-800 dark:text-amber-100'
             : isRestored
@@ -288,58 +288,54 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
             : 'border-slate-900/12 dark:border-white/14 text-[var(--fg-primary)]'
         } ${className}`}
       >
-        <div className="zv-pet-lane h-16 sm:h-20 flex items-center">
-          <div className="zv-pet-runner zv-pet-runner-inline h-16 w-16 sm:h-20 sm:w-20">
-            <TransparentPetSprite
-              reducedMotion={prefersReduced}
-              className="h-full w-full"
-            />
-          </div>
+        <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0">
+          <TransparentPetSprite
+            reducedMotion={prefersReduced}
+            className="h-full w-full"
+          />
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2.5">
-          <div className="min-w-0 flex-1">
-            {title && (
-              <div className="flex items-center gap-1.5 text-xs font-bold tracking-tight">
-                {isOffline && <WifiOff className="h-3.5 w-3.5 text-amber-400 shrink-0" />}
-                {isRestored && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />}
-                {error && !isOffline && <AlertCircle className="h-3.5 w-3.5 text-rose-400 shrink-0" />}
-                <span className="truncate">{title}</span>
-              </div>
-            )}
-
-            <div className="mt-0.5 min-h-[1.25rem] overflow-hidden">
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={activeMessage}
-                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
-                  transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-                  className="text-xs font-medium opacity-85 leading-snug"
-                >
-                  {activeMessage}
-                </motion.p>
-              </AnimatePresence>
+        <div className="min-w-0 flex-1">
+          {title && (
+            <div className="flex items-center gap-1.5 text-xs font-bold tracking-tight">
+              {isOffline && <WifiOff className="h-3.5 w-3.5 text-amber-400 shrink-0" />}
+              {isRestored && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />}
+              {error && !isOffline && <AlertCircle className="h-3.5 w-3.5 text-rose-400 shrink-0" />}
+              <span className="truncate">{title}</span>
             </div>
-          </div>
-
-          {onRetry && (
-            <button
-              type="button"
-              onClick={onRetry}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-cyan-200 transition hover:bg-cyan-500/25 active:scale-95 touch-manipulation"
-            >
-              <RefreshCw className="h-3.5 w-3.5" />
-              <span>{retryLabel}</span>
-            </button>
           )}
+
+          <div className="mt-0.5 min-h-[1.25rem] overflow-hidden">
+            <AnimatePresence mode="wait">
+              <motion.p
+                key={activeMessage}
+                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="text-xs font-medium opacity-85 leading-snug"
+              >
+                {activeMessage}
+              </motion.p>
+            </AnimatePresence>
+          </div>
         </div>
+
+        {onRetry && (
+          <button
+            type="button"
+            onClick={onRetry}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-cyan-200 transition hover:bg-cyan-500/25 active:scale-95 touch-manipulation"
+          >
+            <RefreshCw className="h-3.5 w-3.5" />
+            <span>{retryLabel}</span>
+          </button>
+        )}
       </motion.div>
     );
   }
 
-  // Fullscreen transparent presentation (keeps Zenvora website background clearly visible)
+  // Fullscreen transparent presentation (centered in the middle of the webpage)
   return (
     <motion.div
       role="status"
@@ -350,7 +346,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: prefersReduced ? 0.14 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-0 z-[130] flex flex-col items-center justify-center px-3 sm:px-6 py-6 bg-transparent ${className}`}
+      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center px-3 sm:px-6 py-6 bg-transparent ${className}`}
     >
       {onDismiss && (
         <button
@@ -363,9 +359,9 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
         </button>
       )}
 
-      {/* Floating Left -> Right Pet Flight Track (2s loop) */}
-      <div className="zv-pet-lane mx-auto max-w-4xl h-32 sm:h-40 md:h-44 flex items-center">
-        <div className="zv-pet-runner zv-pet-runner-fullscreen h-32 w-32 sm:h-40 sm:w-40 md:h-44 md:w-44">
+      {/* Bigger Centered Pet Flight Track Left -> Right (2s) */}
+      <div className="zv-pet-lane mx-auto max-w-4xl h-40 sm:h-52 md:h-60 flex items-center">
+        <div className="zv-pet-runner zv-pet-runner-fullscreen h-40 w-40 sm:h-52 sm:w-52 md:h-60 md:w-60">
           <TransparentPetSprite
             reducedMotion={prefersReduced}
             className="h-full w-full"

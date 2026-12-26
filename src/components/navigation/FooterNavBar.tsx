@@ -242,9 +242,8 @@ export const FooterNavBar: React.FC<FooterNavBarProps> = ({ items, onItemNavigat
                 state={{ resetHomeAt: Date.now() }}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={(e) => {
-                  if (isActive) {
-                    e.preventDefault();
-                  }
+                  // Delay opening the target section until the centered 2s Left->Right pet flight finishes
+                  e.preventDefault();
                   onItemNavigate(to);
                 }}
                 style={{ WebkitTapHighlightColor: 'transparent' }}

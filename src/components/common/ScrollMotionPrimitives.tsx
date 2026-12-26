@@ -120,7 +120,7 @@ export const ScrollTypographyBand: React.FC = () => {
       <div className="space-y-1.5 sm:space-y-2">
         <motion.div
           style={prefersReduced ? undefined : { x: shiftLeft }}
-          className="flex whitespace-nowrap font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-[0.14em] text-[#e6ebf2]/[0.14]"
+          className="flex whitespace-nowrap font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-[0.14em] text-[#e6ebf2]/[0.14] will-change-transform"
         >
           <span className="pr-8">
             LANGUAGE MATRIX <span className="text-[#61dca3]/55">·</span> SMART PLANNER{' '}
@@ -137,7 +137,7 @@ export const ScrollTypographyBand: React.FC = () => {
 
         <motion.div
           style={prefersReduced ? undefined : { x: shiftRight }}
-          className="flex whitespace-nowrap font-mono-tech text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#61dca3]/60"
+          className="flex whitespace-nowrap font-mono-tech text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#61dca3]/60 will-change-transform"
         >
           <span className="pr-8">
             LEARN · ORGANIZE · GROW · PRIVATE CLOUD VAULT · 23 LANGUAGES · HD VOICE ·{' '}

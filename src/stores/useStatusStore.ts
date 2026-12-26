@@ -39,8 +39,7 @@ const OFFLINE_MESSAGES = [
 
 const RESTORED_MESSAGES = ['Connection restored!', 'Checking pending workspace sync...'];
 
-let navTimerId: number | null = null;
-let lastNavFlightAt = 0;
+let navGateTimerId: number | null = null;
 let restoredTimerId: number | null = null;
 let offlineProbeTimerId: number | null = null;
 let listenersBound = false;
@@ -64,7 +63,8 @@ function ensureOfflineProbe(verifyFn: () => Promise<boolean>, active: boolean) {
 
 interface StatusStoreState {
   operations: Record<string, StatusOperation>;
-  navPetFlightId: number;
+  navGateActive: boolean;
+  navGateKey: number;
   networkState: NetworkConnectivityState;
   networkMessage: string | null;
   networkIssueCount: number;
@@ -74,9 +74,8 @@ interface StatusStoreState {
   startOperation: (op: Omit<StatusOperation, 'startedAt'>) => void;
   updateOperation: (key: string, patch: Partial<Omit<StatusOperation, 'key'>>) => void;
   finishOperation: (key: string) => void;
-  triggerNavigationTransition: (toPath: string, customLabel?: string) => void;
-  triggerNavPetFlight: () => void;
-  dismissNavigationTransition: () => void;
+  runPetGateNavigation: (onComplete: () => void) => void;
+  cancelPetGateNavigation: () => void;
 
   setNetworkState: (state: NetworkConnectivityState, message?: string | null) => void;
   dismissOfflineOverlay: () => void;
@@ -136,7 +135,8 @@ const ROUTE_TRANSITION_META: Record<string, { title: string; messages: string[] 
 
 export const useStatusStore = create<StatusStoreState>((set, get) => ({
   operations: {},
-  navPetFlightId: 0,
+  navGateActive: false,
+  navGateKey: 0,
   networkState:
     typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'online',
   networkMessage:
@@ -178,35 +178,36 @@ export const useStatusStore = create<StatusStoreState>((set, get) => ({
       return { operations: next };
     }),
 
-  triggerNavPetFlight: () => {
-    const now = Date.now();
-    // Deduplicate back-to-back calls from click handler + route effect within 150ms
-    if (now - lastNavFlightAt < 150) return;
-    lastNavFlightAt = now;
-    if (navTimerId !== null && typeof window !== 'undefined') {
-      window.clearTimeout(navTimerId);
-      navTimerId = null;
+  runPetGateNavigation: (onComplete) => {
+    // Strictly single-instance: ignore duplicate triggers while the pet is already crossing
+    if (navGateTimerId !== null) return;
+
+    if (typeof window === 'undefined') {
+      onComplete();
+      return;
     }
-    set((s) => ({ navPetFlightId: s.navPetFlightId + 1 || 1 }));
-    if (typeof window !== 'undefined') {
-      navTimerId = window.setTimeout(() => {
-        navTimerId = null;
-        set({ navPetFlightId: 0 });
-      }, 2050);
-    }
+
+    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+    const durationMs = reduced ? 320 : 2000;
+
+    set((s) => ({
+      navGateActive: true,
+      navGateKey: s.navGateKey + 1,
+    }));
+
+    navGateTimerId = window.setTimeout(() => {
+      navGateTimerId = null;
+      set({ navGateActive: false });
+      onComplete();
+    }, durationMs);
   },
 
-  triggerNavigationTransition: () => {
-    // Non-blocking 2s left-to-right pet flight so navigation completes in <1s without delay
-    get().triggerNavPetFlight();
-  },
-
-  dismissNavigationTransition: () => {
-    if (navTimerId !== null && typeof window !== 'undefined') {
-      window.clearTimeout(navTimerId);
-      navTimerId = null;
+  cancelPetGateNavigation: () => {
+    if (navGateTimerId !== null && typeof window !== 'undefined') {
+      window.clearTimeout(navGateTimerId);
+      navGateTimerId = null;
     }
-    get().finishOperation('nav-transition');
+    set({ navGateActive: false });
   },
 
   setNetworkState: (networkState, networkMessage = null) => {

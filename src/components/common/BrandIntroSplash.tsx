@@ -37,18 +37,21 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
   const prefersReduced = Boolean(useReducedMotion());
   const [stage, setStage] = useState<SceneStage>('drop');
   const [burstSpread, setBurstSpread] = useState<number>(138);
+  const [isShortViewport, setIsShortViewport] = useState<boolean>(false);
   const onCompleteRef = useRef(onComplete);
   onCompleteRef.current = onComplete;
 
-  // Responsive burst radius so split orbs stay centered and never clip on 320px phones
+  // Responsive burst radius & drop travel so portrait (320px+) and landscape mobile never clip
   useEffect(() => {
-    const syncSpread = () => {
+    const syncViewport = () => {
       const vw = window.innerWidth || 390;
-      setBurstSpread(Math.round(Math.max(102, Math.min(168, vw * 0.33))));
+      const vh = window.innerHeight || 844;
+      setBurstSpread(Math.round(Math.max(96, Math.min(168, vw * 0.31))));
+      setIsShortViewport(vh < 500);
     };
-    syncSpread();
-    window.addEventListener('resize', syncSpread, { passive: true });
-    return () => window.removeEventListener('resize', syncSpread);
+    syncViewport();
+    window.addEventListener('resize', syncViewport, { passive: true });
+    return () => window.removeEventListener('resize', syncViewport);
   }, []);
 
   useEffect(() => {
@@ -81,8 +84,17 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
       window.setTimeout(() => onCompleteRef.current(), 3560),
     ];
 
+    const startedAt = Date.now();
+    const onVisibility = () => {
+      if (!document.hidden && Date.now() - startedAt > 3600) {
+        onCompleteRef.current();
+      }
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
     return () => {
       timers.forEach((id) => window.clearTimeout(id));
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, [visible, prefersReduced]);
 
@@ -113,7 +125,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
             opacity: 0,
             transition: { duration: prefersReduced ? 0.22 : 0.44, ease: EASE_OUT_EXPO },
           }}
-          className="fixed inset-0 z-[120] overflow-hidden select-none flex items-center justify-center px-4 sm:px-8"
+          className="fixed inset-0 h-dvh w-screen z-[120] overflow-hidden select-none flex items-center justify-center px-4 sm:px-8 pt-safe pb-safe"
           style={{
             background:
               'linear-gradient(155deg, #ffffff 0%, #f4f7fc 55%, #e9eef9 100%)',
@@ -149,18 +161,23 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
           />
 
           {/* Fixed-coordinate grid stage so concurrent entering/exiting scenes NEVER jump vertically */}
-          <div className="relative z-20 grid w-full max-w-2xl min-h-[240px] sm:min-h-[260px] place-items-center text-center">
+          <div className="relative z-20 grid w-full max-w-2xl min-h-[190px] sm:min-h-[250px] place-items-center text-center">
             <AnimatePresence mode="sync">
               {/* SCENE 1: Black Liquid Drop Falling Down -> Impact Squash */}
               {stage === 'drop' && !prefersReduced && (
                 <motion.div
                   key="scene-black-drop"
-                  initial={{ opacity: 0.35, y: -136, scaleX: 0.84, scaleY: 1.24 }}
+                  initial={{
+                    opacity: 0.35,
+                    y: isShortViewport ? -88 : -132,
+                    scaleX: 0.84,
+                    scaleY: 1.24,
+                  }}
                   animate={{
                     opacity: [0.65, 1, 1, 1],
-                    y: [-136, 0, 7, 0],
-                    scaleX: [0.84, 0.94, 1.3, 1.12],
-                    scaleY: [1.24, 1.1, 0.74, 0.9],
+                    y: [isShortViewport ? -88 : -132, 0, 7, 0],
+                    scaleX: [0.84, 0.94, 1.28, 1.1],
+                    scaleY: [1.24, 1.1, 0.76, 0.92],
                   }}
                   exit={{ opacity: 0, scale: 0.45, transition: { duration: 0.16, ease: 'easeIn' } }}
                   transition={{
@@ -172,7 +189,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                 >
                   <svg
                     viewBox="0 0 84 92"
-                    className="h-14 w-14 sm:h-16 sm:w-16 drop-shadow-[0_14px_22px_rgba(0,0,0,0.26)]"
+                    className="h-14 w-14 sm:h-16 sm:w-16"
                     aria-hidden="true"
                   >
                     <defs>
@@ -198,9 +215,13 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                   </svg>
                   <motion.div
                     initial={{ scaleX: 0.35, opacity: 0.1 }}
-                    animate={{ scaleX: [0.35, 0.9, 1.32], opacity: [0.1, 0.28, 0.38] }}
+                    animate={{ scaleX: [0.35, 0.9, 1.3], opacity: [0.1, 0.25, 0.34] }}
                     transition={{ duration: 0.5, ease: 'easeIn' }}
-                    className="-mt-1 h-2.5 w-14 rounded-full bg-black/30 blur-[3px]"
+                    className="-mt-1 h-2.5 w-14 rounded-full will-change-transform"
+                    style={{
+                      background:
+                        'radial-gradient(ellipse at center, rgba(3,4,10,0.42) 0%, transparent 72%)',
+                    }}
                   />
                 </motion.div>
               )}
@@ -275,13 +296,13 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                   transition={{ duration: 0.44, ease: EASE_OUT_EXPO }}
                   className="[grid-area:1/1] flex flex-col items-center will-change-transform"
                 >
-                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
-                    {/* ZENVORA 3-Ribbon Brand Logo with cross-browser fill-box centers */}
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-5">
+                    {/* ZENVORA 3-Ribbon Brand Logo animated as clean GPU-safe SVG layers (WebKit/Chrome/Firefox identical) */}
                     <motion.div
-                      initial={prefersReduced ? false : { scale: 0.72, rotate: -6, opacity: 0 }}
+                      initial={prefersReduced ? false : { scale: 0.72, rotate: -5, opacity: 0 }}
                       animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                      transition={{ duration: 0.46, ease: EASE_OUT_EXPO }}
-                      className="relative grid h-16 w-16 sm:h-20 sm:w-20 place-items-center overflow-hidden rounded-[24%] bg-[#060414] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.26)] will-change-transform"
+                      transition={{ duration: 0.44, ease: EASE_OUT_EXPO }}
+                      className="relative grid h-14 w-14 sm:h-20 sm:w-20 place-items-center overflow-hidden rounded-[24%] bg-[#060414] shadow-[0_14px_34px_-10px_rgba(15,23,42,0.28)] will-change-transform"
                     >
                       <svg viewBox="0 0 512 512" className="h-full w-full" aria-hidden="true">
                         <defs>
@@ -311,27 +332,24 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                         <motion.path
                           d="M 118 275 C 142 275 163 295 163 322 C 163 347 141 363 114 363 C 96 363 83 360 79 351 C 75 342 76 327 78 313 C 81 290 97 275 118 275 Z"
                           fill={`url(#${uid}-lock-purple)`}
-                          initial={prefersReduced ? false : { scale: 0.45, opacity: 0 }}
-                          animate={{ scale: 1, opacity: 1 }}
-                          transition={{ duration: 0.38, delay: 0.05, ease: EASE_OUT_EXPO }}
-                          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                          initial={prefersReduced ? false : { opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.34, delay: 0.04, ease: EASE_OUT_EXPO }}
                         />
                         <motion.path
                           d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
                           fill={`url(#${uid}-lock-pink)`}
-                          initial={prefersReduced ? false : { y: 22, scale: 0.78, opacity: 0 }}
-                          animate={{ y: 0, scale: 1, opacity: 1 }}
-                          transition={{ duration: 0.42, delay: 0.12, ease: EASE_OUT_EXPO }}
-                          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                          initial={prefersReduced ? false : { opacity: 0 }}
+                          animate={{ opacity: 1 }}
+                          transition={{ duration: 0.38, delay: 0.11, ease: EASE_OUT_EXPO }}
                         />
                         <g transform="translate(137, 0)">
                           <motion.path
                             d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
                             fill={`url(#${uid}-lock-blue)`}
-                            initial={prefersReduced ? false : { y: 22, scale: 0.78, opacity: 0 }}
-                            animate={{ y: 0, scale: 1, opacity: 1 }}
-                            transition={{ duration: 0.44, delay: 0.19, ease: EASE_OUT_EXPO }}
-                            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                            initial={prefersReduced ? false : { opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            transition={{ duration: 0.4, delay: 0.18, ease: EASE_OUT_EXPO }}
                           />
                         </g>
                       </svg>
@@ -340,10 +358,10 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                     {/* ZENVORA Wordmark (compositor-only GPU transform/opacity) + Signature Arc */}
                     <div className="flex flex-col items-center sm:items-start">
                       <div
-                        className="flex items-center justify-center font-medium tracking-[0.2em] text-[#0b1020]"
+                        className="flex items-center justify-center font-medium tracking-[0.14em] sm:tracking-[0.2em] text-[#0b1020]"
                         style={{
                           fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                          fontSize: 'clamp(1.75rem, 4.8vw, 3.25rem)',
+                          fontSize: 'clamp(1.42rem, 4.4vw, 3.25rem)',
                           lineHeight: 1.05,
                         }}
                       >
@@ -370,7 +388,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
 
                       <svg
                         viewBox="0 0 320 24"
-                        className="mt-1 h-4 w-48 sm:w-64 overflow-visible"
+                        className="mt-1 h-4 w-44 sm:w-64 overflow-visible"
                         aria-hidden="true"
                       >
                         <defs>
@@ -437,15 +455,15 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                   <motion.div
                     aria-hidden="true"
                     initial={{ opacity: 0, scale: 0.78 }}
-                    animate={{ opacity: [0.35, 0.8, 0.42], scale: [0.88, 1.28, 1.4] }}
+                    animate={{ opacity: [0.35, 0.8, 0.42], scale: [0.88, 1.24, 1.36] }}
                     transition={{ duration: 0.68, ease: 'easeOut' }}
-                    className="pointer-events-none absolute -inset-8 rounded-full blur-2xl"
+                    className="pointer-events-none absolute -inset-10 rounded-full will-change-transform"
                     style={{
                       background:
-                        'radial-gradient(circle, rgba(97, 220, 163, 0.36) 0%, rgba(6, 162, 246, 0.24) 45%, transparent 72%)',
+                        'radial-gradient(circle, rgba(97, 220, 163, 0.32) 0%, rgba(6, 162, 246, 0.18) 42%, transparent 70%)',
                     }}
                   />
-                  <div className="relative grid h-20 w-20 sm:h-24 sm:w-24 place-items-center overflow-hidden rounded-[26px] bg-[#060414] shadow-[0_24px_64px_-12px_rgba(97,220,163,0.45),0_0_0_1px_rgba(255,255,255,0.16)]">
+                  <div className="relative grid h-16 w-16 sm:h-24 sm:w-24 place-items-center overflow-hidden rounded-[24px] bg-[#060414] shadow-[0_24px_64px_-12px_rgba(97,220,163,0.45),0_0_0_1px_rgba(255,255,255,0.16)]">
                     <svg viewBox="0 0 512 512" className="h-full w-full" aria-hidden="true">
                       <defs>
                         <radialGradient id={`${uid}-cap-bg`} cx="50%" cy="48%" r="72%">
