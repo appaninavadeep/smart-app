@@ -1,6 +1,10 @@
 import React, { useEffect, useMemo } from 'react';
-import { AnimatePresence } from 'framer-motion';
-import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
+import { AnimatePresence, useReducedMotion } from 'framer-motion';
+import {
+  TransparentPetSprite,
+  UniversalStatusAnimation,
+  preloadPetVideo,
+} from '@/components/status/UniversalStatusAnimation';
 import {
   OFFLINE_MESSAGES,
   RESTORED_MESSAGES,
@@ -15,7 +19,9 @@ import {
 export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
   suppressFullscreen = false,
 }) => {
+  const prefersReduced = Boolean(useReducedMotion());
   const operations = useStatusStore((s) => s.operations);
+  const navPetFlightId = useStatusStore((s) => s.navPetFlightId);
   const networkState = useStatusStore((s) => s.networkState);
   const offlineOverlayDismissed = useStatusStore((s) => s.offlineOverlayDismissed);
   const initNetworkListeners = useStatusStore((s) => s.initNetworkListeners);
@@ -23,6 +29,7 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
   const dismissOfflineOverlay = useStatusStore((s) => s.dismissOfflineOverlay);
 
   useEffect(() => {
+    void preloadPetVideo();
     return initNetworkListeners();
   }, [initNetworkListeners]);
 
@@ -46,15 +53,24 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
 
   return (
     <>
-      {/* Hidden preloader keeps video decoded in browser cache even if internet disconnects later */}
-      <video
-        src="/media/status-bird.mp4"
-        preload="auto"
-        muted
-        playsInline
-        aria-hidden="true"
-        className="pointer-events-none fixed h-0 w-0 opacity-0"
-      />
+      {/* Non-blocking 2-second Left -> Right transparent pet runner during section transitions */}
+      {!suppressFullscreen && navPetFlightId > 0 && !showNetworkModal && !activeFullscreenOp && (
+        <div
+          key={`pet-nav-${navPetFlightId}`}
+          aria-hidden="true"
+          data-zv-nav-pet="true"
+          className="pointer-events-none fixed inset-x-0 top-[72px] sm:top-[82px] z-[80] px-2 sm:px-6 bg-transparent"
+        >
+          <div className="zv-pet-lane mx-auto max-w-5xl h-20 sm:h-24 md:h-28 flex items-center">
+            <div className="zv-pet-runner zv-pet-runner-once h-20 w-20 sm:h-24 sm:w-24 md:h-28 md:w-28">
+              <TransparentPetSprite
+                reducedMotion={prefersReduced}
+                className="h-full w-full"
+              />
+            </div>
+          </div>
+        </div>
+      )}
 
       <AnimatePresence mode="wait">
         {!suppressFullscreen && showNetworkModal ? (

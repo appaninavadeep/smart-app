@@ -63,6 +63,7 @@ function ensureOfflineProbe(verifyFn: () => Promise<boolean>, active: boolean) {
 
 interface StatusStoreState {
   operations: Record<string, StatusOperation>;
+  navPetFlightId: number;
   networkState: NetworkConnectivityState;
   networkMessage: string | null;
   networkIssueCount: number;
@@ -73,6 +74,7 @@ interface StatusStoreState {
   updateOperation: (key: string, patch: Partial<Omit<StatusOperation, 'key'>>) => void;
   finishOperation: (key: string) => void;
   triggerNavigationTransition: (toPath: string, customLabel?: string) => void;
+  triggerNavPetFlight: () => void;
   dismissNavigationTransition: () => void;
 
   setNetworkState: (state: NetworkConnectivityState, message?: string | null) => void;
@@ -133,6 +135,7 @@ const ROUTE_TRANSITION_META: Record<string, { title: string; messages: string[] 
 
 export const useStatusStore = create<StatusStoreState>((set, get) => ({
   operations: {},
+  navPetFlightId: 0,
   networkState:
     typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'online',
   networkMessage:
@@ -174,33 +177,23 @@ export const useStatusStore = create<StatusStoreState>((set, get) => ({
       return { operations: next };
     }),
 
-  triggerNavigationTransition: (toPath, customLabel) => {
+  triggerNavPetFlight: () => {
     if (navTimerId !== null && typeof window !== 'undefined') {
       window.clearTimeout(navTimerId);
       navTimerId = null;
     }
-
-    const baseRoute = `/${toPath.split('/').filter(Boolean)[0] ?? ''}`;
-    const meta = ROUTE_TRANSITION_META[baseRoute] ?? {
-      title: customLabel || 'Loading Section',
-      messages: ['Preparing your Zenvora workspace...', 'Almost there...'],
-    };
-
-    get().startOperation({
-      key: 'nav-transition',
-      mode: 'fullscreen',
-      category: 'navigation',
-      title: customLabel || meta.title,
-      messages: meta.messages,
-      onDismiss: () => get().dismissNavigationTransition(),
-    });
-
+    set((s) => ({ navPetFlightId: s.navPetFlightId + 1 || 1 }));
     if (typeof window !== 'undefined') {
       navTimerId = window.setTimeout(() => {
         navTimerId = null;
-        get().finishOperation('nav-transition');
-      }, 2000);
+        set({ navPetFlightId: 0 });
+      }, 2050);
     }
+  },
+
+  triggerNavigationTransition: () => {
+    // Non-blocking 2s left-to-right pet flight so navigation completes in <1s without delay
+    get().triggerNavPetFlight();
   },
 
   dismissNavigationTransition: () => {

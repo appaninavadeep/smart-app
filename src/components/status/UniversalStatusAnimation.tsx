@@ -5,17 +5,40 @@ import type { StatusMode } from '@/stores/useStatusStore';
 
 const VIDEO_ASSET_SRC = '/media/status-bird.mp4';
 
+// In-memory Blob cache so the pet plays at 0ms even while completely offline
+let cachedVideoObjectUrl: string | null = null;
+let videoPreloadPromise: Promise<string> | null = null;
+
+export function preloadPetVideo(): Promise<string> {
+  if (cachedVideoObjectUrl) return Promise.resolve(cachedVideoObjectUrl);
+  if (videoPreloadPromise) return videoPreloadPromise;
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') {
+    return Promise.resolve(VIDEO_ASSET_SRC);
+  }
+  videoPreloadPromise = fetch(VIDEO_ASSET_SRC)
+    .then((res) => (res.ok ? res.blob() : null))
+    .then((blob) => {
+      if (blob) {
+        cachedVideoObjectUrl = URL.createObjectURL(blob);
+        return cachedVideoObjectUrl;
+      }
+      return VIDEO_ASSET_SRC;
+    })
+    .catch(() => VIDEO_ASSET_SRC);
+  return videoPreloadPromise;
+}
+
 interface PetSpriteProps {
   className?: string;
   reducedMotion: boolean;
 }
 
 /**
- * Renders the Zenvora pet video with real-time WebGL chroma-keying so the pale
- * video backdrop becomes transparent and the live ZENVORA website background shows
- * cleanly through, while flipping orientation so the pet runs Left -> Right.
+ * Renders the Zenvora pet video via fast 2D Canvas chroma-keying so the pale
+ * video backdrop becomes 100% transparent over the live ZENVORA website background,
+ * mirrored horizontally so the frog rider & bird trot smoothly Left -> Right.
  */
-const TransparentPetSprite: React.FC<PetSpriteProps> = ({
+export const TransparentPetSprite: React.FC<PetSpriteProps> = ({
   className = '',
   reducedMotion,
 }) => {
@@ -25,128 +48,76 @@ const TransparentPetSprite: React.FC<PetSpriteProps> = ({
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
-    const gl = canvas.getContext('webgl', {
-      alpha: true,
-      premultipliedAlpha: false,
-      antialias: true,
-      powerPreference: 'low-power',
-    });
-
-    if (!gl) {
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) {
       setFallbackMode(true);
       return;
     }
 
-    const vsSource = `
-      attribute vec2 a_pos;
-      varying vec2 v_uv;
-      void main() {
-        gl_Position = vec4(a_pos, 0.0, 1.0);
-        // Flip X so pet faces RIGHT while moving left -> right
-        v_uv = vec2(1.0 - (a_pos.x * 0.5 + 0.5), 1.0 - (a_pos.y * 0.5 + 0.5));
-      }
-    `;
-
-    // Sample video background (pale blush/lavender ~ vec3(0.99, 0.91, 0.98)) and key it smoothly to alpha = 0
-    // while keeping warm belly feathers (lower blue channel) & saturated greens/browns opaque.
-    const fsSource = `
-      precision mediump float;
-      varying vec2 v_uv;
-      uniform sampler2D u_tex;
-      void main() {
-        vec4 c = texture2D(u_tex, v_uv);
-        // Distance from pale cool-pink video background; weight blue higher so warm cream feathers stay opaque
-        vec3 diff = (c.rgb - vec3(0.985, 0.912, 0.980)) * vec3(1.0, 1.15, 1.65);
-        float d = length(diff);
-        float isPaleNeutral = smoothstep(0.82, 0.92, min(c.r, c.b)) * (1.0 - smoothstep(0.08, 0.22, abs(c.r - c.b)));
-        float chromaAlpha = smoothstep(0.055, 0.145, d);
-        float alpha = mix(1.0, chromaAlpha, isPaleNeutral);
-        // Clean soft perimeter vignette to prevent any edge seams
-        vec2 edge = abs(v_uv - 0.5) * 2.0;
-        alpha *= 1.0 - smoothstep(0.86, 1.0, max(edge.x, edge.y));
-        gl_FragColor = vec4(c.rgb * alpha, alpha);
-      }
-    `;
-
-    const compile = (type: number, src: string) => {
-      const sh = gl.createShader(type);
-      if (!sh) return null;
-      gl.shaderSource(sh, src);
-      gl.compileShader(sh);
-      if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-        gl.deleteShader(sh);
-        return null;
-      }
-      return sh;
-    };
-
-    const vs = compile(gl.VERTEX_SHADER, vsSource);
-    const fs = compile(gl.FRAGMENT_SHADER, fsSource);
-    const prog = gl.createProgram();
-    if (!vs || !fs || !prog) {
-      setFallbackMode(true);
-      return;
-    }
-    gl.attachShader(prog, vs);
-    gl.attachShader(prog, fs);
-    gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-      setFallbackMode(true);
-      return;
-    }
-
-    const buf = gl.createBuffer();
-    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-    gl.bufferData(
-      gl.ARRAY_BUFFER,
-      new Float32Array([-1, -1, 1, -1, -1, 1, -1, 1, 1, -1, 1, 1]),
-      gl.STATIC_DRAW
-    );
-
-    const locPos = gl.getAttribLocation(prog, 'a_pos');
-    const tex = gl.createTexture();
-    gl.bindTexture(gl.TEXTURE_2D, tex);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
-
+    let disposed = false;
+    let rafId = 0;
     const video = document.createElement('video');
-    video.src = VIDEO_ASSET_SRC;
     video.muted = true;
     video.loop = !reducedMotion;
     video.playsInline = true;
     video.preload = 'auto';
 
-    let disposed = false;
-    let rafId = 0;
-
-    const drawFrame = () => {
+    const drawKeyedFrame = () => {
       if (disposed || video.readyState < 2) return;
-      const vw = video.videoWidth || 320;
-      const vh = video.videoHeight || 320;
-      if (canvas.width !== vw || canvas.height !== vh) {
-        canvas.width = vw;
-        canvas.height = vh;
+      const vw = video.videoWidth || 450;
+      const vh = video.videoHeight || 394;
+      // Keep canvas crisp & light (~240px wide) for ultra-fast <1ms mobile chroma-key
+      const targetW = Math.min(260, vw);
+      const targetH = Math.max(1, Math.round((vh / vw) * targetW));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
       }
-      gl.viewport(0, 0, canvas.width, canvas.height);
-      gl.clearColor(0, 0, 0, 0);
-      gl.clear(gl.COLOR_BUFFER_BIT);
-      gl.enable(gl.BLEND);
-      gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(prog);
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.enableVertexAttribArray(locPos);
-      gl.vertexAttribPointer(locPos, 2, gl.FLOAT, false, 0, 0);
-      gl.bindTexture(gl.TEXTURE_2D, tex);
-      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, video);
-      gl.drawArrays(gl.TRIANGLES, 0, 6);
+
+      ctx.save();
+      ctx.clearRect(0, 0, targetW, targetH);
+      // Mirror horizontally so the frog & turkey face RIGHT while moving Left -> Right
+      ctx.translate(targetW, 0);
+      ctx.scale(-1, 1);
+      ctx.drawImage(video, 0, 0, targetW, targetH);
+      ctx.restore();
+
+      try {
+        const frame = ctx.getImageData(0, 0, targetW, targetH);
+        const px = frame.data;
+        // Sample background color dynamically from top-left pixel (4, 4)
+        const sampleOffset = (4 * targetW + 4) * 4;
+        const bgR = px[sampleOffset] ?? 252;
+        const bgG = px[sampleOffset + 1] ?? 232;
+        const bgB = px[sampleOffset + 2] ?? 250;
+
+        // Only chroma-key when corner pixel actually represents the bright video background
+        if (bgR > 195 && bgG > 180 && bgB > 195) {
+          for (let i = 0; i < px.length; i += 4) {
+            const r = px[i];
+            const g = px[i + 1];
+            const b = px[i + 2];
+            // Weighted color difference preserves pure white frog eyes/collar & warm belly feathers
+            const diff =
+              Math.abs(r - bgR) +
+              Math.abs(g - bgG) * 1.45 +
+              Math.abs(b - bgB) * 1.35;
+            if (diff < 28) {
+              px[i + 3] = 0;
+            } else if (diff < 52) {
+              px[i + 3] = Math.round(((diff - 28) / 24) * 255);
+            }
+          }
+          ctx.putImageData(frame, 0, 0);
+        }
+      } catch {
+        // Ignore readback failures
+      }
     };
 
     const tick = () => {
       if (disposed) return;
-      drawFrame();
+      drawKeyedFrame();
       if (!reducedMotion) {
         rafId = window.requestAnimationFrame(tick);
       }
@@ -154,36 +125,49 @@ const TransparentPetSprite: React.FC<PetSpriteProps> = ({
 
     const onReady = () => {
       if (disposed) return;
-      if (reducedMotion) {
-        drawFrame();
-      } else {
+      drawKeyedFrame();
+      if (!reducedMotion) {
         void video.play().catch(() => undefined);
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
+    const tryStart = () => {
+      if (disposed || video.readyState < 2) return;
+      onReady();
+    };
+
     video.addEventListener('loadeddata', onReady);
-    if (video.readyState >= 2) onReady();
+    video.addEventListener('canplay', tryStart);
+
+    if (cachedVideoObjectUrl) {
+      video.src = cachedVideoObjectUrl;
+      video.load();
+      tryStart();
+    } else {
+      void preloadPetVideo().then((src) => {
+        if (disposed) return;
+        video.src = src;
+        video.load();
+        tryStart();
+      });
+    }
 
     return () => {
       disposed = true;
       if (rafId) window.cancelAnimationFrame(rafId);
       video.removeEventListener('loadeddata', onReady);
+      video.removeEventListener('canplay', tryStart);
       video.pause();
       video.removeAttribute('src');
       video.load();
-      gl.deleteTexture(tex);
-      gl.deleteBuffer(buf);
-      gl.deleteProgram(prog);
-      gl.deleteShader(vs);
-      gl.deleteShader(fs);
     };
   }, [reducedMotion]);
 
   if (fallbackMode) {
     return (
       <video
-        src={VIDEO_ASSET_SRC}
+        src={cachedVideoObjectUrl || VIDEO_ASSET_SRC}
         autoPlay={!reducedMotion}
         loop
         muted
@@ -205,7 +189,7 @@ const TransparentPetSprite: React.FC<PetSpriteProps> = ({
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className={`object-contain pointer-events-none select-none drop-shadow-[0_12px_24px_rgba(0,0,0,0.28)] ${className}`}
+      className={`object-contain pointer-events-none select-none drop-shadow-[0_10px_22px_rgba(0,0,0,0.28)] ${className}`}
     />
   );
 };
@@ -226,15 +210,14 @@ interface UniversalStatusAnimationProps {
 }
 
 /**
- * Zenvora Universal Animated Status Indicator reusing the cute bird/leaf video asset.
- * Adapts across `fullscreen`, `inline`, and `button` modes while preserving Zenvora's
- * light/dark theme tokens and `prefers-reduced-motion` accessibility.
+ * Zenvora Universal Animated Status Indicator reusing the cute bird/frog video asset.
+ * Keeps the website background 100% visible behind the left-to-right animated pet.
  */
 export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> = ({
   variant = 'inline',
   title,
   messages,
-  cycleMs = 2100,
+  cycleMs = 2000,
   error = null,
   isOffline = false,
   isRestored = false,
@@ -270,7 +253,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
           <span className="m-auto h-2 w-2 rounded-full bg-[#61dca3]" />
         ) : (
           <video
-            src={VIDEO_ASSET_SRC}
+            src={cachedVideoObjectUrl || VIDEO_ASSET_SRC}
             autoPlay
             loop
             muted
@@ -286,7 +269,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
 
   const activeMessage = error || safeMessages[msgIndex % safeMessages.length];
 
-  // Inline compact floating status (background remains transparent/integrated)
+  // Inline transparent left-to-right status strip
   if (variant === 'inline') {
     return (
       <motion.div
@@ -305,9 +288,8 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
             : 'border-slate-900/12 dark:border-white/14 text-[var(--fg-primary)]'
         } ${className}`}
       >
-        {/* Left -> Right transparent pet lane */}
-        <div className="zv-pet-lane h-14 sm:h-16 flex items-center">
-          <div className="zv-pet-runner zv-pet-runner-inline h-14 w-14 sm:h-16 sm:w-16">
+        <div className="zv-pet-lane h-16 sm:h-20 flex items-center">
+          <div className="zv-pet-runner zv-pet-runner-inline h-16 w-16 sm:h-20 sm:w-20">
             <TransparentPetSprite
               reducedMotion={prefersReduced}
               className="h-full w-full"
@@ -367,7 +349,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: prefersReduced ? 0.14 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+      transition={{ duration: prefersReduced ? 0.14 : 0.2, ease: [0.22, 1, 0.36, 1] }}
       className={`fixed inset-0 z-[130] flex flex-col items-center justify-center px-3 sm:px-6 py-6 bg-transparent ${className}`}
     >
       {onDismiss && (
@@ -375,15 +357,15 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
           type="button"
           onClick={onDismiss}
           aria-label={dismissLabel}
-          className="fixed right-4 top-4 sm:right-6 sm:top-6 z-20 grid h-9 w-9 place-items-center rounded-full border border-slate-900/15 dark:border-white/20 bg-white/70 dark:bg-[#070c14]/55 text-slate-700 dark:text-slate-200 transition hover:scale-105 touch-manipulation"
+          className="fixed right-4 top-4 sm:right-6 sm:top-6 z-20 grid h-9 w-9 place-items-center rounded-full border border-slate-900/15 dark:border-white/20 bg-white/75 dark:bg-[#070c14]/65 text-slate-700 dark:text-slate-200 transition hover:scale-105 touch-manipulation"
         >
           <X className="h-4 w-4" />
         </button>
       )}
 
-      {/* Floating Left -> Right Pet Flight Track over transparent website background */}
-      <div className="zv-pet-lane mx-auto max-w-4xl h-28 sm:h-36 md:h-40 flex items-center">
-        <div className="zv-pet-runner zv-pet-runner-fullscreen h-28 w-28 sm:h-36 sm:w-36 md:h-40 md:w-40">
+      {/* Floating Left -> Right Pet Flight Track (2s loop) */}
+      <div className="zv-pet-lane mx-auto max-w-4xl h-32 sm:h-40 md:h-44 flex items-center">
+        <div className="zv-pet-runner zv-pet-runner-fullscreen h-32 w-32 sm:h-40 sm:w-40 md:h-44 md:w-44">
           <TransparentPetSprite
             reducedMotion={prefersReduced}
             className="h-full w-full"
@@ -391,8 +373,8 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
         </div>
       </div>
 
-      {/* Lightweight Transparent Caption & Actions (keeps >90% of viewport completely clear) */}
-      <div className="mt-3 flex max-w-md flex-col items-center rounded-2xl border border-white/12 bg-[#070c14]/52 px-5 py-3 text-center shadow-lg">
+      {/* Lightweight Translucent Caption Strip */}
+      <div className="mt-3 flex max-w-md flex-col items-center rounded-2xl border border-white/12 bg-[#070c14]/55 px-5 py-3 text-center shadow-lg">
         {(isOffline || isRestored || error) && (
           <div
             className={`mb-2 inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-semibold tracking-wide ${
@@ -433,7 +415,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
               initial={prefersReduced ? { opacity: 1 } : { opacity: 0, y: 5 }}
               animate={{ opacity: 1, y: 0 }}
               exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -5 }}
-              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="text-xs sm:text-sm font-medium text-slate-200 leading-relaxed"
             >
               {activeMessage}

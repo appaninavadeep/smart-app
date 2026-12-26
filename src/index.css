@@ -869,7 +869,7 @@ dialog::backdrop {
   color: #0f1b31;
 }
 
-/* ZENVORA Transparent Left-to-Right Pet Flight Track (GPU Compositor Only) */
+/* ZENVORA Transparent Left-to-Right Pet Flight Track (GPU Compositor Only, 2s Glide) */
 .zv-pet-lane {
   container-type: inline-size;
   overflow: hidden;
@@ -884,35 +884,38 @@ dialog::backdrop {
 
 @media (prefers-reduced-motion: no-preference) {
   .zv-pet-runner-fullscreen {
-    animation: zv-pet-ltr 4.8s cubic-bezier(0.32, 0.04, 0.68, 0.96) infinite;
+    animation: zv-pet-ltr 2s cubic-bezier(0.28, 0.04, 0.72, 0.96) infinite;
+  }
+  .zv-pet-runner-once {
+    animation: zv-pet-ltr 2s cubic-bezier(0.28, 0.04, 0.72, 0.96) 1 forwards;
   }
   .zv-pet-runner-inline {
-    animation: zv-pet-ltr-inline 3.8s cubic-bezier(0.32, 0.04, 0.68, 0.96) infinite;
+    animation: zv-pet-ltr-inline 2s cubic-bezier(0.28, 0.04, 0.72, 0.96) infinite;
   }
 }
 
 @keyframes zv-pet-ltr {
   0% {
-    transform: translate3d(0px, 6px, 0) scale(0.92);
+    transform: translate3d(0px, 4px, 0) scale(0.92);
     opacity: 0;
   }
-  10% {
+  8% {
     transform: translate3d(calc((100cqi - 100%) * 0.08), -3px, 0) scale(1);
     opacity: 1;
   }
   30% {
-    transform: translate3d(calc((100cqi - 100%) * 0.3), 4px, 0) scale(1.01);
+    transform: translate3d(calc((100cqi - 100%) * 0.3), 4px, 0) scale(1.02);
     opacity: 1;
   }
   55% {
-    transform: translate3d(calc((100cqi - 100%) * 0.56), -4px, 0) scale(1.02);
+    transform: translate3d(calc((100cqi - 100%) * 0.56), -4px, 0) scale(1.03);
     opacity: 1;
   }
-  80% {
-    transform: translate3d(calc((100cqi - 100%) * 0.82), 3px, 0) scale(1);
+  82% {
+    transform: translate3d(calc((100cqi - 100%) * 0.84), 3px, 0) scale(1);
     opacity: 1;
   }
-  91% {
+  92% {
     transform: translate3d(calc((100cqi - 100%) * 0.93), -2px, 0) scale(0.98);
     opacity: 1;
   }
