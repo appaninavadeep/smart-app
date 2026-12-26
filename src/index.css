@@ -264,7 +264,7 @@ textarea:focus-visible {
 /* Unified Editorial Module Surface Utilities (Forest Green + Champagne Cream) */
 .theme-language {
   position: relative;
-  background-color: var(--lm-bg);
+  background-color: transparent;
   color: var(--lm-text);
   isolation: isolate;
 }
