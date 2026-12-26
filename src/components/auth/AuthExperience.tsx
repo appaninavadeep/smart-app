@@ -119,7 +119,9 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
   ]);
   const [notifPref, setNotifPref] = useState(true);
 
-  const from = (location.state as { from?: string } | null)?.from || '/planner';
+  const locState = location.state as { from?: string; allowAuthSwitch?: boolean } | null;
+  const from = locState?.from || '/planner';
+  const allowAuthSwitch = Boolean(locState?.allowAuthSwitch);
 
   useEffect(() => {
     setAuthMode(initialMode);
@@ -130,11 +132,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
   }, [initialMode]);
 
   useEffect(() => {
-    if (skipAutoRedirectRef.current) return;
+    if (skipAutoRedirectRef.current || allowAuthSwitch) return;
     if (authInitialized && user) {
       navigate(from, { replace: true });
     }
-  }, [authInitialized, user, from, navigate]);
+  }, [authInitialized, user, from, navigate, allowAuthSwitch]);
 
   useEffect(() => {
     const errMsg = extractOAuthErrorFromUrl();

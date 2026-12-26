@@ -295,10 +295,10 @@ export const LandingPage: React.FC = () => {
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => navigate(user ? '/planner' : '/login')}
+              onClick={() => navigate('/login', { state: { allowAuthSwitch: true } })}
               className="slh-mobile-target rounded-lg border border-[#e6ebf2]/20 px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-semibold text-[#e6ebf2] transition hover:border-[#e6ebf2]/40 hover:bg-[#e6ebf2]/5"
             >
-              {user ? 'Open Planner' : 'Sign In'}
+              Sign In
             </button>
             {!user && (
               <button
@@ -425,15 +425,15 @@ export const LandingPage: React.FC = () => {
               >
                 <span className="inline-flex items-center gap-2">
                   <Sparkles className="h-4 w-4 text-[#61dca3]" />
-                  {user ? 'Open Planner' : 'Get Started Free'}
+                  Get Started Free
                 </span>
               </SoapBubbleButton>
               <SoapBubbleButton
-                onClick={() => navigate(user ? '/language' : '/login')}
+                onClick={() => navigate('/login', { state: { allowAuthSwitch: true } })}
                 className="h-12 px-6 text-xs sm:text-sm font-semibold text-[#e6ebf2]"
               >
                 <span className="inline-flex items-center gap-2">
-                  {user ? 'Language Matrix' : 'Sign In'} <ArrowRight className="h-4 w-4" />
+                  Sign In <ArrowRight className="h-4 w-4" />
                 </span>
               </SoapBubbleButton>
             </SoapBubbleMaterial>
@@ -609,10 +609,10 @@ export const LandingPage: React.FC = () => {
             </button>
             <button
               type="button"
-              onClick={() => navigate(user ? '/planner' : '/login')}
+              onClick={() => navigate('/login', { state: { allowAuthSwitch: true } })}
               className="rounded-lg border border-[#e6ebf2]/20 px-6 py-3 text-sm font-semibold text-[#e6ebf2] transition hover:bg-[#e6ebf2]/[0.06]"
             >
-              {user ? 'Open Workspace' : 'Sign In'}
+              Sign In
             </button>
           </div>
         </div>
