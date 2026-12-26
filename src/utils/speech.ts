@@ -457,6 +457,40 @@ function speakWithNativeBrowser(
   return { ok: true, mode: 'native', voiceName: match.voice?.name };
 }
 
+// Dedicated win-fanfare audio player (never interrupts or gets cancelled by lesson TTS)
+let winAudioEl: HTMLAudioElement | null = null;
+
+export function preloadLevelWinSound(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!winAudioEl) {
+      winAudioEl = new Audio('/sounds/level-win.mp3');
+      winAudioEl.preload = 'auto';
+      winAudioEl.volume = 0.85;
+    }
+  } catch {
+    // ignore audio init error
+  }
+}
+
+export function playLevelWinSound(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!winAudioEl) {
+      winAudioEl = new Audio('/sounds/level-win.mp3');
+      winAudioEl.preload = 'auto';
+      winAudioEl.volume = 0.85;
+    }
+    winAudioEl.currentTime = 0;
+    void winAudioEl.play().catch(() => {
+      // Fallback chime if browser media playback unavailable
+      playAudioBeep(784, 140);
+    });
+  } catch {
+    playAudioBeep(784, 140);
+  }
+}
+
 export function testAudioOutput(): SpeechResult {
   playAudioBeep(660, 130);
   return speakText('Sound is working! Native language pronunciation is enabled.', 'en', 0.95);

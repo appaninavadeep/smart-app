@@ -64,7 +64,7 @@ import {
   type LanguageCode,
   type VocabEntry,
 } from '@/types';
-import { prefetchLessonSpeech, speakText } from '@/utils/speech';
+import { playLevelWinSound, prefetchLessonSpeech, preloadLevelWinSound, speakText } from '@/utils/speech';
 import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { JellyfishPet } from '@/components/language/JellyfishPet';
@@ -305,6 +305,7 @@ export const Language: React.FC = () => {
       });
     }
     if (itemsToWarm.length > 0) prefetchLessonSpeech(itemsToWarm);
+    if (activeLesson && !activeLesson.finished) preloadLevelWinSound();
   }, [activeLesson?.index, activeLesson?.finished, section, selectedWord?.id]);
 
   const showNotice = (msg: string, durationMs = 5000) => {
@@ -626,6 +627,7 @@ export const Language: React.FC = () => {
                   unitTopic={unit.topic}
                   overallUnitPct={overallUnitPct}
                   stagesCleared={STAGES_PER_UNIT}
+                  onReplaySound={playLevelWinSound}
                 />
               ) : (
                 <StageCompletePet
@@ -636,6 +638,7 @@ export const Language: React.FC = () => {
                   totalQuestions={Math.max(1, totalMcq)}
                   spokenCount={spokenCount}
                   scorePct={scorePct}
+                  onReplaySound={playLevelWinSound}
                 />
               )}
 
@@ -688,6 +691,7 @@ export const Language: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
+                      playLevelWinSound();
                       setActiveLesson(null);
                       setUnitTransition({
                         completedUnit: unit,
@@ -756,6 +760,7 @@ export const Language: React.FC = () => {
         );
 
         completeLearningLevel(unit.unit, finalScorePct, stage.isQuizStage ? unit.xpBonus : 25);
+        playLevelWinSound();
         if (stage.isQuizStage) {
           recordQuizResult({
             quiz_type: 'daily_test',

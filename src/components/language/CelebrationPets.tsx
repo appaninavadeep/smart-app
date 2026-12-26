@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { Volume2 } from 'lucide-react';
 
 export type PerformanceTier = 'flawless' | 'great' | 'good' | 'practice';
 
@@ -18,6 +19,7 @@ interface StageCompletePetProps {
   totalQuestions: number;
   spokenCount: number;
   scorePct: number;
+  onReplaySound?: () => void;
 }
 
 /**
@@ -33,8 +35,10 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
   totalQuestions,
   spokenCount,
   scorePct,
+  onReplaySound,
 }) => {
   const prefersReduced = useReducedMotion();
+  const [pulseHop, setPulseHop] = useState(false);
   const effectivePct = isQuizStage
     ? scorePct
     : Math.min(100, 70 + Math.min(30, spokenCount * 6));
@@ -124,16 +128,31 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
           />
         )}
 
-        <motion.div
+        <motion.button
+          type="button"
+          onClick={() => {
+            if (!prefersReduced) {
+              setPulseHop(true);
+              window.setTimeout(() => setPulseHop(false), 550);
+            }
+            onReplaySound?.();
+          }}
+          aria-label="Replay celebration animation and sound"
           animate={
             prefersReduced
               ? undefined
+              : pulseHop
+              ? { y: [0, -22, 0], scale: [1, 1.14, 0.96, 1], rotate: [-6, 6, 0] }
               : tier === 'flawless'
               ? { y: [0, -14, 0], rotate: [-2, 2, -2], scale: [1, 1.05, 1] }
               : { y: [0, -8, 0], scale: [1, 1.02, 1] }
           }
-          transition={{ duration: tier === 'flawless' ? 1.4 : 2.1, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative z-10"
+          transition={
+            pulseHop
+              ? { duration: 0.5, ease: 'easeOut' }
+              : { duration: tier === 'flawless' ? 1.4 : 2.1, repeat: Infinity, ease: 'easeInOut' }
+          }
+          className="relative z-10 cursor-pointer rounded-full focus-visible:outline-none"
         >
           <svg
             viewBox="0 0 180 170"
@@ -264,15 +283,33 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
               transition={{ duration: 0.7, repeat: Infinity }}
             />
           </svg>
-        </motion.div>
+        </motion.button>
       </div>
 
-      <span
-        className="rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
-        style={{ backgroundColor: `${reactionCopy.accent}24`, color: reactionCopy.accent }}
-      >
-        {reactionCopy.badge}
-      </span>
+      <div className="inline-flex items-center gap-2">
+        <span
+          className="rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
+          style={{ backgroundColor: `${reactionCopy.accent}24`, color: reactionCopy.accent }}
+        >
+          {reactionCopy.badge}
+        </span>
+        {onReplaySound && (
+          <button
+            type="button"
+            onClick={() => {
+              if (!prefersReduced) {
+                setPulseHop(true);
+                window.setTimeout(() => setPulseHop(false), 550);
+              }
+              onReplaySound();
+            }}
+            aria-label="Replay Win Sound"
+            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold text-white/85 hover:bg-white/15"
+          >
+            <Volume2 className="h-3 w-3 text-[#58cc02]" /> Win Sound
+          </button>
+        )}
+      </div>
       <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
         {reactionCopy.headline}
       </h1>
@@ -288,6 +325,7 @@ interface UnitGrandPetProps {
   unitTopic: string;
   overallUnitPct: number;
   stagesCleared: number;
+  onReplaySound?: () => void;
 }
 
 /**
@@ -299,8 +337,10 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
   unitTopic,
   overallUnitPct,
   stagesCleared,
+  onReplaySound,
 }) => {
   const prefersReduced = useReducedMotion();
+  const [foxHop, setFoxHop] = useState(false);
   const tier = getPerformanceTier(overallUnitPct);
 
   const unitSpeech = (() => {
@@ -340,14 +380,29 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
           />
         )}
 
-        <motion.div
+        <motion.button
+          type="button"
+          onClick={() => {
+            if (!prefersReduced) {
+              setFoxHop(true);
+              window.setTimeout(() => setFoxHop(false), 560);
+            }
+            onReplaySound?.();
+          }}
+          aria-label="Replay unit victory animation and sound"
           animate={
             prefersReduced
               ? undefined
+              : foxHop
+              ? { y: [0, -22, 0], scale: [1, 1.14, 0.96, 1], rotate: [-5, 5, 0] }
               : { y: [0, -8, 0], scale: [1, 1.03, 1] }
           }
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          className="relative z-10"
+          transition={
+            foxHop
+              ? { duration: 0.5, ease: 'easeOut' }
+              : { duration: 2.2, repeat: Infinity, ease: 'easeInOut' }
+          }
+          className="relative z-10 cursor-pointer rounded-full focus-visible:outline-none"
         >
           <svg
             viewBox="0 0 200 185"
@@ -436,15 +491,33 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
               strokeLinecap="round"
             />
           </svg>
-        </motion.div>
+        </motion.button>
       </div>
 
-      <span
-        className="rounded-full px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
-        style={{ backgroundColor: `${unitSpeech.accent}24`, color: unitSpeech.accent }}
-      >
-        {unitSpeech.rank}
-      </span>
+      <div className="inline-flex items-center gap-2">
+        <span
+          className="rounded-full px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
+          style={{ backgroundColor: `${unitSpeech.accent}24`, color: unitSpeech.accent }}
+        >
+          {unitSpeech.rank}
+        </span>
+        {onReplaySound && (
+          <button
+            type="button"
+            onClick={() => {
+              if (!prefersReduced) {
+                setFoxHop(true);
+                window.setTimeout(() => setFoxHop(false), 560);
+              }
+              onReplaySound();
+            }}
+            aria-label="Replay Win Sound"
+            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold text-white/85 hover:bg-white/15"
+          >
+            <Volume2 className="h-3 w-3 text-[#ffc800]" /> Win Sound
+          </button>
+        )}
+      </div>
       <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
         {unitSpeech.title}
       </h1>
