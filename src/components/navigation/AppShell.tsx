@@ -19,6 +19,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
+import { FullscreenMenu } from '@/components/navigation/FullscreenMenu';
 import {
   SoapBubbleButton,
   SoapBubbleIconButton,
@@ -72,11 +73,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
       {/* Persistent Top Soap Bubble Navigation */}
       <header className="fixed inset-x-0 top-0 z-40 pt-safe">
         <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
-          <SoapBubbleSurface
-            radius={9999}
-            interactive={0.35}
-            className="flex items-center gap-2 px-3 py-1.5"
-          >
+          <div className="flex items-center gap-2">
+            <FullscreenMenu
+              buttonClassName="slh-mobile-target relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-900/15 dark:border-white/15 bg-white/60 dark:bg-[#0f1b31]/80 text-slate-800 dark:text-white transition hover:border-cyan-400/60 hover:text-cyan-400"
+            />
+            <SoapBubbleSurface
+              radius={9999}
+              interactive={0.35}
+              className="flex items-center gap-2 px-3 py-1.5"
+            >
             <Link to="/" className="relative z-10 flex items-center gap-2 min-h-[32px]">
               <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-md" />
               <span className="font-display text-xs sm:text-sm font-bold tracking-wide text-[var(--fg-primary)]">
@@ -87,6 +92,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               </span>
             </Link>
           </SoapBubbleSurface>
+          </div>
 
           {/* Desktop Center Nav */}
           <SoapBubbleSurface

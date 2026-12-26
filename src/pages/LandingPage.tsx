@@ -10,13 +10,12 @@ import {
   FolderLock,
   Globe2,
   Infinity as InfinityIcon,
-  Menu,
   Sparkles,
   User,
-  X,
 } from 'lucide-react';
 import { HeroBackground } from '@/components/common/HeroBackground';
 import { DecryptedText } from '@/components/common/DecryptedText';
+import { FullscreenMenu } from '@/components/navigation/FullscreenMenu';
 import {
   SoapBubbleButton,
   SoapBubbleMaterial,
@@ -161,7 +160,6 @@ export const LandingPage: React.FC = () => {
   const heroRef = useRef<HTMLDivElement | null>(null);
   const textZoneRef = useRef<HTMLDivElement | null>(null);
   const [activeGreeting, setActiveGreeting] = useState(0);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   // Synchronized multilingual hover/tap state for "Smart Life" heading
   const [isCycling, setIsCycling] = useState(false);
@@ -311,61 +309,11 @@ export const LandingPage: React.FC = () => {
                 Get Started <ArrowRight className="h-3.5 w-3.5" />
               </button>
             )}
-            <button
-              type="button"
-              aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileMenuOpen}
-              aria-controls="landing-mobile-nav"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#e6ebf2]/20 text-[#e6ebf2] hover:bg-[#e6ebf2]/10"
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+            <FullscreenMenu
+              buttonClassName="slh-mobile-target relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#e6ebf2]/20 bg-[#070c14]/75 text-[#e6ebf2] transition hover:border-[#61dca3]/60 hover:text-[#61dca3]"
+            />
           </div>
         </div>
-
-        {/* Mobile Navigation Panel */}
-        {mobileMenuOpen && (
-          <nav
-            id="landing-mobile-nav"
-            aria-label="Mobile landing navigation"
-            className="md:hidden border-t border-[#e6ebf2]/10 bg-[#070c14]/98 px-4 py-3 space-y-1"
-          >
-            <a
-              href="#features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#e6ebf2]/85 hover:bg-[#e6ebf2]/8"
-            >
-              Features
-            </a>
-            <a
-              href="#languages"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#e6ebf2]/85 hover:bg-[#e6ebf2]/8"
-            >
-              Languages
-            </a>
-            <a
-              href="#workflow"
-              onClick={() => setMobileMenuOpen(false)}
-              className="flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium text-[#e6ebf2]/85 hover:bg-[#e6ebf2]/8"
-            >
-              How It Works
-            </a>
-            {!user && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  openRoute('/planner');
-                }}
-                className="mt-2 flex w-full min-h-[44px] items-center justify-center gap-2 rounded-lg bg-[#61dca3] px-4 py-2.5 text-sm font-bold text-[#070c14]"
-              >
-                Get Started Free <ArrowRight className="h-4 w-4" />
-              </button>
-            )}
-          </nav>
-        )}
       </header>
 
       {/* ==================== 1. FULL-VIEWPORT HERO ==================== */}

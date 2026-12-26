@@ -20,12 +20,11 @@ import {
   Loader2,
   Lock,
   Mail,
-  Menu,
   ShieldCheck,
   Sparkles,
   User,
-  X,
 } from 'lucide-react';
+import { FullscreenMenu } from '@/components/navigation/FullscreenMenu';
 import { useAppStore } from '@/stores/useAppStore';
 import { extractOAuthErrorFromUrl, isSupabaseConfigured } from '@/services/supabase';
 import { SoapBubbleButton, SoapBubbleSurface } from '@/components/soap-bubble';
@@ -100,7 +99,6 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
   const [authError, setAuthError] = useState<string | null>(null);
   const [infoMsg, setInfoMsg] = useState<string | null>(null);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const skipAutoRedirectRef = useRef(false);
 
   // Email OTP state (shared cleanly across Login and Sign Up)
@@ -175,14 +173,12 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
     setInfoMsg(null);
     setOtpSent(false);
     setOtpCode('');
-    setMobileNavOpen(false);
     navigate(next === 'login' ? '/login' : '/register', {
       state: location.state,
     });
   };
 
   const openModuleRoute = (to: string) => {
-    setMobileNavOpen(false);
     skipAutoRedirectRef.current = true;
     if (!user) continueAsGuest();
     navigate(to);
@@ -354,73 +350,9 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
             >
               {authMode === 'login' ? 'Sign up' : 'Log in'}
             </button>
-            <button
-              type="button"
-              aria-label={mobileNavOpen ? 'Close navigation menu' : 'Open navigation menu'}
-              aria-expanded={mobileNavOpen}
-              aria-controls="auth-mobile-nav"
-              onClick={() => setMobileNavOpen((v) => !v)}
-              className="md:hidden inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/75 text-white hover:border-[#61dca3]/60"
-            >
-              {mobileNavOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
+            <FullscreenMenu />
           </div>
         </div>
-
-        {mobileNavOpen && (
-          <nav
-            id="auth-mobile-nav"
-            aria-label="Mobile authentication navigation"
-            className="md:hidden border-t border-[rgba(83,93,125,0.28)] bg-[#070c14]/96 px-4 py-3 space-y-1"
-          >
-            <Link
-              to="/"
-              onClick={() => setMobileNavOpen(false)}
-              className="flex min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-sm font-medium text-[#b3b8d4] hover:bg-white/[0.06] hover:text-white"
-            >
-              <Home className="h-4 w-4 text-[#61dca3]" /> Home
-            </Link>
-            {[
-              { to: '/language', label: 'Languages', icon: Globe2 },
-              { to: '/planner', label: 'Planner', icon: CalendarCheck2 },
-              { to: '/scanner', label: 'Scanner', icon: Camera },
-              { to: '/vault', label: 'Vault', icon: FolderLock },
-            ].map(({ to, label, icon: Icon }) => (
-              <button
-                key={to}
-                type="button"
-                onClick={() => openModuleRoute(to)}
-                className="flex w-full min-h-[44px] items-center gap-2.5 rounded-xl px-3 text-left text-sm font-medium text-[#b3b8d4] hover:bg-white/[0.06] hover:text-white"
-              >
-                <Icon className="h-4 w-4 text-cyan-300" /> {label}
-              </button>
-            ))}
-            <div className="pt-2 border-t border-[rgba(83,93,125,0.25)] flex items-center gap-2">
-              <button
-                type="button"
-                onClick={() => switchMode('login')}
-                className={`flex-1 min-h-[44px] rounded-xl text-xs font-semibold ${
-                  authMode === 'login'
-                    ? 'bg-[#61dca3] text-[#070c14]'
-                    : 'border border-[rgba(83,93,125,0.45)] text-white'
-                }`}
-              >
-                Log in
-              </button>
-              <button
-                type="button"
-                onClick={() => switchMode('signup')}
-                className={`flex-1 min-h-[44px] rounded-xl text-xs font-semibold ${
-                  authMode === 'signup'
-                    ? 'bg-[#61dca3] text-[#070c14]'
-                    : 'border border-[rgba(83,93,125,0.45)] text-white'
-                }`}
-              >
-                Sign up
-              </button>
-            </div>
-          </nav>
-        )}
       </header>
 
       <div className="relative z-10 my-auto w-full px-3.5 sm:px-6 lg:px-10 py-6 sm:py-10 flex items-center justify-center">
