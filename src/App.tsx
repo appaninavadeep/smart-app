@@ -37,15 +37,21 @@ const RouteBackground: React.FC = () => {
 
 const AnimatedRoutes: React.FC = () => {
   const location = useLocation();
+  const routeKey =
+    location.pathname === '/login' || location.pathname === '/register'
+      ? '/auth'
+      : location.pathname;
 
   useEffect(() => {
-    window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
-  }, [location.pathname]);
+    if (routeKey !== '/auth') {
+      window.scrollTo({ top: 0, left: 0, behavior: 'auto' });
+    }
+  }, [location.pathname, routeKey]);
 
   return (
     <AnimatePresence mode="wait" initial={false}>
       <motion.div
-        key={location.pathname}
+        key={routeKey}
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}

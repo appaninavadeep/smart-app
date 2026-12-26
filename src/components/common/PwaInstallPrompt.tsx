@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { Download, X } from 'lucide-react';
 
 interface BeforeInstallPromptEvent extends Event {
@@ -6,7 +7,10 @@ interface BeforeInstallPromptEvent extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
+const AUTH_ROUTES = ['/login', '/register', '/forgot-password', '/reset-password', '/auth/callback'];
+
 export const PwaInstallPrompt: React.FC = () => {
+  const { pathname } = useLocation();
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(null);
   const [dismissed, setDismissed] = useState(false);
 
@@ -19,7 +23,7 @@ export const PwaInstallPrompt: React.FC = () => {
     return () => window.removeEventListener('beforeinstallprompt', handler);
   }, []);
 
-  if (!deferred || dismissed) return null;
+  if (!deferred || dismissed || AUTH_ROUTES.includes(pathname)) return null;
 
   return (
     <div className="fixed bottom-20 left-4 right-4 z-40 mx-auto max-w-md md:bottom-5 md:left-auto md:right-5">
