@@ -69,6 +69,7 @@ import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { JellyfishPet } from '@/components/language/JellyfishPet';
 import { StageCompletePet, UnitGrandPet } from '@/components/language/CelebrationPets';
+import { UnitTransitionShow } from '@/components/language/UnitTransitionShow';
 import {
   ScrollFollowerPet,
   StageLessonsView,
@@ -131,6 +132,11 @@ export const Language: React.FC = () => {
   const [unitPage, setUnitPage] = useState(0); // 0 = Units 1-12, 1 = Units 13-24, ... ∞
   const [jumpInput, setJumpInput] = useState('10');
   const [guidebookUnit, setGuidebookUnit] = useState<CurriculumUnit | null>(null);
+  const [unitTransition, setUnitTransition] = useState<{
+    completedUnit: CurriculumUnit;
+    nextUnit: CurriculumUnit;
+    overallUnitPct: number;
+  } | null>(null);
   const [guidebookTab, setGuidebookTab] = useState<'items' | 'notes'>('items');
   const [selectedScript, setSelectedScript] = useState<LanguageCode>('hi');
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
@@ -622,8 +628,11 @@ export const Language: React.FC = () => {
                     type="button"
                     onClick={() => {
                       setActiveLesson(null);
-                      setSelectedUnit(nextUnit);
-                      setSelectedStage(null);
+                      setUnitTransition({
+                        completedUnit: unit,
+                        nextUnit,
+                        overallUnitPct,
+                      });
                     }}
                     className="flex-1 rounded-2xl border-b-4 border-[#46a302] bg-[#58cc02] py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:brightness-105"
                   >
@@ -1032,7 +1041,29 @@ export const Language: React.FC = () => {
                 unit={selectedUnit}
                 stageRecords={stageRecords}
                 onBackToUnits={() => setSelectedUnit(null)}
-                onSelectUnit={(nextNum) => setSelectedUnit(getCurriculumUnit(nextNum))}
+                onSelectUnit={(nextNum) => {
+                  const dest = getCurriculumUnit(nextNum);
+                  const allCleared = selectedUnit.stages.every(
+                    (s) => Boolean(stageRecords[s.stageKey]?.completed)
+                  );
+                  if (allCleared && nextNum === selectedUnit.unit + 1) {
+                    const completedRecs = selectedUnit.stages
+                      .map((s) => stageRecords[s.stageKey])
+                      .filter((r): r is StageCompletionRecord => Boolean(r?.completed));
+                    const avgPct = completedRecs.length
+                      ? Math.round(
+                          completedRecs.reduce((a, r) => a + r.scorePct, 0) / completedRecs.length
+                        )
+                      : 100;
+                    setUnitTransition({
+                      completedUnit: selectedUnit,
+                      nextUnit: dest,
+                      overallUnitPct: avgPct,
+                    });
+                    return;
+                  }
+                  setSelectedUnit(dest);
+                }}
                 onSelectStage={(stage) => {
                   setSelectedStage(stage);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1924,6 +1955,22 @@ export const Language: React.FC = () => {
           </div>
         </div>
       )}
+      <AnimatePresence>
+        {unitTransition && (
+          <UnitTransitionShow
+            completedUnit={unitTransition.completedUnit}
+            nextUnit={unitTransition.nextUnit}
+            overallUnitPct={unitTransition.overallUnitPct}
+            onComplete={() => {
+              const dest = unitTransition.nextUnit;
+              setUnitTransition(null);
+              setSelectedUnit(dest);
+              setSelectedStage(null);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+          />
+        )}
+      </AnimatePresence>
     </AppShell>
   );
 };
