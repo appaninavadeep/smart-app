@@ -1630,20 +1630,20 @@ export const Language: React.FC = () => {
               </span>
             </div>
 
-            {/* Unlock Leaderboards Card */}
-            <div className="rounded-2xl border-2 lm-card p-4 space-y-3 shadow-sm">
-              <h3 className="font-display text-base font-extrabold">
+            {/* Unlock Leaderboards Card — Transparent over live cursor background */}
+            <div data-transparent-card="leaderboard" className="rounded-2xl border border-white/15 bg-transparent p-4 space-y-3">
+              <h3 className="font-display text-base font-extrabold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                 {leaderboardUnlocked ? 'Gold League Active' : 'Unlock Leaderboards!'}
               </h3>
               <div className="flex items-center gap-3">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl lm-card-alt border">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/20 bg-transparent">
                   {leaderboardUnlocked ? (
                     <Shield className="h-6 w-6 text-[#ffc800]" />
                   ) : (
-                    <Lock className="h-6 w-6 lm-muted" />
+                    <Lock className="h-6 w-6 text-white/70" />
                   )}
                 </div>
-                <p className="text-xs leading-relaxed lm-muted">
+                <p className="text-xs leading-relaxed text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                   {leaderboardUnlocked
                     ? `Keep earning XP & 5× combo packs (${bestCombo}× best streak).`
                     : `Complete ${lessonsNeeded} more lesson${lessonsNeeded === 1 ? '' : 's'} to start competing.`}
@@ -1651,32 +1651,35 @@ export const Language: React.FC = () => {
               </div>
             </div>
 
-            {/* Main Action Buttons — Soap Bubble UI */}
-            <SoapBubbleSurface radius={20} className="p-4 space-y-3">
-              <h3 className="relative z-10 font-display text-sm font-extrabold">
+            {/* Structured Non-Repeating Curriculum — Transparent over live cursor background */}
+            <div data-transparent-card="curriculum" className="rounded-2xl border border-white/15 bg-transparent p-4 space-y-3">
+              <h3 className="font-display text-sm font-extrabold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
                 Structured Non-Repeating Curriculum
               </h3>
-              <div className="relative z-10 space-y-3">
-                <SoapBubbleButton
+              <div className="space-y-2.5">
+                <button
+                  type="button"
                   onClick={() => openUnitOrNextStage(activeUnitNumber)}
-                  className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-emerald-300"
+                  className="w-full h-11 rounded-2xl border border-emerald-400/55 bg-transparent px-4 text-xs font-extrabold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/15 hover:border-emerald-300"
                 >
                   Open Unit {activeUnitNumber} / ∞
-                </SoapBubbleButton>
-                <SoapBubbleButton
+                </button>
+                <button
+                  type="button"
                   onClick={() => openUnitOrNextStage(SENTENCE_START_UNIT)}
-                  className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-sky-300"
+                  className="w-full h-11 rounded-2xl border border-sky-400/55 bg-transparent px-4 text-xs font-extrabold uppercase tracking-wider text-sky-300 transition hover:bg-sky-500/15 hover:border-sky-300"
                 >
                   Unit {SENTENCE_START_UNIT} Beginner Sentences
-                </SoapBubbleButton>
-                <SoapBubbleButton
+                </button>
+                <button
+                  type="button"
                   onClick={() => setShowLangManager((v) => !v)}
-                  className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-cyan-200"
+                  className="w-full h-11 rounded-2xl border border-cyan-400/45 bg-transparent px-4 text-xs font-extrabold uppercase tracking-wider text-cyan-200 transition hover:bg-cyan-500/15 hover:border-cyan-300"
                 >
                   Choose Languages ({activeLanguages.length}/6)
-                </SoapBubbleButton>
+                </button>
               </div>
-            </SoapBubbleSurface>
+            </div>
           </aside>
           )}
         </div>
