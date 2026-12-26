@@ -5,7 +5,7 @@ import { ArrowRight, CheckCircle2, Crown, Sparkles, Volume2 } from 'lucide-react
 import type { CurriculumUnit } from '@/data/levels';
 import { playUnitTransitionSound, stopUnitTransitionSound } from '@/utils/speech';
 
-const DURATION_MS = 5000;
+const DURATION_MS = 3000;
 
 interface UnitTransitionShowProps {
   completedUnit: CurriculumUnit;
@@ -15,7 +15,7 @@ interface UnitTransitionShowProps {
 }
 
 /**
- * 5-second theatrical Unit-Completion & Next-Unit Transition Show inspired by the
+ * 3-second theatrical Unit-Completion & Next-Unit Transition Show inspired by the
  * spotlight-curtain dancing chibi bear/hamster cub in the uploaded reference video.
  */
 export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
@@ -26,12 +26,12 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
 }) => {
   const prefersReduced = useReducedMotion();
   const [beat, setBeat] = useState<0 | 1 | 2>(0);
-  const [secondsLeft, setSecondsLeft] = useState(5);
+  const [secondsLeft, setSecondsLeft] = useState(3);
 
   useEffect(() => {
     playUnitTransitionSound(true);
-    const b1 = window.setTimeout(() => setBeat(1), 1600);
-    const b2 = window.setTimeout(() => setBeat(2), 3300);
+    const b1 = window.setTimeout(() => setBeat(1), 950);
+    const b2 = window.setTimeout(() => setBeat(2), 1950);
 
     const start = performance.now();
     const tick = window.setInterval(() => {
@@ -99,7 +99,7 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
         }}
       />
 
-      {/* Top Skip & 5s Timer Ring */}
+      {/* Top Skip & 3s Timer Ring */}
       <div className="relative z-10 mb-3 flex w-full max-w-lg items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-200">
           <Crown className="h-3.5 w-3.5 text-amber-300" /> Unit Victory · {overallUnitPct}% Avg
@@ -362,7 +362,7 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
           </div>
         </div>
 
-        {/* Smooth 5-Second Animated Progress Bar */}
+        {/* Smooth 3-Second Animated Progress Bar */}
         <div className="space-y-1">
           <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
             <motion.div

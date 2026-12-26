@@ -67,7 +67,7 @@ import {
 import { playLevelWinSound, playStageWinSound, playUnitTransitionSound, prefetchLessonSpeech, preloadLevelWinSound, speakText, stopUnitTransitionSound } from '@/utils/speech';
 import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
-import { JellyfishPet } from '@/components/language/JellyfishPet';
+import { LevelOrbBotPet } from '@/components/language/BotPets3D';
 import { StageCompletePet, UnitGrandPet } from '@/components/language/CelebrationPets';
 import { UnitTransitionShow } from '@/components/language/UnitTransitionShow';
 import { DaysStreakModal } from '@/components/language/DaysStreakModal';
@@ -839,13 +839,12 @@ export const Language: React.FC = () => {
                     borderColor: unit.petPalette.accent,
                   }}
                 >
-                  <JellyfishPet
+                  <LevelOrbBotPet
                     asDiv
                     mood={feedback?.ok ? 'happy' : unit.petExpression}
                     palette={unit.petPalette}
                     motionStyle={unit.petMotion}
                     size="xs"
-                    caption=""
                   />
                 </div>
               </div>

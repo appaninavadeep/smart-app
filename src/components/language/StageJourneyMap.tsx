@@ -29,6 +29,7 @@ import {
   type PetMotionStyle,
   type PetThemePalette,
 } from './JellyfishPet';
+import { LevelOrbBotPet, StageBotPet } from './BotPets3D';
 import { UnitGrandPet } from './CelebrationPets';
 import { FloatingHomeAgent } from './FloatingHomeAgent';
 import {
@@ -122,13 +123,12 @@ export const ScrollFollowerPet: React.FC<ScrollFollowerPetProps> = ({
           boxShadow: `0 0 24px ${palette.auraInner}`,
         }}
       >
-        <JellyfishPet
+        <LevelOrbBotPet
           asDiv
           size="sm"
           mood={mood}
           palette={palette}
           motionStyle={motionStyle}
-          caption=""
         />
       </div>
       {label && (
@@ -706,13 +706,12 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
                     }}
                     className="relative z-10 grid h-[80px] w-[80px] place-items-center rounded-full border-2 text-white transition active:translate-y-1 hover:scale-105 touch-manipulation"
                   >
-                    <JellyfishPet
+                    <StageBotPet
                       asDiv
                       size="xs"
                       mood={stageMood}
                       palette={pet}
                       motionStyle={unit.petMotion}
-                      caption=""
                     />
                     {stage.isQuizStage && (
                       <Trophy className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-[#070c14] p-0.5 text-amber-300 border border-amber-300/70" />
@@ -897,13 +896,12 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                       }}
                       className="relative z-10 grid h-[74px] w-[74px] place-items-center rounded-full border-2 text-white transition active:translate-y-1 hover:scale-105 touch-manipulation"
                     >
-                      <JellyfishPet
+                      <LevelOrbBotPet
                         asDiv
                         size="xs"
                         mood={stage.isQuizStage ? 'excited' : unit.petExpression}
                         palette={pet}
                         motionStyle={unit.petMotion}
-                        caption=""
                       />
                       <span
                         className="absolute -bottom-2 rounded-full bg-[#070c14]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-white"
