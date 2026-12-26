@@ -907,15 +907,13 @@ export const useAppStore = create<AppState>()(
       },
 
       logout: async () => {
+        const currentAuthMode = get().user?.auth_mode;
         activeSyncUid = null;
         googleAuthInFlight = false;
         try {
           sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
         } catch {
           // ignore storage errors
-        }
-        if (isSupabaseConfigured && supabase) {
-          await supabase.auth.signOut().catch(() => undefined);
         }
         set({
           user: null,
@@ -938,6 +936,10 @@ export const useAppStore = create<AppState>()(
           levelStars: {},
           lastSyncError: null,
         });
+        if (isSupabaseConfigured && supabase && currentAuthMode === 'supabase') {
+          await supabase.auth.signOut({ scope: 'local' }).catch(() => undefined);
+          void supabase.auth.signOut().catch(() => undefined);
+        }
       },
 
       updateProfile: async (patch) => {

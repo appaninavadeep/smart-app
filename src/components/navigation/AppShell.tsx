@@ -71,11 +71,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
   return (
     <div className="relative min-h-dvh flex flex-col bg-transparent text-[var(--fg-primary)]">
       {/* Persistent Top Soap Bubble Navigation */}
-      <header className="fixed inset-x-0 top-0 z-40 pt-safe">
+      <header className="fixed inset-x-0 top-0 z-50 pt-safe">
         <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between gap-2 px-3 sm:px-6">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <FullscreenMenu
-              buttonClassName="slh-mobile-target relative inline-flex h-10 w-10 items-center justify-center rounded-full border border-slate-900/15 dark:border-white/15 bg-white/60 dark:bg-[#0f1b31]/80 text-slate-800 dark:text-white transition hover:border-cyan-400/60 hover:text-cyan-400"
+              buttonClassName="slh-mobile-target relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-slate-900/15 dark:border-white/15 bg-white/60 dark:bg-[#0f1b31]/80 text-slate-800 dark:text-white transition hover:border-cyan-400/60 hover:text-cyan-400 touch-manipulation"
             />
             <SoapBubbleSurface
               radius={9999}

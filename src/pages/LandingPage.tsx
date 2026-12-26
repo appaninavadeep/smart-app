@@ -277,7 +277,7 @@ export const LandingPage: React.FC = () => {
   return (
     <div className="relative min-h-dvh w-full overflow-x-clip bg-[#070c14] text-[#e6ebf2]">
       {/* Official Fixed Top Navbar (60% Dominant · 30% Secondary · 10% Accent) */}
-      <header className="fixed inset-x-0 top-0 z-30 border-b border-[#e6ebf2]/10 bg-[#070c14]/90 backdrop-blur-md pt-safe">
+      <header className="fixed inset-x-0 top-0 z-40 border-b border-[#e6ebf2]/10 bg-[#070c14]/90 backdrop-blur-md pt-safe">
         <div className="mx-auto flex h-14 sm:h-16 max-w-7xl items-center justify-between px-4 sm:px-8">
           <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px]">
             <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-sm" />
@@ -292,11 +292,11 @@ export const LandingPage: React.FC = () => {
             <a href="#workflow" className="hover:text-[#e6ebf2] transition">How It Works</a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => navigate('/login', { state: { allowAuthSwitch: true } })}
-              className="slh-mobile-target rounded-lg border border-[#e6ebf2]/20 px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-semibold text-[#e6ebf2] transition hover:border-[#e6ebf2]/40 hover:bg-[#e6ebf2]/5"
+              className="slh-mobile-target rounded-lg border border-[#e6ebf2]/20 px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-semibold text-[#e6ebf2] transition hover:border-[#e6ebf2]/40 hover:bg-[#e6ebf2]/5 touch-manipulation"
             >
               Sign In
             </button>
@@ -310,7 +310,7 @@ export const LandingPage: React.FC = () => {
               </button>
             )}
             <FullscreenMenu
-              buttonClassName="slh-mobile-target relative inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#e6ebf2]/20 bg-[#070c14]/75 text-[#e6ebf2] transition hover:border-[#61dca3]/60 hover:text-[#61dca3]"
+              buttonClassName="slh-mobile-target relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[#e6ebf2]/20 bg-[#070c14]/75 text-[#e6ebf2] transition hover:border-[#61dca3]/60 hover:text-[#61dca3] touch-manipulation"
             />
           </div>
         </div>

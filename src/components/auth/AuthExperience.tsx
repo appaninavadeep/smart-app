@@ -344,11 +344,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
             ))}
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => switchMode(authMode === 'login' ? 'signup' : 'login')}
-              className="slh-mobile-target hidden sm:inline-flex items-center rounded-lg border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/75 px-3.5 py-2 text-xs font-semibold text-white transition hover:border-[#61dca3]/60 hover:text-[#61dca3]"
+              className="slh-mobile-target inline-flex items-center rounded-lg border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/75 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white transition hover:border-[#61dca3]/60 hover:text-[#61dca3] touch-manipulation"
             >
               {authMode === 'login' ? 'Sign up' : 'Log in'}
             </button>

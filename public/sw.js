@@ -1,5 +1,5 @@
-/* Smart Life Hub Service Worker v4 — Network-First Updates & Safe Offline Fallback */
-const CACHE_NAME = 'smart-life-hub-v4';
+/* Smart Life Hub Service Worker v5 — Network-First Updates & Safe Offline Fallback */
+const CACHE_NAME = 'smart-life-hub-v5';
 const APP_SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
