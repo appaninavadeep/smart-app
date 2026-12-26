@@ -35,6 +35,40 @@ function setCachedEntry(key: string, value: CacheValue): void {
   }
 }
 
+/** Fast synchronous cache hit check so click handlers can play cached audio with zero await lag. */
+export function getCachedSpeech(
+  language: string,
+  voice: string,
+  speed: number,
+  text: string
+): TtsSynthesisResult | null {
+  const cleanText = text.trim();
+  if (!cleanText) return null;
+  const clampedSpeed = Math.max(MIN_TTS_SPEED, Math.min(MAX_TTS_SPEED, Number(speed) || 1));
+  const hit = ttsCache.get(buildCacheKey(language, voice, clampedSpeed, cleanText));
+  if (!hit) return null;
+  return {
+    audioBlob: hit.audioBlob,
+    mimeType: hit.mimeType,
+    sampleRate: hit.sampleRate,
+    provider: hit.provider,
+    voiceId: hit.voiceId,
+    cached: true,
+    fallbackUsed: false,
+    researchPreview: false,
+  };
+}
+
+/** Silently warm audio cache in background so pressing Speak plays instantaneously (0ms delay). */
+export async function prefetchSpeech(request: TtsSynthesisRequest): Promise<void> {
+  try {
+    if (getCachedSpeech(request.language, request.voice, request.speed, request.text)) return;
+    await synthesizeSpeech(request);
+  } catch {
+    // Silent background warmup — ignore network failures
+  }
+}
+
 export function clearTtsCache(): void {
   ttsCache.clear();
 }

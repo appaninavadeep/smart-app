@@ -1358,7 +1358,7 @@ export const useAppStore = create<AppState>()(
         const state = get();
         const stars = scorePct >= 95 ? 3 : scorePct >= 75 ? 2 : 1;
         const alreadyDone = state.completedLevels.includes(level);
-        const nextUnlocked = Math.max(state.unlockedLevel, Math.min(6, level + 1));
+        const nextUnlocked = Math.max(state.unlockedLevel, level + 1);
         set({
           langXp: state.langXp + (alreadyDone ? Math.round(xpBonus / 2) : xpBonus),
           unlockedLevel: nextUnlocked,

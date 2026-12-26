@@ -1,6 +1,29 @@
 import { LANGUAGE_MAP, type LanguageCode } from '@/types';
 import { getVerbaConfig, speakWithVerba, stopVerbaAudio, VERBA_SUPPORTED_LANGS } from '@/services/verbaTts';
-import { synthesizeSpeech } from '@/services/ttsService';
+import { getCachedSpeech, prefetchSpeech, synthesizeSpeech } from '@/services/ttsService';
+
+const TTS_LANG_SET = new Set([
+  'en', 'hi', 'kn', 'ta', 'te', 'ml', 'bn', 'mr', 'gu', 'pa', 'or', 'as',
+]);
+
+function toTtsLang(lang: LanguageCode): 'en' | 'hi' | 'kn' | 'ta' | 'te' | 'ml' | 'bn' | 'mr' | 'gu' | 'pa' | 'or' | 'as' {
+  return (TTS_LANG_SET.has(lang) ? lang : 'hi') as 'en' | 'hi' | 'kn' | 'ta' | 'te' | 'ml' | 'bn' | 'mr' | 'gu' | 'pa' | 'or' | 'as';
+}
+
+/** Pre-warms audio silently so Speak responds instantaneously when pressed. */
+export function prefetchLessonSpeech(
+  items: Array<{ text: string; lang: LanguageCode; rate?: number }>
+): void {
+  if (typeof window === 'undefined') return;
+  const verbaCfg = getVerbaConfig();
+  for (const item of items) {
+    if (!item.text?.trim()) continue;
+    const rate = Math.max(0.75, Math.min(1.5, item.rate ?? 0.92));
+    const ttsLang = toTtsLang(item.lang);
+    const voiceId = `${item.lang}_${verbaCfg.gender}`;
+    void prefetchSpeech({ text: item.text, language: ttsLang, voice: voiceId, speed: rate });
+  }
+}
 
 export interface SpeechResult {
   ok: boolean;
@@ -180,19 +203,22 @@ function findBestNativeVoice(
 
 /**
  * Native-language-first speech engine.
- * Always speaks the authentic NATIVE SCRIPT text with the language's exact BCP-47 locale
- * (kn-IN, ml-IN, hi-IN, ta-IN, te-IN, etc.) — never silently substituting English captions.
+ * Plays cached neural audio or native speech synchronously on the spot (zero lag),
+ * with a fast race for cold requests and automatic background caching.
  */
 export function speakText(
   nativeText: string,
   lang: LanguageCode,
   rate = 0.95,
   phoneticFallback?: string,
-  onError?: (message: string) => void
+  onError?: (message: string) => void,
+  onComplete?: () => void
 ): SpeechResult {
   const meta = LANGUAGE_MAP[lang];
   const verbaCfg = getVerbaConfig();
   const clampedRate = Math.max(0.75, Math.min(1.5, rate));
+  const ttsLang = toTtsLang(lang);
+  const voiceId = `${lang}_${verbaCfg.gender}`;
 
   stopNeuralAudio();
   stopVerbaAudio();
@@ -204,87 +230,109 @@ export function speakText(
     }
   }
 
+  const playBlobImmediately = (blob: Blob) => {
+    const url = URL.createObjectURL(blob);
+    activeNeuralObjectUrl = url;
+    const audio = getSharedAudio();
+    audio.src = url;
+    audio.playbackRate = clampedRate;
+    audio.onended = () => {
+      if (activeNeuralObjectUrl === url) {
+        URL.revokeObjectURL(url);
+        activeNeuralObjectUrl = null;
+      }
+      onComplete?.();
+    };
+    audio.onerror = () => {
+      if (activeNeuralObjectUrl === url) {
+        stopNeuralAudio();
+        speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
+      }
+    };
+    void audio.play().catch(() => {
+      stopNeuralAudio();
+      speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
+    });
+  };
+
   // Optional direct client Verba endpoint override if explicitly configured
   if (verbaCfg.enabled && verbaCfg.endpointUrl.trim() && VERBA_SUPPORTED_LANGS.has(lang)) {
     void speakWithVerba(nativeText, lang, clampedRate).then((res) => {
       if (!res.ok) {
         if (res.message) onError?.(res.message);
-        speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback);
+        speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
+      } else {
+        onComplete?.();
       }
     });
     return {
       ok: true,
       mode: 'verba-tts',
-      voiceName: `${lang}_${verbaCfg.gender}`,
-      message: `Verba-TTS (${meta?.name ?? lang} ${verbaCfg.gender === 'f' ? 'Female' : 'Male'})`,
+      voiceName: voiceId,
     };
   }
 
-  // Primary: Studio-grade Neural Indian Male/Female voices via POST /api/tts (zero API key!)
+  // 1. INSTANT CACHE HIT -> Plays synchronously at the exact click spot (0ms!)
+  const cached = getCachedSpeech(ttsLang, voiceId, clampedRate, nativeText);
+  if (cached?.audioBlob) {
+    playBlobImmediately(cached.audioBlob);
+    return { ok: true, mode: 'neural-indic', voiceName: voiceId };
+  }
+
+  // 2. INSTANT NATIVE VOICE -> If OS/Browser already has a native voice for this script,
+  // speak immediately on the spot (0ms!) while quietly warming the Neural cache for future taps.
+  const voices = refreshVoices();
+  const targetCode = meta?.speechCode ?? 'en-US';
+  const nativeMatch = findBestNativeVoice(voices, lang, targetCode, verbaCfg.gender);
+  if (nativeMatch.voice) {
+    const res = speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
+    void prefetchSpeech({ text: nativeText, language: ttsLang, voice: voiceId, speed: clampedRate });
+    return res;
+  }
+
+  // 3. COLD NON-LOCAL SCRIPT -> Race /api/tts for up to 450ms; if still waiting, speak phonetic
+  // browser voice right away so user NEVER waits in silence, and let neural TTS cache silently.
   const controller = new AbortController();
   activeNeuralAbort = controller;
-  const voiceId = `${lang}_${verbaCfg.gender}`;
+  let settled = false;
+
+  const fallbackTimer = window.setTimeout(() => {
+    if (settled || controller.signal.aborted) return;
+    settled = true;
+    speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
+    // Keep silent warmup going in background without overlapping current speech
+    void prefetchSpeech({ text: nativeText, language: ttsLang, voice: voiceId, speed: clampedRate });
+  }, 450);
 
   void synthesizeSpeech({
     text: nativeText,
-    language: (['en', 'hi', 'kn', 'ta', 'te', 'ml', 'bn', 'mr', 'gu', 'pa', 'or', 'as'].includes(lang)
-      ? lang
-      : 'hi') as 'en' | 'hi' | 'kn' | 'ta' | 'te' | 'ml' | 'bn' | 'mr' | 'gu' | 'pa' | 'or' | 'as',
+    language: ttsLang,
     voice: voiceId,
     speed: clampedRate,
     signal: controller.signal,
   })
-    .then(async (result) => {
-      if (controller.signal.aborted) return;
+    .then((result) => {
+      window.clearTimeout(fallbackTimer);
+      if (settled || controller.signal.aborted) return;
+      settled = true;
       if (result.fallbackUsed || !result.audioBlob) {
         if (result.warning) onError?.(result.warning);
-        speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback);
+        speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
         return;
       }
-      const url = URL.createObjectURL(result.audioBlob);
-      activeNeuralObjectUrl = url;
-      const audio = getSharedAudio();
-      audio.src = url;
-      audio.playbackRate = clampedRate;
-      audio.onended = () => {
-        if (activeNeuralObjectUrl === url) {
-          URL.revokeObjectURL(url);
-          activeNeuralObjectUrl = null;
-        }
-      };
-      audio.onerror = () => {
-        if (activeNeuralObjectUrl === url) {
-          stopNeuralAudio();
-          onError?.('Audio playback failed — using browser fallback voice.');
-          speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback);
-        }
-      };
-      try {
-        await audio.play();
-      } catch (playErr) {
-        stopNeuralAudio();
-        onError?.(
-          playErr instanceof Error
-            ? `Browser blocked audio playback (${playErr.message}). Click Speak again.`
-            : 'Browser blocked audio playback. Click Speak again.'
-        );
-      }
+      playBlobImmediately(result.audioBlob);
     })
     .catch((err) => {
-      if (err instanceof Error && err.name === 'AbortError') return;
-      onError?.(
-        err instanceof Error
-          ? `Voice server error (${err.message}) — using browser fallback.`
-          : 'Voice server unreachable — using browser fallback.'
-      );
-      speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback);
+      window.clearTimeout(fallbackTimer);
+      if (settled || (err instanceof Error && err.name === 'AbortError')) return;
+      settled = true;
+      speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
     });
 
   return {
     ok: true,
     mode: 'neural-indic',
     voiceName: voiceId,
-    message: `Loading ${meta?.name ?? lang} (${verbaCfg.gender === 'f' ? 'Female' : 'Male'} Neural Voice)…`,
   };
 }
 
@@ -302,12 +350,14 @@ function speakWithNativeBrowser(
   nativeText: string,
   lang: LanguageCode,
   rate = 0.9,
-  phoneticFallback?: string
+  phoneticFallback?: string,
+  onComplete?: () => void
 ): SpeechResult {
   stopVerbaAudio();
   const meta = LANGUAGE_MAP[lang];
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
     playAudioBeep(440, 140);
+    onComplete?.();
     return {
       ok: false,
       mode: 'unavailable',
@@ -357,9 +407,11 @@ function speakWithNativeBrowser(
   activeUtterance = utterance;
   utterance.onend = () => {
     if (activeUtterance === utterance) activeUtterance = null;
+    onComplete?.();
   };
   utterance.onerror = () => {
     if (activeUtterance === utterance) activeUtterance = null;
+    onComplete?.();
   };
 
   const dispatchSpeak = () => {
@@ -368,6 +420,7 @@ function speakWithNativeBrowser(
       synth.speak(utterance);
     } catch {
       playAudioBeep(440, 120);
+      onComplete?.();
     }
   };
 

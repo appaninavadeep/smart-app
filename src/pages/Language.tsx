@@ -40,22 +40,22 @@ import {
 import { AnimatePresence, motion } from 'framer-motion';
 import { AppShell } from '@/components/navigation/AppShell';
 import { LanguagePicker, MAX_ACTIVE_LANGUAGES } from '@/components/common/LanguagePicker';
-import { INITIAL_VOCABULARY } from '@/data/vocabulary';
-import { BEGINNER_SENTENCES } from '@/data/sentences';
 import { COMPLETE_LANGUAGE_NOTES } from '@/data/languageNotes';
 import { INDIAN_SCRIPT_CHARTS } from '@/data/scripts';
 import {
+  ALL_CURRICULUM_ENTRIES,
+  CURRICULUM_UNITS,
   getAllCatalogNotes,
   getComboMultiplier,
-  getLearningLevel,
-  getLevelsRange,
-  getTenStageItems,
-  getTierForLevel,
-  LEVEL_TIERS,
-  LEVELS_PER_PAGE,
-  SENTENCE_START_LEVEL,
-  STAGES_PER_LEVEL,
-  type LearningLevel,
+  getCurriculumUnit,
+  getStageLessonItems,
+  getUnitQuizDistractors,
+  LESSONS_PER_STAGE,
+  SENTENCE_START_UNIT,
+  STAGES_PER_UNIT,
+  TOTAL_UNITS,
+  type CurriculumStage,
+  type CurriculumUnit,
 } from '@/data/levels';
 import { useAppStore } from '@/stores/useAppStore';
 import {
@@ -64,11 +64,17 @@ import {
   type LanguageCode,
   type VocabEntry,
 } from '@/types';
-import { speakText } from '@/utils/speech';
+import { prefetchLessonSpeech, speakText } from '@/utils/speech';
 import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { JellyfishPet } from '@/components/language/JellyfishPet';
-import { LevelOrbitRoad, StageOrbitView } from '@/components/language/StageJourneyMap';
+import { StageCompletePet, UnitGrandPet } from '@/components/language/CelebrationPets';
+import {
+  StageLessonsView,
+  UnitsPathView,
+  UnitStagesView,
+  type StageCompletionRecord,
+} from '@/components/language/StageJourneyMap';
 import type { TtsLanguageCode } from '@/types/tts';
 
 type SidebarSection = 'learn' | 'letters' | 'notes' | 'studio' | 'matrix';
@@ -119,34 +125,41 @@ export const Language: React.FC = () => {
 
   const [section, setSection] = useState<SidebarSection>('learn');
   const [showLangManager, setShowLangManager] = useState(false);
-  const [stageRoadLevel, setStageRoadLevel] = useState<LearningLevel | null>(null);
-  const [guidebookLevel, setGuidebookLevel] = useState<LearningLevel | null>(null);
+  const [selectedUnit, setSelectedUnit] = useState<CurriculumUnit | null>(null);
+  const [selectedStage, setSelectedStage] = useState<CurriculumStage | null>(null);
+  const [guidebookUnit, setGuidebookUnit] = useState<CurriculumUnit | null>(null);
   const [guidebookTab, setGuidebookTab] = useState<'items' | 'notes'>('items');
   const [selectedScript, setSelectedScript] = useState<LanguageCode>('hi');
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
 
-  // Infinite-level windowed pagination state + 10-stage progress per level
-  const [levelPage, setLevelPage] = useState(0); // 0 = Lv 1–20, 1 = Lv 21–40, ... ∞
-  const [jumpInput, setJumpInput] = useState('20');
   const [notesScope, setNotesScope] = useState<'catalog' | 'active' | 'all'>('catalog');
   const [notesFilter, setNotesFilter] = useState<'all' | 'words' | 'sentences'>('all');
   const [notesSearch, setNotesSearch] = useState('');
-  const [stageProgress, setStageProgress] = useState<Record<number, number>>(() => {
+  const [stageRecords, setStageRecords] = useState<Record<string, StageCompletionRecord>>(() => {
     try {
-      const raw = localStorage.getItem('slh-stage-progress-v1');
-      return raw ? (JSON.parse(raw) as Record<number, number>) : {};
+      const raw = localStorage.getItem('slh-unit-stage-records-v2');
+      return raw ? (JSON.parse(raw) as Record<string, StageCompletionRecord>) : {};
     } catch {
       return {};
     }
   });
 
-  const saveStageProgress = (levelNum: number, completedCount: number) => {
-    setStageProgress((prev) => {
-      const best = Math.max(prev[levelNum] ?? 0, Math.min(STAGES_PER_LEVEL, completedCount));
-      const next = { ...prev, [levelNum]: best };
+  const saveStageRecord = (unitNum: number, stageNum: number, nextRec: StageCompletionRecord) => {
+    const key = `${unitNum}-${stageNum}`;
+    setStageRecords((prev) => {
+      const old = prev[key];
+      const merged: StageCompletionRecord = {
+        completed: true,
+        correct: Math.max(old?.correct ?? 0, nextRec.correct),
+        total: nextRec.total,
+        scorePct: Math.max(old?.scorePct ?? 0, nextRec.scorePct),
+        spokenCount: (old?.spokenCount ?? 0) + nextRec.spokenCount,
+        stars: Math.max(old?.stars ?? 0, nextRec.stars),
+      };
+      const next = { ...prev, [key]: merged };
       try {
-        localStorage.setItem('slh-stage-progress-v1', JSON.stringify(next));
+        localStorage.setItem('slh-unit-stage-records-v2', JSON.stringify(next));
       } catch {
         // ignore storage quota errors
       }
@@ -154,10 +167,10 @@ export const Language: React.FC = () => {
     });
   };
 
-  // Matrix search
+  // Matrix search across all 520 non-repeating curriculum items
   const [query, setQuery] = useState('');
   const [selectedWord, setSelectedWord] = useState<VocabEntry>(
-    INITIAL_VOCABULARY.find((v) => v.slug === 'hello') ?? INITIAL_VOCABULARY[0]
+    ALL_CURRICULUM_ENTRIES.find((v) => v.slug === 'hello') ?? ALL_CURRICULUM_ENTRIES[0]
   );
 
   // Contribution modal
@@ -165,16 +178,19 @@ export const Language: React.FC = () => {
   const [corrNative, setCorrNative] = useState('');
   const [corrTranslit, setCorrTranslit] = useState('');
 
-  // Active lesson runner
+  // Active Stage Runner (Stages 1-4: 10 pure Learn Lessons; Stage 5: 10 Random Unit Quiz Questions)
   const [activeLesson, setActiveLesson] = useState<{
-    level: LearningLevel;
+    unit: CurriculumUnit;
+    stage: CurriculumStage;
     steps: LessonStep[];
     index: number;
     correctCount: number;
     totalMcq: number;
+    spokenCount: number;
     pickedId: string | null;
     feedback: null | { ok: boolean; points: number; comboPack: boolean; combo: number; correctCaption: string };
     finished: boolean;
+    unitCompletedNow: boolean;
   } | null>(null);
 
   const getTranslation = (word: VocabEntry, code: LanguageCode) => {
@@ -199,6 +215,28 @@ export const Language: React.FC = () => {
     };
   }, []);
 
+  // Pre-warm Speech audio silently when opening a Lesson or Matrix word so pressing Speak plays at 0ms!
+  useEffect(() => {
+    const itemsToWarm: Array<{ text: string; lang: LanguageCode; rate?: number }> = [];
+    if (activeLesson && !activeLesson.finished) {
+      const current = activeLesson.steps[activeLesson.index];
+      const next = activeLesson.steps[activeLesson.index + 1];
+      [current, next].forEach((step) => {
+        if (!step) return;
+        activeLanguages.slice(0, 4).forEach((l) => {
+          const tr = getTranslation(step.word, l.code);
+          if (tr?.native_script) itemsToWarm.push({ text: tr.native_script, lang: l.code, rate: 0.92 });
+        });
+      });
+    } else if (section === 'matrix' && selectedWord) {
+      activeLanguages.slice(0, 4).forEach((l) => {
+        const tr = getTranslation(selectedWord, l.code);
+        if (tr?.native_script) itemsToWarm.push({ text: tr.native_script, lang: l.code, rate: 0.92 });
+      });
+    }
+    if (itemsToWarm.length > 0) prefetchLessonSpeech(itemsToWarm);
+  }, [activeLesson?.index, activeLesson?.finished, section, selectedWord?.id]);
+
   const showNotice = (msg: string, durationMs = 5000) => {
     if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
     setSpeechNotice(msg);
@@ -217,76 +255,82 @@ export const Language: React.FC = () => {
   ) => {
     if (speakingTimerRef.current !== null) window.clearTimeout(speakingTimerRef.current);
     setSpeakingKey(key);
-    const res = speakText(text, lang, rate, phoneticFallback, (errMsg) => {
-      showNotice(errMsg, 6000);
-    });
+    if (activeLesson && !activeLesson.finished) {
+      setActiveLesson((cur) => (cur ? { ...cur, spokenCount: cur.spokenCount + 1 } : null));
+    }
+    const res = speakText(
+      text,
+      lang,
+      rate,
+      phoneticFallback,
+      (errMsg) => showNotice(errMsg, 5500),
+      () => {
+        setSpeakingKey((cur) => (cur === key ? null : cur));
+      }
+    );
     speakingTimerRef.current = window.setTimeout(() => {
       setSpeakingKey((cur) => (cur === key ? null : cur));
       speakingTimerRef.current = null;
-    }, 1550);
+    }, 3200);
     if (res.message) {
-      showNotice(res.message, 5000);
+      showNotice(res.message, 4500);
     }
   };
 
-  const startLevel = (level: LearningLevel, startStage = 1) => {
-    const tenItems = getTenStageItems(level); // Always exactly 10 stages per lesson!
+  const startStageSession = (unit: CurriculumUnit, stage: CurriculumStage, startLessonIndex = 0) => {
+    const tenItems = getStageLessonItems(unit, stage.stageNumber);
     const quizLang: LanguageCode = activeLangCodes.find((c) => c !== 'en') ?? 'hi';
     const steps: LessonStep[] = [];
 
-    tenItems.forEach(({ item: word, isSentence, literalOrder, grammarTip }, stageIdx) => {
-      // Stages 1, 3, 5, 7, 9 → Learn + Listen; Stages 2, 4, 6, 8, 10 → Interactive Quiz Practice
-      if (stageIdx % 2 === 0) {
-        steps.push({ kind: 'learn', word, isSentence, literalOrder, grammarTip });
-      } else {
-        const sourcePool: VocabEntry[] = isSentence ? BEGINNER_SENTENCES : INITIAL_VOCABULARY;
-        const pool = sourcePool.filter((w) => w.id !== word.id && Boolean(getTranslation(w, quizLang)));
-        const shift = (level.level + stageIdx) % Math.max(1, pool.length);
-        const rotated = [...pool.slice(shift), ...pool.slice(0, shift)];
-        const distractors = rotated.slice(0, 3);
+    if (stage.isQuizStage) {
+      // STAGE 5 ONLY: 10 Random Topic Quiz Questions across that Unit's 40 unique items!
+      tenItems.forEach(({ item: word, isSentence }) => {
+        const distractors = getUnitQuizDistractors(unit, word, quizLang, (w, c) => Boolean(getTranslation(w, c)));
         const targetLang = getTranslation(word, quizLang) ? quizLang : 'en';
         const options = [word, ...distractors].sort((a, b) => a.slug.localeCompare(b.slug));
         steps.push({ kind: 'mcq', word, isSentence, targetLang, options });
-      }
-    });
+      });
+    } else {
+      // STAGES 1–4 ONLY: 10 Pure Learn Lessons — ZERO Quiz Questions inside!
+      tenItems.forEach(({ item: word, isSentence, literalOrder, grammarTip }) => {
+        steps.push({ kind: 'learn', word, isSentence, literalOrder, grammarTip });
+      });
+    }
 
-    const clampedStart = Math.max(0, Math.min(STAGES_PER_LEVEL - 1, startStage - 1));
-    setStageRoadLevel(null);
+    const clampedStart = stage.isQuizStage
+      ? 0
+      : Math.max(0, Math.min(LESSONS_PER_STAGE - 1, startLessonIndex));
+
     setActiveLesson({
-      level,
+      unit,
+      stage,
       steps,
       index: clampedStart,
       correctCount: 0,
-      totalMcq: steps.filter((s) => s.kind === 'mcq').length,
+      totalMcq: stage.isQuizStage ? steps.length : 0,
+      spokenCount: 0,
       pickedId: null,
       feedback: null,
       finished: false,
+      unitCompletedNow: false,
     });
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
-  const jumpToLevel = (lvlNum: number) => {
-    const safe = Number.isFinite(lvlNum) ? Math.max(1, Math.floor(lvlNum)) : 1;
+  const openUnitOrNextStage = (unitNum: number) => {
+    const unit = getCurriculumUnit(unitNum);
     setSection('learn');
-    setStageRoadLevel(null);
-    setLevelPage(Math.floor((safe - 1) / LEVELS_PER_PAGE));
-    setJumpInput(String(safe));
-    window.setTimeout(() => {
-      const targetEl = Array.from(
-        document.querySelectorAll(`[data-level-card="${safe}"]`)
-      ).find((el) => (el as HTMLElement).offsetParent !== null) as HTMLElement | undefined;
-      if (targetEl) {
-        targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      } else {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-      }
-    }, 80);
+    setSelectedUnit(unit);
+    setSelectedStage(null);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const pageStart = levelPage * LEVELS_PER_PAGE + 1;
-  const pageEnd = (levelPage + 1) * LEVELS_PER_PAGE;
-  const visibleLevels = useMemo(() => getLevelsRange(pageStart, pageEnd), [pageStart, pageEnd]);
-  const activeTier = getTierForLevel(pageStart);
+  const activeUnitNumber = useMemo(() => {
+    const firstIncomplete = CURRICULUM_UNITS.find((u) =>
+      u.stages.some((s) => !stageRecords[s.stageKey]?.completed)
+    );
+    return firstIncomplete?.unit ?? Math.min(TOTAL_UNITS, Math.max(1, unlockedLevel));
+  }, [stageRecords, unlockedLevel]);
 
   // Lazy: only index 60 levels × 10 stages when user actually opens ALL NOTES tab
   const catalogNotes = useMemo(
@@ -332,8 +376,8 @@ export const Language: React.FC = () => {
 
   const suggestions = useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return INITIAL_VOCABULARY.slice(0, 10);
-    return INITIAL_VOCABULARY.filter(
+    if (!q) return ALL_CURRICULUM_ENTRIES.slice(0, 12);
+    return ALL_CURRICULUM_ENTRIES.filter(
       (v) =>
         v.english_word.toLowerCase().includes(q) ||
         v.meaning.toLowerCase().includes(q) ||
@@ -342,7 +386,7 @@ export const Language: React.FC = () => {
             tr &&
             (tr.native_script.toLowerCase().includes(q) || tr.transliteration.toLowerCase().includes(q))
         )
-    );
+    ).slice(0, 24);
   }, [query]);
 
   const currentScriptChart =
@@ -443,77 +487,134 @@ export const Language: React.FC = () => {
     </div>
   );
 
-  /* -------------------- ACTIVE DUOLINGO LESSON RUNNER -------------------- */
+  /* -------------------- ACTIVE STAGE LESSON OR STAGE-5 TOPIC QUIZ RUNNER -------------------- */
   if (activeLesson) {
-    const { level, steps, index, correctCount, totalMcq, pickedId, feedback, finished } = activeLesson;
+    const {
+      unit,
+      stage,
+      steps,
+      index,
+      correctCount,
+      totalMcq,
+      spokenCount,
+      pickedId,
+      feedback,
+      finished,
+      unitCompletedNow,
+    } = activeLesson;
     const step = steps[index];
     const pct = Math.round(((index + (finished ? 1 : 0)) / Math.max(1, steps.length)) * 100);
-    const nextLevel = getLearningLevel(level.level + 1);
     const scorePct = totalMcq > 0 ? Math.round((correctCount / totalMcq) * 100) : 100;
+    const nextStage = unit.stages.find((s) => s.stageNumber === stage.stageNumber + 1) ?? null;
+    const nextUnit = unit.unit < TOTAL_UNITS ? getCurriculumUnit(unit.unit + 1) : null;
 
     if (finished) {
       const stars = scorePct >= 95 ? 3 : scorePct >= 75 ? 2 : 1;
+      const unitClearedPcts = unit.stages.map((s) => {
+        if (s.stageNumber === stage.stageNumber) return scorePct;
+        return stageRecords[s.stageKey]?.scorePct ?? 100;
+      });
+      const overallUnitPct = Math.round(
+        unitClearedPcts.reduce((acc, v) => acc + v, 0) / Math.max(1, unitClearedPcts.length)
+      );
+
       return (
         <AppShell fullBleed>
           <div className="min-h-dvh theme-language pt-24 pb-16 px-4 grid place-items-center">
             <motion.div
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="w-full max-w-lg rounded-3xl border-2 border-b-4 lm-card p-8 text-center space-y-5"
+              className="w-full max-w-lg rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-md p-6 sm:p-8 text-center space-y-5 shadow-2xl"
             >
-              <div className="mx-auto flex justify-center">
-                <JellyfishPet
-                  mood={completedLevels.length >= 2 ? 'ecstatic' : 'happy'}
-                  size="lg"
-                  caption={
-                    completedLevels.length >= 2
-                      ? `Unstoppable! ${completedLevels.length + (completedLevels.includes(level.level) ? 0 : 1)} levels mastered!`
-                      : `Level ${level.level} complete! You earned ${stars} star${stars === 1 ? '' : 's'}!`
-                  }
+              {unitCompletedNow ? (
+                <UnitGrandPet
+                  unitNumber={unit.unit}
+                  unitTopic={unit.topic}
+                  overallUnitPct={overallUnitPct}
+                  stagesCleared={STAGES_PER_UNIT}
                 />
-              </div>
-              <h1 className="font-display text-3xl font-extrabold text-[#ffc800]">
-                Level {level.level} Complete!
-              </h1>
+              ) : (
+                <StageCompletePet
+                  unitNumber={unit.unit}
+                  stageNumber={stage.stageNumber}
+                  isQuizStage={stage.isQuizStage}
+                  correctAnswers={correctCount}
+                  totalQuestions={Math.max(1, totalMcq)}
+                  spokenCount={spokenCount}
+                  scorePct={scorePct}
+                />
+              )}
+
               <div className="flex justify-center gap-2">
                 {[1, 2, 3].map((s) => (
                   <Star
                     key={s}
-                    className={`h-9 w-9 ${s <= stars ? 'fill-[#ffc800] text-[#ffc800]' : 'text-[#37464f]'}`}
+                    className={`h-8 w-8 ${s <= stars ? 'fill-[#ffc800] text-[#ffc800]' : 'text-white/20'}`}
                   />
                 ))}
               </div>
+
+              {/* Duolingo-video inspired metric pills */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-2xl border-2 border-[#58cc02] lm-card-alt p-3">
-                  <p className="text-[10px] font-bold uppercase text-[#58cc02]">Accuracy</p>
-                  <p className="text-xl font-extrabold">{scorePct}%</p>
+                <div className="rounded-2xl border-2 border-[#ffc800]/65 bg-black/25 p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#ffc800]">Total XP</p>
+                  <p className="text-xl font-extrabold text-white">{langXp}</p>
                 </div>
-                <div className="rounded-2xl border-2 border-[#ff9600] lm-card-alt p-3">
-                  <p className="text-[10px] font-bold uppercase text-[#ff9600]">Best Combo</p>
-                  <p className="text-xl font-extrabold">{bestCombo}×</p>
+                <div className="rounded-2xl border-2 border-[#1cb0f6]/65 bg-black/25 p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#1cb0f6]">
+                    {stage.isQuizStage ? 'Quiz Score' : 'Spoken'}
+                  </p>
+                  <p className="text-xl font-extrabold text-white">
+                    {stage.isQuizStage ? `${correctCount}/${totalMcq}` : `${spokenCount}×`}
+                  </p>
                 </div>
-                <div className="rounded-2xl border-2 border-[#1cb0f6] lm-card-alt p-3">
-                  <p className="text-[10px] font-bold uppercase text-[#1cb0f6]">Total XP</p>
-                  <p className="text-xl font-extrabold">{langXp}</p>
+                <div className="rounded-2xl border-2 border-[#58cc02]/65 bg-black/25 p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#58cc02]">
+                    {unitCompletedNow ? 'Unit Avg' : 'Accuracy'}
+                  </p>
+                  <p className="text-xl font-extrabold text-white">
+                    {unitCompletedNow ? `${overallUnitPct}%` : `${scorePct}%`}
+                  </p>
                 </div>
               </div>
-              <div className="flex flex-col sm:flex-row gap-3">
+
+              <div className="flex flex-col sm:flex-row gap-3 pt-1">
                 <button
                   type="button"
-                  onClick={() => setActiveLesson(null)}
-                  className="flex-1 rounded-2xl border-2 border-b-4 lm-card-alt py-3 text-xs font-extrabold uppercase tracking-wider text-[#0284c7] dark:text-[#49c0f8]"
+                  onClick={() => {
+                    setActiveLesson(null);
+                    setSelectedUnit(unit);
+                    setSelectedStage(null);
+                  }}
+                  className="flex-1 rounded-2xl border border-white/25 bg-white/[0.04] py-3 text-xs font-extrabold uppercase tracking-wider text-sky-300 hover:bg-white/[0.08]"
                 >
-                  Back to Path
+                  Back to Unit Stages
                 </button>
-                {nextLevel && (
+                {unitCompletedNow && nextUnit ? (
                   <button
                     type="button"
-                    onClick={() => startLevel(nextLevel)}
-                    className="flex-1 rounded-2xl border-b-4 border-[#46a302] bg-[#58cc02] py-3 text-xs font-extrabold uppercase tracking-wider text-white"
+                    onClick={() => {
+                      setActiveLesson(null);
+                      setSelectedUnit(nextUnit);
+                      setSelectedStage(null);
+                    }}
+                    className="flex-1 rounded-2xl border-b-4 border-[#46a302] bg-[#58cc02] py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:brightness-105"
                   >
-                    Continue to Level {nextLevel.level} →
+                    Claim XP · Open Unit {nextUnit.unit} →
                   </button>
-                )}
+                ) : nextStage ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSelectedUnit(unit);
+                      setSelectedStage(nextStage);
+                      startStageSession(unit, nextStage, 0);
+                    }}
+                    className="flex-1 rounded-2xl border-b-4 border-[#46a302] bg-[#58cc02] py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:brightness-105"
+                  >
+                    Claim XP · Stage {nextStage.stageNumber} →
+                  </button>
+                ) : null}
               </div>
             </motion.div>
           </div>
@@ -522,15 +623,33 @@ export const Language: React.FC = () => {
     }
 
     const advanceStep = () => {
-      saveStageProgress(level.level, index + 1);
       if (index + 1 >= steps.length) {
-        completeLearningLevel(level.level, scorePct, level.xpBonus);
-        recordQuizResult({
-          quiz_type: 'daily_test',
-          score: correctCount,
-          total_questions: Math.max(1, totalMcq),
+        const finalScorePct = totalMcq > 0 ? Math.round((correctCount / totalMcq) * 100) : 100;
+        const earnedStars = finalScorePct >= 95 ? 3 : finalScorePct >= 75 ? 2 : 1;
+        saveStageRecord(unit.unit, stage.stageNumber, {
+          completed: true,
+          correct: stage.isQuizStage ? correctCount : steps.length,
+          total: steps.length,
+          scorePct: finalScorePct,
+          spokenCount,
+          stars: earnedStars,
         });
-        setActiveLesson((cur) => (cur ? { ...cur, finished: true } : null));
+
+        const allFiveCleared = unit.stages.every(
+          (s) => s.stageNumber === stage.stageNumber || Boolean(stageRecords[s.stageKey]?.completed)
+        );
+
+        completeLearningLevel(unit.unit, finalScorePct, stage.isQuizStage ? unit.xpBonus : 25);
+        if (stage.isQuizStage) {
+          recordQuizResult({
+            quiz_type: 'daily_test',
+            score: correctCount,
+            total_questions: Math.max(1, totalMcq),
+          });
+        }
+        setActiveLesson((cur) =>
+          cur ? { ...cur, finished: true, unitCompletedNow: allFiveCleared } : null
+        );
       } else {
         setActiveLesson((cur) =>
           cur ? { ...cur, index: cur.index + 1, pickedId: null, feedback: null } : null
@@ -542,25 +661,26 @@ export const Language: React.FC = () => {
       <AppShell fullBleed>
         <div className="min-h-dvh theme-language pt-22 pb-28 px-4">
           <div className="max-w-4xl mx-auto space-y-6">
-            {/* Top 10-Stage Progress Road */}
+            {/* Top 10-Lesson Progress Road */}
             <div className="flex items-center gap-3">
               <button
                 type="button"
                 onClick={() => setActiveLesson(null)}
                 aria-label="Close lesson"
-                className="rounded-full lm-pill p-2 text-slate-300 hover:text-white"
+                className="rounded-full border border-white/20 bg-white/[0.05] p-2 text-slate-300 hover:text-white"
               >
                 <X className="h-5 w-5" />
               </button>
               <div className="flex-1 flex flex-col gap-1">
                 <div className="flex items-center justify-between text-[11px] font-bold">
-                  <span className="lm-muted">
-                    Level {level.level} · Stage {index + 1} / {STAGES_PER_LEVEL}
+                  <span className="text-white/80">
+                    Unit {unit.unit}: {unit.topic} · Stage {stage.stageNumber} ·{' '}
+                    {stage.isQuizStage ? 'Quiz' : 'Lesson'} {index + 1} / {steps.length}
                   </span>
                   <span className="text-emerald-400">{pct}%</span>
                 </div>
                 <div className="grid grid-cols-10 gap-1">
-                  {Array.from({ length: STAGES_PER_LEVEL }).map((_, sIdx) => (
+                  {Array.from({ length: LESSONS_PER_STAGE }).map((_, sIdx) => (
                     <div
                       key={sIdx}
                       className={`h-2.5 rounded-full transition-all duration-300 ${
@@ -568,15 +688,17 @@ export const Language: React.FC = () => {
                           ? 'bg-emerald-400'
                           : sIdx === index
                           ? 'bg-sky-400 shadow-[0_0_8px_#38bdf8]'
-                          : 'lm-card-alt'
+                          : 'bg-white/15'
                       }`}
                     />
                   ))}
                 </div>
               </div>
-              <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#ff9600]">
-                <Flame className="h-5 w-5" /> {currentCombo}×
-              </div>
+              {stage.isQuizStage && (
+                <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#ff9600]">
+                  <Flame className="h-5 w-5" /> {currentCombo}×
+                </div>
+              )}
               <div className="shrink-0">
                 <JellyfishPet
                   mood={feedback?.ok ? 'happy' : 'encouraging'}
@@ -591,26 +713,26 @@ export const Language: React.FC = () => {
                 <div>
                   <span
                     className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider ${
-                      step.isSentence ? 'text-[#0284c7] dark:text-[#49c0f8]' : 'text-[#9333ea] dark:text-[#ce82ff]'
+                      step.isSentence ? 'text-[#49c0f8]' : 'text-[#ce82ff]'
                     }`}
                   >
                     {step.isSentence && <MessageSquareText className="h-3.5 w-3.5" />}
-                    {step.isSentence ? 'Beginner Sentence' : 'New Word'} · Lv {level.level} · Stage {index + 1}/{STAGES_PER_LEVEL}
+                    {step.isSentence ? 'Beginner Sentence' : 'Topic Word'} · Unit {unit.unit} · Stage {stage.stageNumber} · Lesson {index + 1}/{LESSONS_PER_STAGE}
                   </span>
-                  <h2 className="mt-1 font-display text-3xl font-extrabold">
+                  <h2 className="mt-1 font-display text-3xl font-extrabold text-white">
                     {step.word.english_word}
                   </h2>
-                  <p className="text-sm lm-muted">{step.word.meaning}</p>
+                  <p className="text-sm text-white/75">{step.word.meaning}</p>
                   {step.isSentence && (step.literalOrder || step.grammarTip) && (
-                    <div className="mt-3 rounded-2xl border-2 lm-card p-3.5 space-y-1">
+                    <div className="mt-3 rounded-2xl border border-white/15 bg-white/[0.04] p-3.5 space-y-1">
                       {step.literalOrder && (
-                        <p className="text-xs font-bold">
-                          <span className="text-[#0284c7] dark:text-[#49c0f8]">Word order note:</span>{' '}
+                        <p className="text-xs font-bold text-white">
+                          <span className="text-[#49c0f8]">Word order note:</span>{' '}
                           {step.literalOrder}
                         </p>
                       )}
                       {step.grammarTip && (
-                        <p className="text-xs lm-muted">Tip: {step.grammarTip}</p>
+                        <p className="text-xs text-white/75">Tip: {step.grammarTip}</p>
                       )}
                     </div>
                   )}
@@ -624,16 +746,23 @@ export const Language: React.FC = () => {
                   }}
                   className="w-full rounded-2xl border-b-4 border-[#46a302] bg-[#58cc02] py-3.5 text-sm font-extrabold uppercase tracking-wider text-white hover:brightness-105"
                 >
-                  Got It — Practice Now →
+                  {index + 1 >= steps.length
+                    ? `Complete Stage ${stage.stageNumber} (10/10) →`
+                    : `Got It — Next Lesson (${index + 2}/${LESSONS_PER_STAGE}) →`}
                 </button>
               </div>
             ) : (
               <div className="space-y-5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <h2 className="font-display text-2xl sm:text-3xl font-extrabold">
-                    Select &ldquo;{step.word.english_word}&rdquo; in {LANGUAGE_MAP[step.targetLang].name}
-                  </h2>
-                  <span className="rounded-full bg-[#ff9600]/15 border border-[#ff9600]/40 px-3 py-1 text-xs font-extrabold text-amber-700 dark:text-[#ffc800]">
+                  <div>
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                      Stage 5 Topic Quiz · Question {index + 1} / {steps.length}
+                    </p>
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                      Select &ldquo;{step.word.english_word}&rdquo; in {LANGUAGE_MAP[step.targetLang].name}
+                    </h2>
+                  </div>
+                  <span className="rounded-full bg-[#ff9600]/20 border border-[#ff9600]/45 px-3 py-1 text-xs font-extrabold text-[#ffc800]">
                     {comboMeta.label} (+{comboMeta.points} XP)
                   </span>
                 </div>
@@ -652,8 +781,8 @@ export const Language: React.FC = () => {
                               ? 'border-[#58cc02] bg-[#58cc02]/15'
                               : picked
                               ? 'border-[#ff4b4b] bg-[#ff4b4b]/15'
-                              : 'border-[var(--lm-border)] opacity-55'
-                            : 'lm-card hover:border-[#49c0f8]'
+                              : 'border-white/10 opacity-55'
+                            : 'border-white/15 bg-white/[0.04] hover:border-[#49c0f8]'
                         }`}
                       >
                         <button
@@ -682,10 +811,10 @@ export const Language: React.FC = () => {
                           }}
                           className="w-full text-left"
                         >
-                          <p dir={LANGUAGE_MAP[step.targetLang].dir ?? 'ltr'} className="text-2xl font-bold">
+                          <p dir={LANGUAGE_MAP[step.targetLang].dir ?? 'ltr'} className="text-2xl font-bold text-white">
                             {tr?.native_script ?? opt.english_word}
                           </p>
-                          <p className="mt-1 text-xs font-bold text-[#0284c7] dark:text-[#49c0f8]">
+                          <p className="mt-1 text-xs font-bold text-[#49c0f8]">
                             Caption: {tr?.transliteration ?? opt.english_word}
                           </p>
                         </button>
@@ -693,7 +822,7 @@ export const Language: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleSpeak(tr.native_script, step.targetLang, `q-${opt.id}`, 0.9, tr.transliteration)}
-                            className="mt-2 inline-flex items-center gap-1.5 rounded-full lm-pill border px-3 py-1 text-[11px] font-bold hover:border-white/25"
+                            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.05] px-3 py-1 text-[11px] font-bold text-white hover:border-white/40"
                           >
                             <Volume2 className="h-3.5 w-3.5 text-sky-400" /> Listen
                           </button>
@@ -710,8 +839,8 @@ export const Language: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       className={`rounded-2xl border-2 p-4 flex flex-wrap items-center justify-between gap-3 ${
                         feedback.ok
-                          ? 'border-[#58cc02] bg-[#ecfccb] dark:bg-[#1b3320] text-[#2e6f00] dark:text-[#b9f689]'
-                          : 'border-[#ff4b4b] bg-[#fee2e2] dark:bg-[#361e20] text-[#991b1b] dark:text-[#ff9f9f]'
+                          ? 'border-[#58cc02] bg-[#1b3320] text-[#b9f689]'
+                          : 'border-[#ff4b4b] bg-[#361e20] text-[#ff9f9f]'
                       }`}
                     >
                       <div>
@@ -727,7 +856,7 @@ export const Language: React.FC = () => {
                               )}
                             </>
                           ) : (
-                            <>Not quite — retry freely (unlimited attempts!)</>
+                            <>Not quite — keep learning!</>
                           )}
                         </p>
                         {feedback.comboPack && (
@@ -746,7 +875,7 @@ export const Language: React.FC = () => {
                           feedback.ok ? 'bg-[#58cc02] border-[#46a302]' : 'bg-[#ff4b4b] border-[#dc2626]'
                         }`}
                       >
-                        Continue
+                        {index + 1 >= steps.length ? 'Finish Unit Quiz' : 'Continue'}
                       </button>
                     </motion.div>
                   )}
@@ -788,7 +917,7 @@ export const Language: React.FC = () => {
                 life <span className="text-emerald-400">lingvo</span>
               </p>
               <p className="slh-sidebar-subtitle text-[10px] font-bold uppercase tracking-widest lm-muted">
-                ∞ Infinite · 10 Stages / Lv
+                13 Units · 5 Stages · 10 Lessons
               </p>
             </div>
 
@@ -828,59 +957,64 @@ export const Language: React.FC = () => {
               </div>
             )}
 
-            {/* ---------- 1A. DEDICATED 10-STAGE CIRCULAR ORBIT ROAD FOR A SELECTED LEVEL ---------- */}
-            {section === 'learn' && stageRoadLevel && (() => {
-              const lvl = stageRoadLevel;
-              const done = completedLevels.includes(lvl.level);
-              const doneStages = done ? STAGES_PER_LEVEL : (stageProgress[lvl.level] ?? 0);
+            {/* ---------- 1A. DRILL-DOWN STAGE -> 10 LESSONS VIEW ---------- */}
+            {section === 'learn' && selectedUnit && selectedStage && (() => {
               const previewLang = activeLanguages.find((l) => l.code !== 'en') ?? activeLanguages[0];
               return (
-                <StageOrbitView
-                  level={lvl}
-                  done={done}
-                  doneStages={doneStages}
-                  completedLevelsCount={completedLevels.length}
-                  unlockedLevel={unlockedLevel}
+                <StageLessonsView
+                  unit={selectedUnit}
+                  stage={selectedStage}
+                  stageRecord={stageRecords[selectedStage.stageKey]}
                   previewLang={previewLang}
                   speakingKey={speakingKey}
                   getTranslation={getTranslation}
                   onSpeak={handleSpeak}
-                  onBack={() => setStageRoadLevel(null)}
-                  onSelectLevel={(nextLvl) => setStageRoadLevel(nextLvl)}
-                  onOpenNotes={(notesLvl) => {
-                    setGuidebookTab('items');
-                    setGuidebookLevel(notesLvl);
+                  onBackToStages={() => setSelectedStage(null)}
+                  onBackToUnits={() => {
+                    setSelectedStage(null);
+                    setSelectedUnit(null);
                   }}
-                  onStartStage={startLevel}
+                  onStartStageLesson={(startLessonIdx) =>
+                    startStageSession(selectedUnit, selectedStage, startLessonIdx)
+                  }
                 />
               );
             })()}
 
-            {/* ---------- 1. LEARN: PANDA CIRCULAR LEARNING JOURNEY (LEVELS 1 TO ∞) ---------- */}
-            {section === 'learn' && !stageRoadLevel && (
-              <LevelOrbitRoad
-                visibleLevels={visibleLevels}
-                pageStart={pageStart}
-                pageEnd={pageEnd}
-                levelPage={levelPage}
-                unlockedLevel={unlockedLevel}
-                completedLevels={completedLevels}
-                levelStars={levelStars}
-                stageProgress={stageProgress}
-                activeLanguagesCount={activeLanguages.length}
-                jumpInput={jumpInput}
-                setJumpInput={setJumpInput}
-                setLevelPage={setLevelPage}
-                onJumpToLevel={jumpToLevel}
-                onOpenStageRoad={(lvl) => {
-                  setStageRoadLevel(lvl);
+            {/* ---------- 1B. DRILL-DOWN UNIT -> 5 STAGES VIEW ---------- */}
+            {section === 'learn' && selectedUnit && !selectedStage && (
+              <UnitStagesView
+                unit={selectedUnit}
+                stageRecords={stageRecords}
+                onBackToUnits={() => setSelectedUnit(null)}
+                onSelectUnit={(nextNum) => setSelectedUnit(getCurriculumUnit(nextNum))}
+                onSelectStage={(stage) => {
+                  setSelectedStage(stage);
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                onOpenNotes={(lvl) => {
+                onOpenNotes={(unitObj) => {
                   setGuidebookTab('items');
-                  setGuidebookLevel(lvl);
+                  setGuidebookUnit(unitObj);
                 }}
-                onStartLevel={startLevel}
+              />
+            )}
+
+            {/* ---------- 1C. UNITS HOME ROAD: ONLY CONNECTED UNITS + TOPIC NAMES ---------- */}
+            {section === 'learn' && !selectedUnit && (
+              <UnitsPathView
+                units={CURRICULUM_UNITS}
+                activeUnitNumber={activeUnitNumber}
+                stageRecords={stageRecords}
+                activeLanguagesCount={activeLanguages.length}
+                onSelectUnit={(unitObj) => {
+                  setSelectedUnit(unitObj);
+                  setSelectedStage(null);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenNotes={(unitObj) => {
+                  setGuidebookTab('items');
+                  setGuidebookUnit(unitObj);
+                }}
                 onExploreMatrix={() => setSection('matrix')}
               />
             )}
@@ -1082,11 +1216,17 @@ export const Language: React.FC = () => {
                               </span>
                               <button
                                 type="button"
-                                onClick={() => startLevel(getLearningLevel(entry.primaryLevel), entry.primaryStages[0] ?? 1)}
-                                title="Open this exact Level & Stage"
+                                onClick={() => {
+                                  const u = getCurriculumUnit(entry.primaryLevel);
+                                  const st = u.stages[(entry.primaryStages[0] ?? 1) - 1] ?? u.stages[0];
+                                  setSelectedUnit(u);
+                                  setSelectedStage(st);
+                                  startStageSession(u, st, 0);
+                                }}
+                                title="Open this exact Unit & Stage"
                                 className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/25"
                               >
-                                Level {entry.primaryLevel} · Stage {entry.primaryStages.join(', ')}
+                                Unit {entry.primaryLevel} · Stage {entry.primaryStages.join(', ')}
                               </button>
                               {entry.additionalLevels.map((extra) => (
                                 <span
@@ -1431,14 +1571,20 @@ export const Language: React.FC = () => {
             {/* Main Action Buttons — Soap Bubble UI */}
             <SoapBubbleSurface radius={20} className="p-4 space-y-3">
               <h3 className="relative z-10 font-display text-sm font-extrabold">
-                Unlimited Free Learning — No Limits!
+                Structured Non-Repeating Curriculum
               </h3>
               <div className="relative z-10 space-y-3">
                 <SoapBubbleButton
-                  onClick={() => startLevel(getLearningLevel(unlockedLevel))}
+                  onClick={() => openUnitOrNextStage(activeUnitNumber)}
                   className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-emerald-300"
                 >
-                  Start Level {unlockedLevel} / ∞
+                  Open Unit {activeUnitNumber} / {TOTAL_UNITS}
+                </SoapBubbleButton>
+                <SoapBubbleButton
+                  onClick={() => openUnitOrNextStage(SENTENCE_START_UNIT)}
+                  className="w-full h-11 px-4 text-xs font-extrabold uppercase tracking-wider text-sky-300"
+                >
+                  Unit {SENTENCE_START_UNIT} Beginner Sentences
                 </SoapBubbleButton>
                 <SoapBubbleButton
                   onClick={() => setShowLangManager((v) => !v)}
@@ -1501,31 +1647,31 @@ export const Language: React.FC = () => {
         </div>
       )}
 
-      {/* Guidebook & Complete Language Notes Modal */}
-      {guidebookLevel && (
+      {/* Guidebook & Complete Unit Notes Modal */}
+      {guidebookUnit && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/65 backdrop-blur-xs p-4">
           <div className="w-full max-w-3xl max-h-[88dvh] overflow-y-auto rounded-3xl border-2 lm-card p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between gap-2">
               <div>
                 <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
-                  Level {guidebookLevel.level} / ∞ · {STAGES_PER_LEVEL} Stages · Guidebook &amp; Notes
+                  Unit {guidebookUnit.unit} · {STAGES_PER_UNIT} Stages · Guidebook &amp; Notes
                 </p>
                 <h2 className="font-display text-2xl font-extrabold">
-                  {guidebookLevel.title}
+                  {guidebookUnit.topic}
                 </h2>
               </div>
               <button
                 type="button"
                 aria-label="Close guidebook"
-                onClick={() => setGuidebookLevel(null)}
+                onClick={() => setGuidebookUnit(null)}
                 className="rounded-lg p-1.5 lm-muted hover:bg-black/5 dark:hover:bg-white/10"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <p className="text-sm lm-muted">{guidebookLevel.subtitle}</p>
+            <p className="text-sm lm-muted">{guidebookUnit.subtitle}</p>
             <div className="rounded-xl border border-[#1cb0f6]/40 bg-[#1cb0f6]/10 px-3.5 py-2.5 text-xs">
-              <strong className="text-[#0284c7] dark:text-[#49c0f8]">Grammar Focus:</strong> {guidebookLevel.grammarFocus}
+              <strong className="text-[#0284c7] dark:text-[#49c0f8]">Grammar Focus:</strong> {guidebookUnit.grammarFocus}
             </div>
 
             {/* Modal Tabs */}
@@ -1537,7 +1683,7 @@ export const Language: React.FC = () => {
                   guidebookTab === 'items' ? 'bg-[#1cb0f6] text-white' : 'lm-muted'
                 }`}
               >
-                All {STAGES_PER_LEVEL} Stages ({activeLanguages.length} Languages)
+                All 40 {guidebookUnit.kind === 'sentences' ? 'Sentences' : 'Words'} ({activeLanguages.length} Languages)
               </button>
               <button
                 type="button"
@@ -1552,19 +1698,20 @@ export const Language: React.FC = () => {
 
             {guidebookTab === 'items' ? (
               <div className="space-y-3">
-                {getTenStageItems(guidebookLevel).map(({ item: w, isSentence, literalOrder }, sIdx) => {
-                  const stageNum = sIdx + 1;
-                  const stageKind = sIdx % 2 === 0 ? 'Learn & Listen' : 'Practice Quiz';
+                {guidebookUnit.allItems.map(({ item: w, isSentence, literalOrder }, idx) => {
+                  const stageNum = Math.floor(idx / LESSONS_PER_STAGE) + 1;
+                  const lessonNum = (idx % LESSONS_PER_STAGE) + 1;
+                  const stageObj = guidebookUnit.stages[stageNum - 1] ?? guidebookUnit.stages[0];
                   return (
-                    <div key={`${w.id}-stg-${stageNum}`} className="rounded-2xl border lm-card-alt p-3.5 space-y-2.5">
+                    <div key={`${w.id}-gb-${idx}`} className="rounded-2xl border lm-card-alt p-3.5 space-y-2.5">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
                             <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-emerald-300">
-                              Level {guidebookLevel.level} · Stage {stageNum}
+                              Unit {guidebookUnit.unit} · Stage {stageNum} · Lesson {lessonNum}
                             </span>
                             <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-400">
-                              {isSentence ? 'Sentence' : 'Word'} · {stageKind}
+                              {isSentence ? 'Sentence' : 'Word'}
                             </span>
                           </div>
                           <p className="mt-1 font-bold text-sm">{w.english_word}</p>
@@ -1578,13 +1725,15 @@ export const Language: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => {
-                            const target = guidebookLevel;
-                            setGuidebookLevel(null);
-                            startLevel(target, stageNum);
+                            const targetUnit = guidebookUnit;
+                            setGuidebookUnit(null);
+                            setSelectedUnit(targetUnit);
+                            setSelectedStage(stageObj);
+                            startStageSession(targetUnit, stageObj, lessonNum - 1);
                           }}
                           className="rounded-full border lm-pill px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400"
                         >
-                          Play Stage {stageNum}
+                          Open Stage {stageNum}
                         </button>
                       </div>
                       <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
@@ -1598,7 +1747,7 @@ export const Language: React.FC = () => {
                                   <p dir={l.dir ?? 'ltr'} className="font-bold text-sm leading-snug">{tr.native_script}</p>
                                   <button
                                     type="button"
-                                    onClick={() => handleSpeak(tr.native_script, l.code, `gb-${stageNum}-${w.id}-${l.code}`, 0.9, tr.transliteration)}
+                                    onClick={() => handleSpeak(tr.native_script, l.code, `gb-${idx}-${l.code}`, 0.9, tr.transliteration)}
                                     className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-400 hover:underline"
                                   >
                                     <Volume2 className="h-3 w-3" /> {tr.transliteration}
@@ -1644,7 +1793,7 @@ export const Language: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => {
-                    setGuidebookLevel(null);
+                    setGuidebookUnit(null);
                     setNotesScope('all');
                     setSection('notes');
                   }}
@@ -1657,13 +1806,14 @@ export const Language: React.FC = () => {
             <button
               type="button"
               onClick={() => {
-                const target = guidebookLevel;
-                setGuidebookLevel(null);
-                startLevel(target);
+                const targetUnit = guidebookUnit;
+                setGuidebookUnit(null);
+                setSelectedUnit(targetUnit);
+                setSelectedStage(null);
               }}
               className="w-full rounded-xl border-b-4 border-[#46a302] bg-[#58cc02] py-3 text-xs font-extrabold uppercase tracking-wider text-white"
             >
-              Start Level {guidebookLevel.level} →
+              Open Unit {guidebookUnit.unit} Stages →
             </button>
           </div>
         </div>
