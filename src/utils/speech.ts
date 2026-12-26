@@ -457,8 +457,9 @@ function speakWithNativeBrowser(
   return { ok: true, mode: 'native', voiceName: match.voice?.name };
 }
 
-// Dedicated win-fanfare audio player (never interrupts or gets cancelled by lesson TTS)
+// Dedicated win-fanfare audio players (never interrupt or get cancelled by lesson TTS)
 let winAudioEl: HTMLAudioElement | null = null;
+let stageWinAudioEl: HTMLAudioElement | null = null;
 
 export function preloadLevelWinSound(): void {
   if (typeof window === 'undefined') return;
@@ -467,6 +468,11 @@ export function preloadLevelWinSound(): void {
       winAudioEl = new Audio('/sounds/level-win.mp3');
       winAudioEl.preload = 'auto';
       winAudioEl.volume = 0.85;
+    }
+    if (!stageWinAudioEl) {
+      stageWinAudioEl = new Audio('/sounds/stage-win.mp3');
+      stageWinAudioEl.preload = 'auto';
+      stageWinAudioEl.volume = 0.88;
     }
   } catch {
     // ignore audio init error
@@ -483,11 +489,27 @@ export function playLevelWinSound(): void {
     }
     winAudioEl.currentTime = 0;
     void winAudioEl.play().catch(() => {
-      // Fallback chime if browser media playback unavailable
       playAudioBeep(784, 140);
     });
   } catch {
     playAudioBeep(784, 140);
+  }
+}
+
+export function playStageWinSound(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!stageWinAudioEl) {
+      stageWinAudioEl = new Audio('/sounds/stage-win.mp3');
+      stageWinAudioEl.preload = 'auto';
+      stageWinAudioEl.volume = 0.88;
+    }
+    stageWinAudioEl.currentTime = 0;
+    void stageWinAudioEl.play().catch(() => {
+      playAudioBeep(880, 160);
+    });
+  } catch {
+    playAudioBeep(880, 160);
   }
 }
 

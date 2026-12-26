@@ -64,7 +64,7 @@ import {
   type LanguageCode,
   type VocabEntry,
 } from '@/types';
-import { playLevelWinSound, prefetchLessonSpeech, preloadLevelWinSound, speakText } from '@/utils/speech';
+import { playLevelWinSound, playStageWinSound, prefetchLessonSpeech, preloadLevelWinSound, speakText } from '@/utils/speech';
 import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { JellyfishPet } from '@/components/language/JellyfishPet';
@@ -638,7 +638,7 @@ export const Language: React.FC = () => {
                   totalQuestions={Math.max(1, totalMcq)}
                   spokenCount={spokenCount}
                   scorePct={scorePct}
-                  onReplaySound={playLevelWinSound}
+                  onReplaySound={playStageWinSound}
                 />
               )}
 
@@ -760,7 +760,11 @@ export const Language: React.FC = () => {
         );
 
         completeLearningLevel(unit.unit, finalScorePct, stage.isQuizStage ? unit.xpBonus : 25);
-        playLevelWinSound();
+        if (allFiveCleared) {
+          playLevelWinSound();
+        } else {
+          playStageWinSound();
+        }
         if (stage.isQuizStage) {
           recordQuizResult({
             quiz_type: 'daily_test',
