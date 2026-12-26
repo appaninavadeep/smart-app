@@ -71,16 +71,18 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
       typeof window !== 'undefined' &&
       window.matchMedia('(prefers-color-scheme: dark)').matches);
 
-  const closeMenu = () => {
+  const closeMenu = (restoreFocus = false) => {
     setOpen(false);
     setHoveredKey(null);
     setSubPanel(null);
-    window.requestAnimationFrame(() => triggerRef.current?.focus());
+    if (restoreFocus) {
+      window.requestAnimationFrame(() => triggerRef.current?.focus());
+    }
   };
 
   const toggleMenu = () => {
     if (open) {
-      closeMenu();
+      closeMenu(true);
       return;
     }
     const rect = triggerRef.current?.getBoundingClientRect();
@@ -90,6 +92,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
     const y = rect ? Math.round(rect.top + rect.height / 2) : 28;
     const r = Math.ceil(Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)));
     setRevealOrigin({ x, y, r, isLeft: x < vw / 2 });
+    setHoveredKey(null);
     setOpen(true);
   };
 
@@ -111,8 +114,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
         e.preventDefault();
         if (subPanel) {
           setSubPanel(null);
+          setHoveredKey(null);
         } else {
-          closeMenu();
+          closeMenu(true);
         }
       }
     };
@@ -124,7 +128,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
   }, [open, subPanel]);
 
   const handleGoHome = () => {
-    closeMenu();
+    closeMenu(false);
     if (location.pathname !== '/') {
       navigate('/');
     }
@@ -132,13 +136,13 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
 
   const handleAuthAction = async () => {
     if (user) {
-      closeMenu();
+      closeMenu(false);
       await logout();
       if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
         navigate('/login', { replace: true });
       }
     } else {
-      closeMenu();
+      closeMenu(false);
       navigate('/login');
     }
   };
@@ -147,7 +151,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
     if (requireWorkspace && !user) {
       continueAsGuest();
     }
-    closeMenu();
+    closeMenu(false);
     navigate(to);
   };
 
@@ -217,46 +221,35 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                 initial={
                   prefersReduced
                     ? { opacity: 0 }
-                    : {
-                        opacity: 0.4,
-                        clipPath: `circle(0px at ${revealOrigin.x}px ${revealOrigin.y}px)`,
-                      }
+                    : { opacity: 0, scale: 0.94 }
                 }
                 animate={
                   prefersReduced
                     ? { opacity: 1 }
-                    : {
-                        opacity: 1,
-                        clipPath: `circle(${revealOrigin.r}px at ${revealOrigin.x}px ${revealOrigin.y}px)`,
-                      }
+                    : { opacity: 1, scale: 1 }
                 }
                 exit={
                   prefersReduced
                     ? { opacity: 0 }
-                    : {
-                        opacity: 0.2,
-                        clipPath: `circle(0px at ${revealOrigin.x}px ${revealOrigin.y}px)`,
-                      }
+                    : { opacity: 0, scale: 0.97 }
                 }
-                transition={{ duration: prefersReduced ? 0.12 : 0.34, ease: [0.22, 1, 0.36, 1] }}
-                style={{ transformOrigin: `${revealOrigin.x}px ${revealOrigin.y}px` }}
-                onClick={(e) => {
-                  if (e.target === e.currentTarget) closeMenu();
+                transition={{ duration: prefersReduced ? 0.1 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+                style={{
+                  transformOrigin: `${revealOrigin.x}px ${revealOrigin.y}px`,
+                  WebkitTapHighlightColor: 'transparent',
                 }}
-                className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain bg-[#070c14]/96 backdrop-blur-md text-[#e6ebf2] touch-manipulation"
+                onClick={(e) => {
+                  if (e.target === e.currentTarget) closeMenu(true);
+                }}
+                className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain bg-[#070c14]/[0.97] text-[#e6ebf2] touch-manipulation"
               >
-                {/* Existing-theme ambient glow & subtle dot grid */}
+                {/* Lightweight gradient aura (zero mobile blur filter repaints) */}
                 <div className="topo-dot-grid opacity-20" />
                 <div
-                  className="pointer-events-none fixed -top-28 -right-24 h-80 w-80 rounded-full blur-3xl opacity-30"
+                  className="pointer-events-none fixed inset-0 opacity-75"
                   style={{
-                    background: 'radial-gradient(circle, rgba(97,220,163,0.35), transparent 70%)',
-                  }}
-                />
-                <div
-                  className="pointer-events-none fixed -bottom-28 -left-24 h-80 w-80 rounded-full blur-3xl opacity-25"
-                  style={{
-                    background: 'radial-gradient(circle, rgba(34,211,238,0.3), transparent 70%)',
+                    background:
+                      'radial-gradient(circle at 88% 10%, rgba(97,220,163,0.16), transparent 45%), radial-gradient(circle at 12% 90%, rgba(34,211,238,0.14), transparent 45%)',
                   }}
                 />
 
@@ -280,9 +273,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
 
                   <button
                     type="button"
-                    onClick={closeMenu}
+                    onClick={() => closeMenu(true)}
                     aria-label="Close navigation menu"
-                    className="slh-mobile-target inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/85 text-white transition hover:border-[#61dca3]/70 hover:text-[#61dca3] touch-manipulation"
+                    className="slh-mobile-target inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/90 text-white transition active:scale-95 hover:border-[#61dca3]/70 hover:text-[#61dca3] touch-manipulation"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -291,14 +284,14 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                 {/* Main Split Menu Canvas */}
                 <div
                   onClick={(e) => {
-                    if (e.target === e.currentTarget) closeMenu();
+                    if (e.target === e.currentTarget) closeMenu(true);
                   }}
                   className="relative z-10 mx-auto grid w-full max-w-6xl flex-1 grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,420px)] gap-6 lg:gap-12 px-4 sm:px-8 py-4 sm:py-8 items-start lg:items-center"
                 >
                   {/* Vertical Focus-Dim Menu List (Hidden on <lg when mobile sub-panel is active so sub-panel stays at top of phone screen) */}
                   <nav
                     aria-label="Full-screen menu"
-                    onMouseLeave={() => setHoveredKey(null)}
+                    onPointerLeave={() => setHoveredKey(null)}
                     className={`${
                       subPanel ? 'hidden lg:flex' : 'flex'
                     } flex-col space-y-1.5 sm:space-y-3`}
@@ -313,14 +306,16 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                         <motion.button
                           key={item.key}
                           type="button"
-                          initial={prefersReduced ? false : { opacity: 0, x: -12 }}
+                          initial={prefersReduced ? false : { opacity: 0, x: -10 }}
                           animate={{ opacity: isDimmed ? 0.36 : 1, x: 0 }}
                           transition={{
-                            opacity: { duration: 0.18 },
-                            x: { duration: 0.24, delay: idx * 0.03, ease: [0.22, 1, 0.36, 1] },
+                            opacity: { duration: 0.16 },
+                            x: { duration: 0.2, delay: idx * 0.025, ease: [0.22, 1, 0.36, 1] },
                           }}
-                          onMouseEnter={() => setHoveredKey(item.key)}
-                          onFocus={() => setHoveredKey(item.key)}
+                          onPointerEnter={(e) => {
+                            if (e.pointerType !== 'touch') setHoveredKey(item.key);
+                          }}
+                          onPointerLeave={() => setHoveredKey(null)}
                           onClick={item.onSelect}
                           aria-expanded={
                             item.key === 'notifications' ||
@@ -329,7 +324,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                               ? subPanel === item.key
                               : undefined
                           }
-                          className="group slh-mobile-target flex w-full items-center justify-between gap-3 sm:gap-4 rounded-2xl px-2.5 sm:px-5 py-2.5 sm:py-3.5 text-left transition-transform duration-200 hover:translate-x-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#61dca3] touch-manipulation"
+                          className="group slh-mobile-target flex w-full items-center justify-between gap-3 sm:gap-4 rounded-2xl px-2.5 sm:px-5 py-2.5 sm:py-3.5 text-left transition-transform duration-150 active:scale-[0.98] [@media(hover:hover)]:hover:translate-x-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#61dca3] touch-manipulation"
                         >
                           <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
                             <span
@@ -409,8 +404,11 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                     <div className="w-full space-y-3">
                       <button
                         type="button"
-                        onClick={() => setSubPanel(null)}
-                        className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/85 px-3.5 py-2 text-xs font-semibold text-white hover:border-[#61dca3]/60 touch-manipulation"
+                        onClick={() => {
+                          setSubPanel(null);
+                          setHoveredKey(null);
+                        }}
+                        className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/85 px-3.5 py-2 text-xs font-semibold text-white active:scale-95 hover:border-[#61dca3]/60 touch-manipulation"
                       >
                         <ArrowLeft className="h-4 w-4 text-[#61dca3]" /> Back to Menu
                       </button>

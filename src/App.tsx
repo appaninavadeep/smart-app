@@ -51,9 +51,9 @@ const AnimatedRoutes: React.FC = () => {
   return (
     <motion.div
       key={routeKey}
-      initial={{ opacity: 0 }}
+      initial={{ opacity: 0.92 }}
       animate={{ opacity: 1 }}
-      transition={{ duration: 0.2, ease: 'easeOut' }}
+      transition={{ duration: 0.14, ease: 'easeOut' }}
       className="min-h-dvh"
     >
         <Routes location={location}>

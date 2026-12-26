@@ -124,7 +124,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
       </main>
 
       {/* Mobile Bottom Soap Bubble Navigation */}
-      <div className="fixed inset-x-0 bottom-0 z-40 md:hidden pb-safe px-2.5">
+      <div className="fixed inset-x-0 bottom-0 z-50 md:hidden pb-safe px-2.5">
         <SoapBubbleSurface
           as="nav"
           aria-label="Mobile navigation"
@@ -135,8 +135,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             <NavLink
               key={to}
               to={to}
+              style={{ WebkitTapHighlightColor: 'transparent' }}
               className={({ isActive }) =>
-                `slh-mobile-target relative z-10 flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 min-h-[46px] text-[10px] font-semibold transition ${
+                `slh-mobile-target relative z-10 flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 min-h-[46px] text-[10px] font-semibold transition active:scale-95 touch-manipulation ${
                   isActive
                     ? 'bg-sky-500/20 dark:bg-cyan-400/20 text-sky-700 dark:text-cyan-200 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]'
                     : 'text-slate-800 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white'
