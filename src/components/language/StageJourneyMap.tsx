@@ -16,7 +16,7 @@ import {
   Volume2,
   Zap,
 } from 'lucide-react';
-import { PandaMascot, type PandaMood } from './PandaMascot';
+import { JellyfishPet, type PetMood } from './JellyfishPet';
 import {
   getLearningLevel,
   getTenStageItems,
@@ -37,8 +37,8 @@ const UNIT_COLORS = [
   { bg: '#22d3ee', skirt: '#0b879c', ring: 'rgba(34, 211, 238, 0.45)' },
 ];
 
-// Gentle S-curve mobile/winding path x-positions inside a 140px SVG track
-const CURVE_X = [70, 108, 118, 86, 40, 24, 52, 98];
+// Gentle S-curve horizontal offsets centered inside a 140px SVG track
+const CURVE_X = [70, 106, 116, 86, 40, 24, 52, 98];
 
 interface StageOrbitViewProps {
   level: LearningLevel;
@@ -80,17 +80,17 @@ export const StageOrbitView: React.FC<StageOrbitViewProps> = ({
   const activeStageNum = done ? STAGES_PER_LEVEL : Math.min(STAGES_PER_LEVEL, doneStages + 1);
 
   const [focusedStage, setFocusedStage] = useState<number>(activeStageNum);
-  const [pandaOverride, setPandaOverride] = useState<{ mood: PandaMood; caption: string } | null>(null);
+  const [petOverride, setPetOverride] = useState<{ mood: PetMood; caption: string } | null>(null);
 
-  const pandaMood: PandaMood = useMemo(() => {
-    if (pandaOverride) return pandaOverride.mood;
+  const petMood: PetMood = useMemo(() => {
+    if (petOverride) return petOverride.mood;
     if (isLevelLocked) return 'waiting';
     if (done && completedLevelsCount >= 2) return 'ecstatic';
     if (done) return 'happy';
     if (doneStages > 0) return 'encouraging';
     if (completedLevelsCount >= 1) return 'welcoming';
     return 'curious';
-  }, [pandaOverride, isLevelLocked, done, completedLevelsCount, doneStages]);
+  }, [petOverride, isLevelLocked, done, completedLevelsCount, doneStages]);
 
   const focusedEntry = tenStages[focusedStage - 1] ?? tenStages[0];
   const focusedTr = focusedEntry && previewLang ? getTranslation(focusedEntry.item, previewLang.code) : undefined;
@@ -111,26 +111,26 @@ export const StageOrbitView: React.FC<StageOrbitViewProps> = ({
   const handleNodeSelect = (stageNum: number, stageDone: boolean, stageLocked: boolean) => {
     setFocusedStage(stageNum);
     if (stageLocked) {
-      setPandaOverride({
+      setPetOverride({
         mood: 'waiting',
-        caption: `Stage ${stageNum} awaits — tap Start to jump ahead or clear earlier stages!`,
+        caption: `Stage ${stageNum} awaits — clear earlier stages or tap Start!`,
       });
     } else if (stageDone) {
-      setPandaOverride({
+      setPetOverride({
         mood: 'happy',
         caption: `Stage ${stageNum} mastered! Replay anytime for extra XP.`,
       });
     } else {
-      setPandaOverride({
+      setPetOverride({
         mood: 'encouraging',
-        caption: `Stage ${stageNum} is ready — let's learn together!`,
+        caption: `Stage ${stageNum} is glowing — ready to dive in!`,
       });
     }
   };
 
   return (
     <div className="space-y-5 pb-10">
-      {/* Top Unit Banner matching reference screenshot */}
+      {/* Top Unit Banner */}
       <div
         className="rounded-3xl border p-4 sm:p-5 space-y-3 shadow-lg"
         style={{
@@ -195,362 +195,238 @@ export const StageOrbitView: React.FC<StageOrbitViewProps> = ({
         </div>
       </div>
 
-      {/* ================= DESKTOP ORBITAL CIRCULAR LEARNING WORLD (md+) ================= */}
-      <div className="hidden md:grid lg:grid-cols-[minmax(0,1fr)_310px] gap-6 items-center rounded-3xl border lm-card p-6 lg:p-8 relative overflow-hidden">
-        {/* Decorative background rings */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full opacity-20"
-          style={{ background: `radial-gradient(circle, ${color.bg}, transparent 70%)` }}
-        />
+      {/* Top-to-Bottom Stages (Desktop: Top-to-Bottom Winding Path + Floating Pet Sanctuary; Mobile: Compact Pet Card + Winding S-Curve) */}
+      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_320px] gap-6 items-start">
+        {/* TOP-TO-BOTTOM VERTICAL WINDING STAGE JOURNEY (Stage 1 -> Stage 10) */}
+        <div className="rounded-3xl border lm-card px-4 sm:px-8 py-6">
+          <div className="relative mx-auto flex max-w-[380px] flex-col items-center">
+            {tenStages.map(({ item, isSentence }, sIdx) => {
+              const stageNum = sIdx + 1;
+              const curX = CURVE_X[sIdx % CURVE_X.length];
+              const prevX = sIdx > 0 ? CURVE_X[(sIdx - 1) % CURVE_X.length] : curX;
+              const nextX = CURVE_X[(sIdx + 1) % CURVE_X.length];
+              const stageDone = stageNum <= doneStages;
+              const stageActive = stageNum === activeStageNum && !done && !isLevelLocked;
+              const stageLocked = isLevelLocked || (!done && stageNum > activeStageNum);
+              const isSelected = stageNum === focusedStage;
+              const StageIcon = getStageIcon(sIdx, stageDone, stageLocked);
 
-        {/* Circular Orbital Stage Arena */}
-        <div className="relative mx-auto w-[500px] h-[500px] lg:w-[540px] lg:h-[540px] flex items-center justify-center">
-          {/* Circular Dashed Track & Progress Arc SVG */}
-          <svg
-            viewBox="0 0 540 540"
-            className="pointer-events-none absolute inset-0 h-full w-full"
-            aria-hidden="true"
-          >
-            <circle
-              cx="270"
-              cy="270"
-              r="196"
-              fill="none"
-              stroke="rgba(148,163,184,0.18)"
-              strokeWidth="18"
-            />
-            <circle
-              cx="270"
-              cy="270"
-              r="196"
-              fill="none"
-              stroke={color.bg}
-              strokeOpacity="0.45"
-              strokeWidth="3"
-              strokeDasharray="8 10"
-            />
-            {doneStages > 0 && (
-              <circle
-                cx="270"
-                cy="270"
-                r="196"
-                fill="none"
-                stroke="#34d399"
-                strokeWidth="5"
-                strokeLinecap="round"
-                strokeDasharray={2 * Math.PI * 196}
-                strokeDashoffset={2 * Math.PI * 196 * (1 - doneStages / STAGES_PER_LEVEL)}
-                transform="rotate(-90 270 270)"
-              />
-            )}
-            {/* Decorative stars/sparkles */}
-            <circle cx="88" cy="116" r="3" fill="#61dca3" opacity="0.55" />
-            <circle cx="456" cy="134" r="3.5" fill="#22d3ee" opacity="0.55" />
-            <circle cx="96" cy="412" r="3" fill="#fbbf24" opacity="0.5" />
-            <circle cx="446" cy="402" r="3.5" fill={color.bg} opacity="0.55" />
-          </svg>
+              return (
+                <div key={stageNum} className="relative flex w-full flex-col items-center">
+                  <div className="relative h-[108px] w-[140px] flex items-center justify-center">
+                    <svg
+                      viewBox="0 0 140 108"
+                      preserveAspectRatio="none"
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 h-full w-full"
+                    >
+                      {sIdx > 0 && (
+                        <path
+                          d={`M ${prevX} 0 C ${prevX} 28, ${curX} 28, ${curX} 54`}
+                          fill="none"
+                          stroke={stageDone ? '#58cc02' : 'rgba(148,163,184,0.28)'}
+                          strokeWidth="4"
+                          strokeDasharray="6 6"
+                          strokeLinecap="round"
+                        />
+                      )}
+                      {sIdx < STAGES_PER_LEVEL - 1 && (
+                        <path
+                          d={`M ${curX} 54 C ${curX} 80, ${nextX} 80, ${nextX} 108`}
+                          fill="none"
+                          stroke={stageDone ? '#58cc02' : 'rgba(148,163,184,0.28)'}
+                          strokeWidth="4"
+                          strokeDasharray="6 6"
+                          strokeLinecap="round"
+                        />
+                      )}
+                    </svg>
 
-          {/* Central Circular Panda Sanctuary */}
-          <div className="relative z-10 flex h-56 w-56 flex-col items-center justify-center rounded-full border-2 border-[#61dca3]/35 bg-gradient-to-b from-[#132340]/95 to-[#0b1428]/98 shadow-[0_20px_50px_-12px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.12)] p-3">
-            <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
-              <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(148,163,184,0.14)" strokeWidth="4" />
-              <circle
-                cx="50"
-                cy="50"
-                r="44"
-                fill="none"
-                stroke="#61dca3"
-                strokeWidth="4"
-                strokeLinecap="round"
-                strokeDasharray={ringCircumference}
-                strokeDashoffset={ringCircumference * (1 - pct / 100)}
+                    <div
+                      style={{ transform: `translateX(${curX - 70}px)` }}
+                      className="relative z-10 flex flex-col items-center"
+                    >
+                      {stageActive && (
+                        <span
+                          className="mb-1.5 rounded-xl border border-white/20 bg-[#0b1428] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow-lg animate-bounce"
+                          style={{ color: color.bg }}
+                        >
+                          Start
+                        </span>
+                      )}
+                      <div className="relative">
+                        {stageActive && (
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute -inset-2 rounded-full border-[3px] border-dashed animate-spin"
+                            style={{ borderColor: color.bg, animationDuration: '9s' }}
+                          />
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => {
+                            handleNodeSelect(stageNum, stageDone, stageLocked);
+                            onStartStage(level, stageNum);
+                          }}
+                          aria-label={`Play Level ${level.level} Stage ${stageNum}`}
+                          style={{
+                            backgroundColor: stageDone
+                              ? '#58cc02'
+                              : stageActive
+                              ? color.bg
+                              : '#2b3648',
+                            boxShadow: stageDone
+                              ? '0 6px 0 #3d8f01'
+                              : stageActive
+                              ? `0 6px 0 ${color.skirt}, 0 0 18px ${color.ring}`
+                              : '0 6px 0 #18202c',
+                          }}
+                          className={`relative grid h-16 w-16 place-items-center rounded-full border-t border-white/25 text-white transition active:translate-y-1 hover:scale-105 touch-manipulation ${
+                            isSelected ? 'ring-2 ring-white/60' : ''
+                          } ${stageLocked && !stageDone ? 'opacity-85 text-slate-300' : ''}`}
+                        >
+                          <StageIcon className="h-6 w-6" />
+                          <span className="absolute -bottom-2 rounded-full bg-[#070c14] border border-white/20 px-1.5 py-0.5 font-mono-tech text-[9px] font-extrabold text-white">
+                            {stageNum}
+                          </span>
+                          {stageLocked && !stageDone && (
+                            <Lock className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#0f172a] p-0.5 text-slate-300" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-[11px] font-semibold text-[#b3b8d4] text-center max-w-[230px] truncate -mt-1 mb-1">
+                    S{stageNum}: {isSentence ? '“' : ''}{item.english_word}{isSentence ? '”' : ''}
+                  </p>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* Sticky Circular Jellyfish Pet Sanctuary + Stage Preview Card */}
+        <aside className="order-first lg:order-last space-y-4 lg:sticky lg:top-20">
+          {/* Central Circular Jellyfish Platform */}
+          <div className="rounded-3xl border border-cyan-400/35 bg-gradient-to-b from-[#132340]/95 to-[#0b1428]/98 p-5 flex flex-col items-center text-center shadow-2xl">
+            <div className="relative grid h-44 w-44 place-items-center rounded-full border-2 border-cyan-400/35 bg-[#070c14]/70 shadow-[inset_0_0_28px_rgba(34,211,238,0.16)]">
+              <svg viewBox="0 0 100 100" className="pointer-events-none absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+                <circle cx="50" cy="50" r="44" fill="none" stroke="rgba(148,163,184,0.14)" strokeWidth="4" />
+                <circle
+                  cx="50"
+                  cy="50"
+                  r="44"
+                  fill="none"
+                  stroke="#38bdf8"
+                  strokeWidth="4"
+                  strokeLinecap="round"
+                  strokeDasharray={ringCircumference}
+                  strokeDashoffset={ringCircumference * (1 - pct / 100)}
+                />
+              </svg>
+              <JellyfishPet
+                mood={petMood}
+                size="md"
+                caption=""
+                onTap={() =>
+                  setPetOverride({
+                    mood: done ? 'ecstatic' : 'encouraging',
+                    caption: `Level ${level.level}: ${doneStages}/${STAGES_PER_LEVEL} complete!`,
+                  })
+                }
               />
-            </svg>
-            <PandaMascot
-              mood={pandaMood}
-              size="md"
-              caption={pandaOverride?.caption}
-              onTap={() =>
-                setPandaOverride({
-                  mood: done ? 'ecstatic' : 'encouraging',
-                  caption: `Level ${level.level}: ${doneStages}/${STAGES_PER_LEVEL} complete!`,
-                })
-              }
-            />
+            </div>
+
+            <p className="mt-3 text-xs font-semibold text-cyan-200">
+              {petOverride?.caption ??
+                (done
+                  ? `Level ${level.level} cleared! Every stage shines bright!`
+                  : isLevelLocked
+                  ? `Locked preview — Stage ${activeStageNum} awaits!`
+                  : `Stage ${activeStageNum} of ${STAGES_PER_LEVEL} up next!`)}
+            </p>
           </div>
 
-          {/* 10 Orbital Raised 3D Circular Stage Platforms */}
-          {tenStages.map((_, sIdx) => {
-            const stageNum = sIdx + 1;
-            const angle = -Math.PI / 2 + (sIdx * 2 * Math.PI) / STAGES_PER_LEVEL;
-            const radiusPct = 36.5; // matches 196 / 540
-            const leftPct = 50 + radiusPct * Math.cos(angle);
-            const topPct = 50 + radiusPct * Math.sin(angle);
+          {/* Focused Stage Quick Launch Card */}
+          {focusedEntry && (
+            <div className="rounded-3xl border border-white/15 bg-[#0f1b31]/95 p-5 space-y-3.5 shadow-xl">
+              <div className="flex items-center justify-between gap-2">
+                <span
+                  className="rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider"
+                  style={{
+                    backgroundColor: focusedDone ? 'rgba(88,204,2,0.2)' : `${color.bg}28`,
+                    color: focusedDone ? '#6ee7b7' : '#ffffff',
+                  }}
+                >
+                  Stage {focusedStage} of {STAGES_PER_LEVEL}
+                </span>
+                {focusedDone ? (
+                  <span className="inline-flex items-center gap-0.5 text-amber-300 text-xs font-bold">
+                    <Star className="h-3.5 w-3.5 fill-amber-300" /> Done
+                  </span>
+                ) : focusedLocked ? (
+                  <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
+                    <Lock className="h-3 w-3" /> Upcoming
+                  </span>
+                ) : (
+                  <span className="text-[11px] font-bold text-[#61dca3]">Active</span>
+                )}
+              </div>
 
-            const stageDone = stageNum <= doneStages;
-            const stageActive = stageNum === activeStageNum && !done && !isLevelLocked;
-            const stageLocked = isLevelLocked || (!done && stageNum > activeStageNum);
-            const isSelected = stageNum === focusedStage;
-            const StageIcon = getStageIcon(sIdx, stageDone, stageLocked);
+              <div>
+                <h2 className="font-display text-lg font-extrabold text-white">
+                  {focusedEntry.isSentence ? '“' : ''}
+                  {focusedEntry.item.english_word}
+                  {focusedEntry.isSentence ? '”' : ''}
+                </h2>
+                {focusedTr && previewLang && (
+                  <p className="mt-1 text-sm font-semibold" style={{ color: previewLang.accent }}>
+                    <span dir={previewLang.dir ?? 'ltr'}>{focusedTr.native_script}</span>{' '}
+                    <span className="text-xs text-cyan-300">· {focusedTr.transliteration}</span>
+                  </p>
+                )}
+              </div>
 
-            return (
-              <div
-                key={stageNum}
-                style={{ left: `${leftPct}%`, top: `${topPct}%` }}
-                className="absolute -translate-x-1/2 -translate-y-1/2 z-20"
-              >
-                {stageActive && (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute -inset-2.5 rounded-full border-[3px] border-dashed animate-spin"
-                    style={{ borderColor: color.bg, animationDuration: '9s' }}
-                  />
+              <div className="flex items-center gap-2">
+                {focusedTr && previewLang && (
+                  <button
+                    type="button"
+                    aria-label={`Listen to Stage ${focusedStage}`}
+                    onClick={() =>
+                      onSpeak(
+                        focusedTr.native_script,
+                        previewLang.code,
+                        `orbit-${level.level}-${focusedStage}`,
+                        0.9,
+                        focusedTr.transliteration
+                      )
+                    }
+                    className="rounded-2xl border border-white/15 bg-[#070c14]/70 p-3 hover:border-cyan-400/50"
+                  >
+                    <Volume2
+                      className={`h-4 w-4 ${
+                        speakingKey === `orbit-${level.level}-${focusedStage}`
+                          ? 'animate-pulse text-[#61dca3]'
+                          : 'text-cyan-300'
+                      }`}
+                    />
+                  </button>
                 )}
                 <button
                   type="button"
-                  onClick={() => handleNodeSelect(stageNum, stageDone, stageLocked)}
-                  onDoubleClick={() => onStartStage(level, stageNum)}
-                  aria-label={`Level ${level.level} Stage ${stageNum}`}
+                  onClick={() => onStartStage(level, focusedStage)}
+                  className="flex-1 rounded-2xl border-b-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white transition active:translate-y-0.5 hover:brightness-110"
                   style={{
-                    backgroundColor: stageDone
-                      ? '#58cc02'
-                      : stageActive
-                      ? color.bg
-                      : '#283548',
-                    boxShadow: stageDone
-                      ? '0 6px 0 #3d8f01, 0 12px 20px rgba(0,0,0,0.45)'
-                      : stageActive
-                      ? `0 6px 0 ${color.skirt}, 0 0 22px ${color.ring}`
-                      : '0 6px 0 #161f2c, 0 8px 14px rgba(0,0,0,0.35)',
+                    backgroundColor: focusedDone ? '#58cc02' : color.bg,
+                    borderColor: focusedDone ? '#3d8f01' : color.skirt,
                   }}
-                  className={`relative grid h-14 w-14 place-items-center rounded-full border-t border-white/25 transition-transform duration-150 active:translate-y-1 hover:scale-110 ${
-                    isSelected ? 'ring-2 ring-white ring-offset-2 ring-offset-[#0b1428]' : ''
-                  } ${stageLocked && !stageDone ? 'opacity-80 text-slate-300' : 'text-white'}`}
                 >
-                  <StageIcon className="h-5 w-5 drop-shadow-sm" />
-                  <span className="absolute -bottom-2 rounded-full bg-[#070c14] border border-white/20 px-1.5 py-0.5 font-mono-tech text-[9px] font-extrabold text-white">
-                    {stageNum}
-                  </span>
-                  {stageLocked && !stageDone && (
-                    <Lock className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#0f172a] p-0.5 text-slate-300" />
-                  )}
+                  {focusedDone ? `Replay Stage ${focusedStage}` : `Start Stage ${focusedStage} +20 XP`}
                 </button>
               </div>
-            );
-          })}
-        </div>
-
-        {/* Selected Stage Launch Popover Card (matches frame_2 in video!) */}
-        {focusedEntry && (
-          <div className="rounded-3xl border border-[#61dca3]/35 bg-[#0f1b31]/95 p-5 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between gap-2">
-              <span
-                className="rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider"
-                style={{
-                  backgroundColor: focusedDone ? 'rgba(88,204,2,0.2)' : `${color.bg}28`,
-                  color: focusedDone ? '#6ee7b7' : '#ffffff',
-                }}
-              >
-                Stage {focusedStage} of {STAGES_PER_LEVEL}
-              </span>
-              {focusedDone ? (
-                <span className="inline-flex items-center gap-0.5 text-amber-300 text-xs font-bold">
-                  <Star className="h-3.5 w-3.5 fill-amber-300" /> Done
-                </span>
-              ) : focusedLocked ? (
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-400">
-                  <Lock className="h-3 w-3" /> Upcoming
-                </span>
-              ) : (
-                <span className="text-[11px] font-bold text-[#61dca3]">Active Stage</span>
-              )}
             </div>
-
-            <div>
-              <p className="text-xs font-semibold text-[#b3b8d4]">
-                {focusedStage % 2 === 0 ? 'Practice Quiz Challenge' : 'Learn & Pronounce'}
-              </p>
-              <h2 className="mt-1 font-display text-lg font-extrabold text-white">
-                {focusedEntry.isSentence ? '“' : ''}
-                {focusedEntry.item.english_word}
-                {focusedEntry.isSentence ? '”' : ''}
-              </h2>
-              {focusedTr && previewLang && (
-                <p className="mt-1.5 text-sm font-semibold" style={{ color: previewLang.accent }}>
-                  <span dir={previewLang.dir ?? 'ltr'}>{focusedTr.native_script}</span>{' '}
-                  <span className="text-xs text-cyan-300">· {focusedTr.transliteration}</span>
-                </p>
-              )}
-              {focusedEntry.literalOrder && (
-                <p className="mt-1 text-[11px] text-[#b3b8d4]">Word order: {focusedEntry.literalOrder}</p>
-              )}
-            </div>
-
-            <div className="flex items-center gap-2">
-              {focusedTr && previewLang && (
-                <button
-                  type="button"
-                  aria-label={`Listen to Stage ${focusedStage}`}
-                  onClick={() =>
-                    onSpeak(
-                      focusedTr.native_script,
-                      previewLang.code,
-                      `orbit-${level.level}-${focusedStage}`,
-                      0.9,
-                      focusedTr.transliteration
-                    )
-                  }
-                  className="rounded-2xl border border-white/15 bg-[#070c14]/70 p-3 hover:border-cyan-400/50"
-                >
-                  <Volume2
-                    className={`h-4 w-4 ${
-                      speakingKey === `orbit-${level.level}-${focusedStage}`
-                        ? 'animate-pulse text-[#61dca3]'
-                        : 'text-cyan-300'
-                    }`}
-                  />
-                </button>
-              )}
-              <button
-                type="button"
-                onClick={() => onStartStage(level, focusedStage)}
-                className="flex-1 rounded-2xl border-b-4 py-3 text-xs font-extrabold uppercase tracking-wider text-white transition active:translate-y-0.5 hover:brightness-110"
-                style={{
-                  backgroundColor: focusedDone ? '#58cc02' : color.bg,
-                  borderColor: focusedDone ? '#3d8f01' : color.skirt,
-                }}
-              >
-                {focusedDone ? `Replay Stage ${focusedStage}` : `Start Stage ${focusedStage} +20 XP`}
-              </button>
-            </div>
-          </div>
-        )}
-      </div>
-
-      {/* ================= MOBILE VERTICAL WINDING PATH (matching Duolingo screenshot) ================= */}
-      <div className="md:hidden space-y-5">
-        {/* Top Panda Stage Companion Card */}
-        <div className="rounded-3xl border border-[#61dca3]/30 bg-[#0f1b31]/92 p-4 flex items-center gap-3.5 shadow-lg">
-          <PandaMascot
-            mood={pandaMood}
-            size="sm"
-            caption=""
-            onTap={() =>
-              setPandaOverride({
-                mood: done ? 'ecstatic' : 'encouraging',
-                caption: `${doneStages}/${STAGES_PER_LEVEL} stages complete!`,
-              })
-            }
-          />
-          <div className="min-w-0 flex-1 space-y-1.5">
-            <p className="text-[11px] font-bold text-[#61dca3]">
-              {pandaOverride?.caption ??
-                (done
-                  ? `Level ${level.level} cleared!`
-                  : `Stage ${activeStageNum} of ${STAGES_PER_LEVEL} up next`)}
-            </p>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
-              <div
-                className="h-full rounded-full transition-all"
-                style={{ width: `${pct}%`, backgroundColor: color.bg }}
-              />
-            </div>
-            <button
-              type="button"
-              onClick={() => onStartStage(level, focusedStage)}
-              className="mt-1 inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-[11px] font-extrabold uppercase text-white"
-              style={{ backgroundColor: color.bg }}
-            >
-              {focusedDone ? `Replay S${focusedStage}` : `Continue S${focusedStage}`} →
-            </button>
-          </div>
-        </div>
-
-        {/* Vertical S-Curve Raised 3D Stage Nodes */}
-        <div className="relative mx-auto flex max-w-[300px] flex-col items-center py-2">
-          {tenStages.map(({ item, isSentence }, sIdx) => {
-            const stageNum = sIdx + 1;
-            const curX = CURVE_X[sIdx % CURVE_X.length];
-            const prevX = sIdx > 0 ? CURVE_X[(sIdx - 1) % CURVE_X.length] : curX;
-            const nextX = CURVE_X[(sIdx + 1) % CURVE_X.length];
-            const stageDone = stageNum <= doneStages;
-            const stageActive = stageNum === activeStageNum && !done && !isLevelLocked;
-            const stageLocked = isLevelLocked || (!done && stageNum > activeStageNum);
-            const StageIcon = getStageIcon(sIdx, stageDone, stageLocked);
-
-            return (
-              <div key={stageNum} className="relative flex w-full flex-col items-center">
-                <div className="relative h-[102px] w-[140px] flex items-center justify-center">
-                  <svg
-                    viewBox="0 0 140 102"
-                    preserveAspectRatio="none"
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 h-full w-full"
-                  >
-                    {sIdx > 0 && (
-                      <path
-                        d={`M ${prevX} 0 C ${prevX} 26, ${curX} 26, ${curX} 51`}
-                        fill="none"
-                        stroke={stageDone ? '#58cc02' : 'rgba(148,163,184,0.28)'}
-                        strokeWidth="4"
-                        strokeDasharray="6 6"
-                        strokeLinecap="round"
-                      />
-                    )}
-                    {sIdx < STAGES_PER_LEVEL - 1 && (
-                      <path
-                        d={`M ${curX} 51 C ${curX} 76, ${nextX} 76, ${nextX} 102`}
-                        fill="none"
-                        stroke={stageDone ? '#58cc02' : 'rgba(148,163,184,0.28)'}
-                        strokeWidth="4"
-                        strokeDasharray="6 6"
-                        strokeLinecap="round"
-                      />
-                    )}
-                  </svg>
-
-                  <div
-                    style={{ transform: `translateX(${curX - 70}px)` }}
-                    className="relative z-10 flex flex-col items-center"
-                  >
-                    {stageActive && (
-                      <span
-                        className="mb-1.5 rounded-xl border border-white/20 bg-[#0b1428] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow-lg animate-bounce"
-                        style={{ color: color.bg }}
-                      >
-                        Start
-                      </span>
-                    )}
-                    <button
-                      type="button"
-                      onClick={() => onStartStage(level, stageNum)}
-                      aria-label={`Play Level ${level.level} Stage ${stageNum}`}
-                      style={{
-                        backgroundColor: stageDone
-                          ? '#58cc02'
-                          : stageActive
-                          ? color.bg
-                          : '#2b3648',
-                        boxShadow: stageDone
-                          ? '0 6px 0 #3d8f01'
-                          : stageActive
-                          ? `0 6px 0 ${color.skirt}, 0 0 0 4px ${color.ring}`
-                          : '0 6px 0 #18202c',
-                      }}
-                      className="grid h-16 w-16 place-items-center rounded-full border-t border-white/25 text-white transition active:translate-y-1 touch-manipulation"
-                    >
-                      <StageIcon className="h-6 w-6" />
-                    </button>
-                  </div>
-                </div>
-                <p className="text-[11px] font-semibold text-[#b3b8d4] text-center max-w-[230px] truncate -mt-1 mb-1">
-                  S{stageNum}: {isSentence ? '“' : ''}{item.english_word}{isSentence ? '”' : ''}
-                </p>
-              </div>
-            );
-          })}
-        </div>
+          )}
+        </aside>
       </div>
 
       {/* Finish / Next Level Road Bar */}
@@ -617,12 +493,11 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
   onExploreMatrix,
 }) => {
   const [lockedWaitLvl, setLockedWaitLvl] = useState<number | null>(null);
-  const [selectedPopLvl, setSelectedPopLvl] = useState<number | null>(unlockedLevel);
 
   const activeLevelObj = getLearningLevel(unlockedLevel);
   const activeStagesDone = stageProgress[unlockedLevel] ?? 0;
 
-  const pandaMood: PandaMood = useMemo(() => {
+  const petMood: PetMood = useMemo(() => {
     if (lockedWaitLvl !== null) return 'waiting';
     if (completedLevels.length >= 2) return 'ecstatic';
     if (completedLevels.length === 1) return 'happy';
@@ -631,23 +506,23 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
     return 'curious';
   }, [lockedWaitLvl, completedLevels.length, activeStagesDone, unlockedLevel]);
 
-  const pandaCaption = useMemo(() => {
+  const petCaption = useMemo(() => {
     if (lockedWaitLvl !== null) {
       return `Level ${lockedWaitLvl} is locked ahead — tap Open to preview or keep clearing Lv ${unlockedLevel}!`;
     }
     if (completedLevels.length >= 2) {
-      return `${completedLevels.length} levels cleared! Panda is cheering for you!`;
+      return `${completedLevels.length} levels cleared! Glowing jelly streak active!`;
     }
     if (completedLevels.length === 1) {
-      return 'Awesome first victory! Ready for the next stage?';
+      return 'Awesome first victory! Ready for the next glowing level?';
     }
     if (activeStagesDone > 0) {
       return `Great momentum on Level ${unlockedLevel} (${activeStagesDone}/${STAGES_PER_LEVEL} stages)!`;
     }
-    return 'Hi! Tap any glowing circular stage to begin!';
+    return 'Hi! Tap any circular level along the path from top to bottom!';
   }, [lockedWaitLvl, completedLevels.length, activeStagesDone, unlockedLevel]);
 
-  // Split 20 levels per page into 4 themed 5-level Units (matching SECTION · UNIT style)
+  // Split 20 levels per page into 4 themed 5-level Units flowing top -> bottom
   const unitGroups = useMemo(() => {
     const groups: LearningLevel[][] = [];
     for (let i = 0; i < visibleLevels.length; i += 5) {
@@ -660,23 +535,23 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
 
   return (
     <div className="space-y-5 pb-10">
-      {/* Central Circular Panda Stage Sanctuary Hero */}
-      <div className="rounded-3xl border border-[#61dca3]/30 lm-card p-5 sm:p-6 relative overflow-hidden">
+      {/* Circular Jellyfish Pet Sanctuary Hero */}
+      <div className="rounded-3xl border border-cyan-400/30 lm-card p-5 sm:p-6 relative overflow-hidden">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full opacity-20"
-          style={{ background: 'radial-gradient(circle, #61dca3, transparent 70%)' }}
+          style={{ background: 'radial-gradient(circle, #38bdf8, transparent 70%)' }}
         />
 
         <div className="relative z-10 flex flex-col md:flex-row items-center gap-6">
-          {/* Central Circular Panda Platform */}
-          <div className="relative shrink-0 grid place-items-center h-44 w-44 sm:h-48 sm:w-48 rounded-full border-2 border-[#61dca3]/40 bg-gradient-to-b from-[#132340] to-[#0b1428] shadow-[0_18px_44px_-14px_rgba(0,0,0,0.85),inset_0_1px_0_rgba(255,255,255,0.14)]">
+          {/* Circular Pet Sanctuary */}
+          <div className="relative shrink-0 grid place-items-center h-44 w-44 sm:h-48 sm:w-48 rounded-full border-2 border-cyan-400/40 bg-gradient-to-b from-[#132340] to-[#0b1428] shadow-[0_18px_44px_-14px_rgba(0,0,0,0.85),inset_0_0_28px_rgba(56,189,248,0.18)]">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute inset-2 rounded-full border border-dashed border-cyan-300/30"
             />
-            <PandaMascot
-              mood={pandaMood}
+            <JellyfishPet
+              mood={petMood}
               size="lg"
               caption=""
               onTap={() => setLockedWaitLvl(null)}
@@ -684,13 +559,13 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
           </div>
 
           <div className="flex-1 text-center md:text-left space-y-3 min-w-0">
-            <div className="inline-flex items-center gap-2 rounded-full border border-[#61dca3]/35 bg-[#61dca3]/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-[#61dca3]">
-              <InfinityIcon className="h-3.5 w-3.5" /> Circular Panda Journey · Levels {pageStart}–{pageEnd}
+            <div className="inline-flex items-center gap-2 rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-cyan-300">
+              <InfinityIcon className="h-3.5 w-3.5" /> Top-to-Bottom Journey · Levels {pageStart}–{pageEnd}
             </div>
             <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
               Level {unlockedLevel}: {activeLevelObj.title}
             </h1>
-            <p className="text-xs sm:text-sm text-[#b3b8d4] max-w-xl">{pandaCaption}</p>
+            <p className="text-xs sm:text-sm text-[#b3b8d4] max-w-xl">{petCaption}</p>
 
             <div className="flex flex-wrap items-center justify-center md:justify-start gap-2.5 pt-1">
               <button
@@ -703,9 +578,9 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
               <button
                 type="button"
                 onClick={() => onOpenStageRoad(activeLevelObj)}
-                className="slh-mobile-target inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-[#0f1b31] px-4 py-2.5 text-xs font-bold text-white hover:border-[#61dca3]/60"
+                className="slh-mobile-target inline-flex items-center gap-1.5 rounded-2xl border border-white/15 bg-[#0f1b31] px-4 py-2.5 text-xs font-bold text-white hover:border-cyan-400/60"
               >
-                <Sparkles className="h-3.5 w-3.5 text-[#61dca3]" /> 10-Stage Orbit
+                <Sparkles className="h-3.5 w-3.5 text-cyan-300" /> 10-Stage Roadmap
               </button>
             </div>
           </div>
@@ -787,7 +662,7 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
         </div>
       </div>
 
-      {/* Unit Sections with 3D Circular Progression Nodes */}
+      {/* UNIFIED TOP-TO-BOTTOM WINDING VERTICAL PROGRESSION (Mobile & Desktop) */}
       {unitGroups.map((unitLevels, uIdx) => {
         const firstLvl = unitLevels[0];
         const unitColor = UNIT_COLORS[(levelPage * 4 + uIdx) % UNIT_COLORS.length];
@@ -816,7 +691,7 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
               </div>
             )}
 
-            {/* Colored 3D Unit Banner matching Duolingo screenshot */}
+            {/* Colored 3D Unit Banner */}
             <div
               className="rounded-2xl border-b-4 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 shadow-md"
               style={{
@@ -844,41 +719,18 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
               </button>
             </div>
 
-            {/* DESKTOP: Curved Orbital Arc Track of 5 Raised 3D Level Platforms (md+) */}
-            <div className="hidden md:block rounded-3xl border lm-card px-6 py-7 relative overflow-hidden">
-              {/* Connecting Curved SVG Path */}
-              <svg
-                viewBox="0 0 800 130"
-                preserveAspectRatio="none"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-10 top-6 h-[110px] w-[calc(100%-5rem)]"
-              >
-                <path
-                  d="M 40 85 Q 220 12 400 72 T 760 45"
-                  fill="none"
-                  stroke="rgba(148,163,184,0.22)"
-                  strokeWidth="12"
-                  strokeLinecap="round"
-                />
-                <path
-                  d="M 40 85 Q 220 12 400 72 T 760 45"
-                  fill="none"
-                  stroke={unitColor.bg}
-                  strokeOpacity="0.55"
-                  strokeWidth="3"
-                  strokeDasharray="8 8"
-                  strokeLinecap="round"
-                />
-              </svg>
-
-              <div className="relative z-10 grid grid-cols-5 gap-3 items-start pt-2">
+            {/* TOP-TO-BOTTOM WINDING S-CURVE LEVEL NODES (Consistent Top -> Bottom Flow on Both Mobile & Desktop!) */}
+            <div className="relative rounded-3xl border lm-card px-3 sm:px-6 py-5">
+              <div className="relative mx-auto flex max-w-[440px] flex-col items-center">
                 {unitLevels.map((lvl, idx) => {
+                  const curX = CURVE_X[idx % CURVE_X.length];
+                  const prevX = idx > 0 ? CURVE_X[(idx - 1) % CURVE_X.length] : curX;
+                  const nextX = CURVE_X[(idx + 1) % CURVE_X.length];
                   const done = completedLevels.includes(lvl.level);
                   const isActive = lvl.level === unlockedLevel && !done;
                   const isLocked = lvl.level > unlockedLevel && !done;
                   const stars = levelStars[lvl.level] ?? 0;
                   const doneStages = done ? STAGES_PER_LEVEL : (stageProgress[lvl.level] ?? 0);
-                  const arcY = [24, 0, 18, 4, 22][idx % 5];
                   const NodeIcon = done
                     ? Trophy
                     : isLocked
@@ -886,7 +738,7 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
                       ? Gift
                       : idx % 2 === 0
                       ? Star
-                      : Headphones
+                      : Mic
                     : lvl.kind === 'sentences'
                     ? MessageSquareText
                     : Star;
@@ -895,224 +747,137 @@ export const LevelOrbitRoad: React.FC<LevelOrbitRoadProps> = ({
                     <div
                       key={lvl.level}
                       data-level-card={lvl.level}
-                      style={{ marginTop: arcY }}
-                      className="flex flex-col items-center text-center"
+                      className="relative flex w-full flex-col items-center"
                     >
-                      {isActive && (
-                        <span
-                          className="mb-2 rounded-xl border border-white/20 bg-[#0b1428] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow animate-bounce"
-                          style={{ color: unitColor.bg }}
+                      <div className="relative h-[116px] w-[140px] flex items-center justify-center">
+                        <svg
+                          viewBox="0 0 140 116"
+                          preserveAspectRatio="none"
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-0 h-full w-full"
                         >
-                          Start
-                        </span>
-                      )}
-
-                      <div className="relative">
-                        {isActive && (
-                          <span
-                            aria-hidden="true"
-                            className="pointer-events-none absolute -inset-2.5 rounded-full border-[3px] border-dashed animate-spin"
-                            style={{ borderColor: unitColor.bg, animationDuration: '9s' }}
-                          />
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setSelectedPopLvl(lvl.level);
-                            if (isLocked) setLockedWaitLvl(lvl.level);
-                            else setLockedWaitLvl(null);
-                            onOpenStageRoad(lvl);
-                          }}
-                          aria-label={`Open Level ${lvl.level}: ${lvl.title}`}
-                          style={{
-                            backgroundColor: done
-                              ? '#58cc02'
-                              : isActive
-                              ? unitColor.bg
-                              : '#2b3648',
-                            boxShadow: done
-                              ? '0 7px 0 #3d8f01, 0 12px 20px rgba(0,0,0,0.4)'
-                              : isActive
-                              ? `0 7px 0 ${unitColor.skirt}, 0 0 22px ${unitColor.ring}`
-                              : '0 7px 0 #18202c, 0 8px 14px rgba(0,0,0,0.35)',
-                          }}
-                          className={`relative grid h-[70px] w-[70px] place-items-center rounded-full border-t border-white/25 transition-transform duration-150 active:translate-y-1 hover:scale-108 ${
-                            selectedPopLvl === lvl.level ? 'ring-2 ring-white/60' : ''
-                          } ${isLocked ? 'text-slate-300 opacity-85' : 'text-white'}`}
-                        >
-                          <NodeIcon className="h-7 w-7" />
-                          <span className="absolute -bottom-2 rounded-full bg-[#070c14] border border-white/20 px-2 py-0.5 font-mono-tech text-[10px] font-extrabold text-white">
-                            {lvl.level}
-                          </span>
-                          {isLocked && (
-                            <Lock className="absolute -right-1 -top-1 h-4 w-4 rounded-full bg-[#0f172a] p-0.5 text-slate-300" />
+                          {idx > 0 && (
+                            <path
+                              d={`M ${prevX} 0 C ${prevX} 29, ${curX} 29, ${curX} 58`}
+                              fill="none"
+                              stroke={done ? '#58cc02' : 'rgba(148,163,184,0.28)'}
+                              strokeWidth="4"
+                              strokeDasharray="6 6"
+                              strokeLinecap="round"
+                            />
                           )}
-                        </button>
+                          {idx < unitLevels.length - 1 && (
+                            <path
+                              d={`M ${curX} 58 C ${curX} 87, ${nextX} 87, ${nextX} 116`}
+                              fill="none"
+                              stroke={done ? '#58cc02' : 'rgba(148,163,184,0.28)'}
+                              strokeWidth="4"
+                              strokeDasharray="6 6"
+                              strokeLinecap="round"
+                            />
+                          )}
+                        </svg>
+
+                        {/* Floating Jellyfish Pet right beside the active unit's curve (desktop visual nod to Duolingo reference!) */}
+                        {idx === 2 && (
+                          <div className="hidden sm:flex pointer-events-none absolute left-[135px] top-1/2 -translate-y-1/2 flex-col items-center opacity-90">
+                            <JellyfishPet mood={petMood} size="sm" caption="" />
+                            <div className="mt-1 flex items-center gap-0.5">
+                              {[1, 2, 3].map((s) => (
+                                <Star
+                                  key={s}
+                                  className={`h-3 w-3 ${
+                                    done || s <= unitDoneCount
+                                      ? 'fill-amber-300 text-amber-300'
+                                      : 'fill-white/10 text-white/15'
+                                  }`}
+                                />
+                              ))}
+                            </div>
+                          </div>
+                        )}
+
+                        <div
+                          style={{ transform: `translateX(${curX - 70}px)` }}
+                          className="relative z-10 flex flex-col items-center"
+                        >
+                          {isActive && (
+                            <span
+                              className="mb-1 rounded-xl border border-white/20 bg-[#0b1428] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow animate-bounce"
+                              style={{ color: unitColor.bg }}
+                            >
+                              Start
+                            </span>
+                          )}
+                          <div className="relative">
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className="pointer-events-none absolute -inset-2 rounded-full border-[3px] border-dashed animate-spin"
+                                style={{ borderColor: unitColor.bg, animationDuration: '9s' }}
+                              />
+                            )}
+                            <button
+                              type="button"
+                              onClick={() => {
+                                if (isLocked) setLockedWaitLvl(lvl.level);
+                                else setLockedWaitLvl(null);
+                                onOpenStageRoad(lvl);
+                              }}
+                              aria-label={`Open Level ${lvl.level}: ${lvl.title}`}
+                              style={{
+                                backgroundColor: done
+                                  ? '#58cc02'
+                                  : isActive
+                                  ? unitColor.bg
+                                  : '#2b3648',
+                                boxShadow: done
+                                  ? '0 6px 0 #3d8f01'
+                                  : isActive
+                                  ? `0 6px 0 ${unitColor.skirt}, 0 0 18px ${unitColor.ring}`
+                                  : '0 6px 0 #18202c',
+                              }}
+                              className={`relative grid h-[68px] w-[68px] place-items-center rounded-full border-t border-white/25 transition active:translate-y-1 hover:scale-105 touch-manipulation ${
+                                isLocked ? 'text-slate-300 opacity-85' : 'text-white'
+                              }`}
+                            >
+                              <NodeIcon className="h-6 w-6" />
+                              <span className="absolute -bottom-2 rounded-full bg-[#070c14] border border-white/20 px-1.5 py-0.5 font-mono-tech text-[9px] font-extrabold text-white">
+                                {lvl.level}
+                              </span>
+                              {isLocked && (
+                                <Lock className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#0f172a] p-0.5 text-slate-300" />
+                              )}
+                            </button>
+                          </div>
+                        </div>
                       </div>
 
-                      {done ? (
-                        <div className="mt-3 flex items-center gap-0.5">
-                          {[1, 2, 3].map((s) => (
-                            <Star
-                              key={s}
-                              className={`h-3.5 w-3.5 ${
-                                s <= stars ? 'fill-[#ffc800] text-[#ffc800]' : 'opacity-25'
-                              }`}
-                            />
-                          ))}
-                        </div>
-                      ) : (
-                        <p className="mt-3 text-[10px] font-mono-tech text-[#b3b8d4]">
-                          {doneStages}/{STAGES_PER_LEVEL}
-                        </p>
-                      )}
-                      <p className="mt-0.5 text-xs font-bold text-white line-clamp-1 max-w-[130px]">
-                        {lvl.title}
-                      </p>
+                      <div className="mb-1 flex items-center gap-2 text-center">
+                        <span className="text-xs font-bold text-white truncate max-w-[200px]">
+                          {lvl.title}
+                        </span>
+                        {done ? (
+                          <span className="inline-flex items-center gap-0.5">
+                            {[1, 2, 3].map((s) => (
+                              <Star
+                                key={s}
+                                className={`h-3 w-3 ${
+                                  s <= stars ? 'fill-[#ffc800] text-[#ffc800]' : 'opacity-25'
+                                }`}
+                              />
+                            ))}
+                          </span>
+                        ) : (
+                          <span className="text-[10px] font-mono-tech text-[#b3b8d4]">
+                            {doneStages}/{STAGES_PER_LEVEL}
+                          </span>
+                        )}
+                      </div>
                     </div>
                   );
                 })}
               </div>
-            </div>
-
-            {/* MOBILE: Vertical S-Curve Raised 3D Level Path (matching Duolingo screenshot) */}
-            <div className="md:hidden relative mx-auto flex max-w-[320px] flex-col items-center py-2">
-              {unitLevels.map((lvl, idx) => {
-                const curX = CURVE_X[idx % CURVE_X.length];
-                const prevX = idx > 0 ? CURVE_X[(idx - 1) % CURVE_X.length] : curX;
-                const nextX = CURVE_X[(idx + 1) % CURVE_X.length];
-                const done = completedLevels.includes(lvl.level);
-                const isActive = lvl.level === unlockedLevel && !done;
-                const isLocked = lvl.level > unlockedLevel && !done;
-                const stars = levelStars[lvl.level] ?? 0;
-                const doneStages = done ? STAGES_PER_LEVEL : (stageProgress[lvl.level] ?? 0);
-                const NodeIcon = done
-                  ? Trophy
-                  : isLocked
-                  ? idx === 4
-                    ? Gift
-                    : idx % 2 === 0
-                    ? Star
-                    : Mic
-                  : lvl.kind === 'sentences'
-                  ? MessageSquareText
-                  : Star;
-
-                return (
-                  <div
-                    key={lvl.level}
-                    data-level-card={lvl.level}
-                    className="relative flex w-full flex-col items-center"
-                  >
-                    <div className="relative h-[112px] w-[140px] flex items-center justify-center">
-                      <svg
-                        viewBox="0 0 140 112"
-                        preserveAspectRatio="none"
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 h-full w-full"
-                      >
-                        {idx > 0 && (
-                          <path
-                            d={`M ${prevX} 0 C ${prevX} 28, ${curX} 28, ${curX} 56`}
-                            fill="none"
-                            stroke={done ? '#58cc02' : 'rgba(148,163,184,0.28)'}
-                            strokeWidth="4"
-                            strokeDasharray="6 6"
-                            strokeLinecap="round"
-                          />
-                        )}
-                        {idx < unitLevels.length - 1 && (
-                          <path
-                            d={`M ${curX} 56 C ${curX} 84, ${nextX} 84, ${nextX} 112`}
-                            fill="none"
-                            stroke={done ? '#58cc02' : 'rgba(148,163,184,0.28)'}
-                            strokeWidth="4"
-                            strokeDasharray="6 6"
-                            strokeLinecap="round"
-                          />
-                        )}
-                      </svg>
-
-                      <div
-                        style={{ transform: `translateX(${curX - 70}px)` }}
-                        className="relative z-10 flex flex-col items-center"
-                      >
-                        {isActive && (
-                          <span
-                            className="mb-1 rounded-xl border border-white/20 bg-[#0b1428] px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow animate-bounce"
-                            style={{ color: unitColor.bg }}
-                          >
-                            Start
-                          </span>
-                        )}
-                        <div className="relative">
-                          {isActive && (
-                            <span
-                              aria-hidden="true"
-                              className="pointer-events-none absolute -inset-2 rounded-full border-[3px] border-dashed animate-spin"
-                              style={{ borderColor: unitColor.bg, animationDuration: '9s' }}
-                            />
-                          )}
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (isLocked) setLockedWaitLvl(lvl.level);
-                              else setLockedWaitLvl(null);
-                              onOpenStageRoad(lvl);
-                            }}
-                            aria-label={`Open Level ${lvl.level}: ${lvl.title}`}
-                            style={{
-                              backgroundColor: done
-                                ? '#58cc02'
-                                : isActive
-                                ? unitColor.bg
-                                : '#2b3648',
-                              boxShadow: done
-                                ? '0 6px 0 #3d8f01'
-                                : isActive
-                                ? `0 6px 0 ${unitColor.skirt}, 0 0 18px ${unitColor.ring}`
-                                : '0 6px 0 #18202c',
-                            }}
-                            className={`relative grid h-[68px] w-[68px] place-items-center rounded-full border-t border-white/25 transition active:translate-y-1 touch-manipulation ${
-                              isLocked ? 'text-slate-300 opacity-85' : 'text-white'
-                            }`}
-                          >
-                            <NodeIcon className="h-6 w-6" />
-                            <span className="absolute -bottom-2 rounded-full bg-[#070c14] border border-white/20 px-1.5 py-0.5 font-mono-tech text-[9px] font-extrabold text-white">
-                              {lvl.level}
-                            </span>
-                            {isLocked && (
-                              <Lock className="absolute -right-1 -top-1 h-3.5 w-3.5 rounded-full bg-[#0f172a] p-0.5 text-slate-300" />
-                            )}
-                          </button>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="mb-1 flex items-center gap-2 text-center">
-                      <span className="text-xs font-bold text-white truncate max-w-[180px]">
-                        {lvl.title}
-                      </span>
-                      {done ? (
-                        <span className="inline-flex items-center gap-0.5">
-                          {[1, 2, 3].map((s) => (
-                            <Star
-                              key={s}
-                              className={`h-3 w-3 ${
-                                s <= stars ? 'fill-[#ffc800] text-[#ffc800]' : 'opacity-25'
-                              }`}
-                            />
-                          ))}
-                        </span>
-                      ) : (
-                        <span className="text-[10px] font-mono-tech text-[#b3b8d4]">
-                          {doneStages}/{STAGES_PER_LEVEL}
-                        </span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
             </div>
           </section>
         );

@@ -67,7 +67,7 @@ import {
 import { speakText } from '@/utils/speech';
 import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
-import { PandaMascot } from '@/components/language/PandaMascot';
+import { JellyfishPet } from '@/components/language/JellyfishPet';
 import { LevelOrbitRoad, StageOrbitView } from '@/components/language/StageJourneyMap';
 import type { TtsLanguageCode } from '@/types/tts';
 
@@ -462,7 +462,7 @@ export const Language: React.FC = () => {
               className="w-full max-w-lg rounded-3xl border-2 border-b-4 lm-card p-8 text-center space-y-5"
             >
               <div className="mx-auto flex justify-center">
-                <PandaMascot
+                <JellyfishPet
                   mood={completedLevels.length >= 2 ? 'ecstatic' : 'happy'}
                   size="lg"
                   caption={
@@ -578,7 +578,7 @@ export const Language: React.FC = () => {
                 <Flame className="h-5 w-5" /> {currentCombo}×
               </div>
               <div className="shrink-0">
-                <PandaMascot
+                <JellyfishPet
                   mood={feedback?.ok ? 'happy' : 'encouraging'}
                   size="sm"
                   caption=""
