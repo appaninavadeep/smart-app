@@ -70,6 +70,14 @@ import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { JellyfishPet } from '@/components/language/JellyfishPet';
 import { StageCompletePet, UnitGrandPet } from '@/components/language/CelebrationPets';
 import { UnitTransitionShow } from '@/components/language/UnitTransitionShow';
+import { DaysStreakModal } from '@/components/language/DaysStreakModal';
+import {
+  getLocalDayKey,
+  getRollingSevenDayStrip,
+  loadDayStreakState,
+  recordLanguagePracticeDay,
+  type DayStreakState,
+} from '@/utils/streak';
 import {
   ScrollFollowerPet,
   StageLessonsView,
@@ -138,7 +146,24 @@ export const Language: React.FC = () => {
     nextUnit: CurriculumUnit;
     overallUnitPct: number;
   } | null>(null);
+  const [dayStreak, setDayStreak] = useState<DayStreakState>(() =>
+    loadDayStreakState(user?.id)
+  );
+  const [streakModal, setStreakModal] = useState<{
+    previousStreak: number;
+    newStreak: number;
+  } | null>(null);
   const [guidebookTab, setGuidebookTab] = useState<'items' | 'notes'>('items');
+
+  useEffect(() => {
+    setDayStreak(loadDayStreakState(user?.id));
+  }, [user?.id]);
+
+  const weekStrip = useMemo(
+    () => getRollingSevenDayStrip(dayStreak.activeDates),
+    [dayStreak.activeDates]
+  );
+  const practicedToday = dayStreak.lastActiveDate === getLocalDayKey();
   const [selectedScript, setSelectedScript] = useState<LanguageCode>('hi');
   const [speakingKey, setSpeakingKey] = useState<string | null>(null);
   const [speechNotice, setSpeechNotice] = useState<string | null>(null);
@@ -690,6 +715,16 @@ export const Language: React.FC = () => {
               </div>
             </motion.div>
           </div>
+          <AnimatePresence>
+            {streakModal && (
+              <DaysStreakModal
+                previousStreak={streakModal.previousStreak}
+                newStreak={streakModal.newStreak}
+                weekStrip={weekStrip}
+                onContinue={() => setStreakModal(null)}
+              />
+            )}
+          </AnimatePresence>
         </AppShell>
       );
     }
@@ -706,6 +741,15 @@ export const Language: React.FC = () => {
           spokenCount,
           stars: earnedStars,
         });
+
+        const streakRes = recordLanguagePracticeDay(user?.id);
+        setDayStreak(streakRes.state);
+        if (streakRes.extendedToday) {
+          setStreakModal({
+            previousStreak: streakRes.previousStreak,
+            newStreak: streakRes.newStreak,
+          });
+        }
 
         const allFiveCleared = unit.stages.every(
           (s) => s.stageNumber === stage.stageNumber || Boolean(stageRecords[s.stageKey]?.completed)
@@ -1652,9 +1696,19 @@ export const Language: React.FC = () => {
                 <span className="rounded bg-[#ff9600]/20 px-1.5 py-0.5 text-xs">IN</span>
                 <span>{activeLanguages.length}/6</span>
               </button>
-              <span className="flex items-center gap-1 text-sm font-extrabold text-[#ff9600]">
-                <Flame className="h-4 w-4" /> {currentCombo}
-              </span>
+              <button
+                type="button"
+                onClick={() =>
+                  setStreakModal({
+                    previousStreak: Math.max(0, dayStreak.currentStreak - 1),
+                    newStreak: dayStreak.currentStreak,
+                  })
+                }
+                title="View Days Streak"
+                className="flex items-center gap-1 text-sm font-extrabold text-[#ff4757] hover:brightness-110"
+              >
+                <Flame className="h-4 w-4" /> {dayStreak.currentStreak}
+              </button>
               <span className="flex items-center gap-1 text-sm font-extrabold text-[#49c0f8]">
                 <Zap className="h-4 w-4" /> {langXp}
               </span>
@@ -1664,6 +1718,61 @@ export const Language: React.FC = () => {
               <span className="flex items-center gap-0.5 text-sm font-extrabold text-[#58cc02]" title="Unlimited Free Learning">
                 <InfinityIcon className="h-5 w-5" />
               </span>
+            </div>
+
+            {/* Days Streak Card — Transparent over live cursor background */}
+            <div
+              data-transparent-card="streak"
+              className="rounded-2xl border border-white/15 bg-transparent p-4 space-y-3"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <span className="grid h-8 w-8 place-items-center rounded-xl border border-rose-400/40 bg-transparent text-[#ff4757]">
+                    <Flame className="h-4 w-4 fill-[#ff4757]" />
+                  </span>
+                  <div>
+                    <h3 className="font-display text-sm font-extrabold text-white leading-none">
+                      {dayStreak.currentStreak} Day Streak
+                    </h3>
+                    <p className="mt-0.5 text-[10px] font-semibold text-white/65">
+                      Best: {dayStreak.longestStreak}d · {practicedToday ? 'Logged today ✓' : 'Complete a stage today'}
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() =>
+                    setStreakModal({
+                      previousStreak: Math.max(0, dayStreak.currentStreak - 1),
+                      newStreak: dayStreak.currentStreak,
+                    })
+                  }
+                  className="rounded-full border border-rose-400/45 bg-transparent px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-rose-300 hover:bg-rose-500/15"
+                >
+                  Open
+                </button>
+              </div>
+
+              <div className="grid grid-cols-7 gap-1 text-center">
+                {weekStrip.map((slot) => (
+                  <div key={slot.dateKey} className="flex flex-col items-center gap-1">
+                    <span className={`text-[9px] font-bold ${slot.isToday ? 'text-white' : 'text-white/55'}`}>
+                      {slot.label}
+                    </span>
+                    <span
+                      className={`grid h-6 w-6 place-items-center rounded-full border text-[10px] font-bold ${
+                        slot.completed
+                          ? 'border-rose-400 bg-gradient-to-br from-[#ff6ec7] to-[#ff3b5c] text-white'
+                          : slot.isToday
+                          ? 'border-rose-400/60 bg-transparent text-rose-300'
+                          : 'border-white/15 bg-transparent text-white/30'
+                      }`}
+                    >
+                      {slot.completed ? <Check className="h-3 w-3 stroke-[3]" /> : '·'}
+                    </span>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Unlock Leaderboards Card — Transparent over live cursor background */}
@@ -2007,6 +2116,16 @@ export const Language: React.FC = () => {
               setSelectedStage(null);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+          />
+        )}
+      </AnimatePresence>
+      <AnimatePresence>
+        {streakModal && (
+          <DaysStreakModal
+            previousStreak={streakModal.previousStreak}
+            newStreak={streakModal.newStreak}
+            weekStrip={weekStrip}
+            onContinue={() => setStreakModal(null)}
           />
         )}
       </AnimatePresence>
