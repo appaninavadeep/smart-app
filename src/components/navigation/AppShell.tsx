@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
 import { FullscreenMenu } from '@/components/navigation/FullscreenMenu';
+import { FooterNavBar } from '@/components/navigation/FooterNavBar';
 import {
   SoapBubbleIconButton,
   SoapBubbleSurface,
@@ -54,12 +55,9 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               className="flex items-center gap-2 px-3 py-1.5"
             >
             <Link to="/" className="relative z-10 flex items-center gap-2 min-h-[32px]">
-              <img src="/icons/icon.svg" alt="" className="h-6 w-6 rounded-md" />
-              <span className="font-display text-xs sm:text-sm font-bold tracking-wide text-[var(--fg-primary)]">
-                <span className="sm:hidden">SLH</span>
-                <span className="hidden sm:inline">
-                  Smart Life <span className="text-sky-600 dark:text-cyan-400">Hub</span>
-                </span>
+              <img src="/icons/icon.svg" alt="Zenvora logo" className="h-6 w-6 rounded-md" />
+              <span className="font-display text-xs sm:text-sm font-bold tracking-[0.1em] text-[var(--fg-primary)]">
+                ZEN<span className="text-sky-600 dark:text-cyan-400">VORA</span>
               </span>
             </Link>
           </SoapBubbleSurface>
@@ -110,7 +108,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
       </header>
 
       {/* Main Content */}
-      <main className={fullBleed ? 'flex-1 w-full' : 'flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-20 pb-24 md:pb-10'}>
+      <main className={fullBleed ? 'flex-1 w-full pb-28 md:pb-24' : 'flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-20 pb-28 md:pb-24'}>
         {lastSyncError && (
           <SoapBubbleSurface
             role="alert"
@@ -130,35 +128,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
         {children}
       </main>
 
-      {/* Mobile Bottom Soap Bubble Navigation */}
-      <div className="fixed inset-x-0 bottom-0 z-50 md:hidden pb-safe px-2.5">
-        <SoapBubbleSurface
-          as="nav"
-          aria-label="Mobile navigation"
-          radius={9999}
-          className="flex items-center justify-between gap-1 p-1.5"
-        >
-          {NAV_ITEMS.map(({ to, label, icon: Icon }) => (
-            <NavLink
-              key={to}
-              to={to}
-              state={{ resetHomeAt: Date.now() }}
-              onClick={() => handleSectionHomeClick(to)}
-              style={{ WebkitTapHighlightColor: 'transparent' }}
-              className={({ isActive }) =>
-                `slh-mobile-target relative z-10 flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 min-h-[46px] text-[10px] font-semibold transition active:scale-95 touch-manipulation ${
-                  isActive
-                    ? 'bg-sky-500/20 dark:bg-cyan-400/20 text-sky-700 dark:text-cyan-200 shadow-[inset_0_0_0_1px_rgba(34,211,238,0.35)]'
-                    : 'text-slate-800 dark:text-slate-100 hover:text-slate-950 dark:hover:text-white'
-                }`
-              }
-            >
-              <Icon className="h-4 w-4 shrink-0" />
-              <span className="truncate">{label}</span>
-            </NavLink>
-          ))}
-        </SoapBubbleSurface>
-      </div>
+      {/* Liquid-Notch Footer Navigation Bar (Responsive Desktop, Tablet & Mobile) */}
+      <FooterNavBar items={NAV_ITEMS} onItemNavigate={handleSectionHomeClick} />
     </div>
   );
 };

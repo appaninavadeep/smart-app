@@ -256,9 +256,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                     onClick={handleGoHome}
                     className="inline-flex items-center gap-2.5 min-h-[44px] touch-manipulation"
                   >
-                    <img src="/icons/icon.svg" alt="" className="h-7 w-7 rounded-md" />
-                    <span className="font-display text-sm font-bold tracking-[0.14em] text-white">
-                      SMART <span className="text-[#61dca3]">LIFE</span> HUB
+                    <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-md" />
+                    <span className="font-display text-sm font-bold tracking-[0.16em] text-white">
+                      ZEN<span className="text-[#61dca3]">VORA</span>
                     </span>
                   </button>
 

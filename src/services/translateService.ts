@@ -80,7 +80,7 @@ export function downloadTranslationTxt(params: {
   pronunciation?: string;
 }): void {
   const lines = [
-    `SMART LIFE HUB — AI LANGUAGE MATRIX`,
+    `ZENVORA — AI LANGUAGE MATRIX`,
     `Date: ${new Date().toLocaleString()}`,
     `Direction: ${params.sourceLabel} → ${params.targetLabel}`,
     ``,

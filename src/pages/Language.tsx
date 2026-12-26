@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { AppShell } from '@/components/navigation/AppShell';
+import { GlassSidebar } from '@/components/navigation/GlassSidebar';
 import { LanguagePicker, MAX_ACTIVE_LANGUAGES } from '@/components/common/LanguagePicker';
 import { COMPLETE_LANGUAGE_NOTES } from '@/data/languageNotes';
 import { INDIAN_SCRIPT_CHARTS } from '@/data/scripts';
@@ -1024,7 +1025,7 @@ export const Language: React.FC = () => {
   const SIDEBAR_ITEMS: Array<{
     id: SidebarSection;
     label: string;
-    icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }>;
+    icon: typeof Home;
     color: string;
   }> = [
     { id: 'learn', label: 'ROAD (∞)', icon: Home, color: '#ff9600' },
@@ -1035,7 +1036,29 @@ export const Language: React.FC = () => {
 
   return (
     <AppShell fullBleed>
-      <div className="min-h-dvh theme-language pt-20 pb-24 md:pb-8 lg:pl-[240px]">
+      <div className="min-h-dvh theme-language pt-20 pb-24 md:pb-8 lg:pl-[248px]">
+        <div className="px-3 sm:px-6 lg:px-0">
+          <GlassSidebar
+            scopeId="language"
+            ariaLabel="Language Matrix sections"
+            mobileTriggerLabel="Sections"
+            title={
+              <>
+                life <span className="text-emerald-400">lingvo</span>
+              </>
+            }
+            subtitle="∞ Units · 5 Stages · 10 Lessons"
+            items={SIDEBAR_ITEMS.map(({ id, label, icon, color }) => ({
+              id,
+              label,
+              icon,
+              iconColor: color,
+              active: section === id,
+              onClick: () => setSection(id),
+            }))}
+          />
+        </div>
+
         <div
           className={`mx-auto max-w-[1320px] grid grid-cols-1 gap-6 px-3 sm:px-6 ${
             section === 'learn' && !selectedUnit && !selectedStage
@@ -1043,37 +1066,6 @@ export const Language: React.FC = () => {
               : 'lg:grid-cols-1'
           }`}
         >
-          {/* LEFT SIDEBAR — Fixed Full-Height Navy Night-Landscape Panel */}
-          <aside className="slh-navy-sidebar slh-navy-sidebar-fixed flex lg:flex-col gap-1.5 overflow-x-auto rounded-3xl border lm-card p-3 lg:p-4">
-            <div className="slh-sidebar-header hidden lg:block px-2 pb-3 pt-1 border-b border-[var(--lm-border)] mb-1">
-              <p className="slh-sidebar-title font-display text-2xl font-extrabold tracking-tight">
-                life <span className="text-emerald-400">lingvo</span>
-              </p>
-              <p className="slh-sidebar-subtitle text-[10px] font-bold uppercase tracking-widest lm-muted">
-                ∞ Units · 5 Stages · 10 Lessons
-              </p>
-            </div>
-
-            {SIDEBAR_ITEMS.map(({ id, label, icon: Icon, color }) => {
-              const active = section === id;
-              return (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setSection(id)}
-                  className={`slh-sidebar-item shrink-0 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-extrabold tracking-wider transition border-2 ${
-                    active
-                      ? 'slh-sidebar-active lm-card-active border-[#1cb0f6] dark:border-[#3f85a7]'
-                      : 'border-transparent text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-[#1a2b32]'
-                  }`}
-                >
-                  <Icon className="h-5 w-5 shrink-0" style={{ color }} />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </aside>
-
           {/* CENTER MAIN COLUMN */}
           <div key={section} className="slh-section-enter min-w-0 space-y-6">
             {speechNotice && (

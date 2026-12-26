@@ -39,7 +39,6 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'three-vendor': ['three', '@react-three/fiber', '@react-three/drei'],
           'charts-vendor': ['recharts'],
           'pdf-vendor': ['jspdf'],
           'motion-vendor': ['framer-motion'],

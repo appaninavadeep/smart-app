@@ -1,33 +1,71 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
   <defs>
-    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
-      <stop offset="0%" stop-color="#0f172a"/>
-      <stop offset="100%" stop-color="#020617"/>
+    <clipPath id="zv-clip">
+      <rect width="512" height="512" rx="116" />
+    </clipPath>
+
+    <!-- Deep cosmic dark backdrop matching the reference image -->
+    <radialGradient id="zv-bg" cx="50%" cy="48%" r="72%">
+      <stop offset="0%" stop-color="#09071a" />
+      <stop offset="65%" stop-color="#04020f" />
+      <stop offset="100%" stop-color="#020108" />
     </radialGradient>
-    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#22d3ee"/>
-      <stop offset="50%" stop-color="#3b82f6"/>
-      <stop offset="100%" stop-color="#a855f7"/>
+
+    <radialGradient id="zv-glow-purple" cx="10%" cy="94%" r="52%">
+      <stop offset="0%" stop-color="#8c23d7" stop-opacity="0.2" />
+      <stop offset="100%" stop-color="#8c23d7" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="zv-glow-blue" cx="92%" cy="8%" r="52%">
+      <stop offset="0%" stop-color="#0a93f1" stop-opacity="0.18" />
+      <stop offset="100%" stop-color="#0a93f1" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Left purple droplet gradient -->
+    <linearGradient id="zv-purple" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#9e38fa" />
+      <stop offset="55%" stop-color="#8c23d7" />
+      <stop offset="100%" stop-color="#721ac4" />
     </linearGradient>
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="8" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
+
+    <!-- Center magenta-pink ribbon gradient -->
+    <linearGradient id="zv-pink" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#ff2684" />
+      <stop offset="50%" stop-color="#e32299" />
+      <stop offset="100%" stop-color="#c618ac" />
+    </linearGradient>
+
+    <!-- Right cyan-blue ribbon gradient -->
+    <linearGradient id="zv-blue" x1="20%" y1="0%" x2="80%" y2="100%">
+      <stop offset="0%" stop-color="#06a2f6" />
+      <stop offset="52%" stop-color="#197ad8" />
+      <stop offset="100%" stop-color="#275fbc" />
+    </linearGradient>
   </defs>
-  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
-  <rect x="24" y="24" width="464" height="464" rx="92" stroke="url(#accent)" stroke-width="4" stroke-opacity="0.45"/>
-  <g filter="url(#glow)" stroke="url(#accent)" stroke-width="10" stroke-linecap="round" stroke-linejoin="round">
-    <polygon points="256,88 400,172 400,340 256,424 112,340 112,172" fill="none"/>
-    <circle cx="256" cy="256" r="64" fill="none"/>
-    <line x1="256" y1="88" x2="256" y2="192"/>
-    <line x1="400" y1="172" x2="312" y2="224"/>
-    <line x1="400" y1="340" x2="312" y2="288"/>
-    <line x1="256" y1="424" x2="256" y2="320"/>
-    <line x1="112" y1="340" x2="200" y2="288"/>
-    <line x1="112" y1="172" x2="200" y2="224"/>
+
+  <g clip-path="url(#zv-clip)">
+    <rect width="512" height="512" fill="url(#zv-bg)" />
+    <rect width="512" height="512" fill="url(#zv-glow-purple)" />
+    <rect width="512" height="512" fill="url(#zv-glow-blue)" />
+
+    <!-- 1. Left Purple Droplet -->
+    <path
+      d="M 118 275 C 142 275 163 295 163 322 C 163 347 141 363 114 363 C 96 363 83 360 79 351 C 75 342 76 327 78 313 C 81 290 97 275 118 275 Z"
+      fill="url(#zv-purple)"
+    />
+
+    <!-- 2. Center Magenta Ribbon -->
+    <path
+      d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
+      fill="url(#zv-pink)"
+    />
+
+    <!-- 3. Right Cyan-Blue Ribbon -->
+    <g transform="translate(137, 0)">
+      <path
+        d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
+        fill="url(#zv-blue)"
+      />
+    </g>
   </g>
-  <circle cx="256" cy="256" r="18" fill="#22d3ee"/>
 </svg>

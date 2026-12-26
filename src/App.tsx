@@ -1,27 +1,28 @@
-import React, { useEffect } from 'react';
+import React, { Component, Suspense, lazy, useCallback, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { LandingPage } from '@/pages/LandingPage';
-import { Login } from '@/pages/Login';
-import { AuthCallback } from '@/pages/AuthCallback';
-import { Register } from '@/pages/Register';
-import { ForgotPassword } from '@/pages/ForgotPassword';
-import { ResetPassword } from '@/pages/ResetPassword';
-import { Onboarding } from '@/pages/Onboarding';
-import { Hub } from '@/pages/Hub';
-import { Planner } from '@/pages/Planner';
-import { Language } from '@/pages/Language';
-import { Scanner } from '@/pages/Scanner';
-import { Vault } from '@/pages/Vault';
-import { Profile } from '@/pages/Profile';
-import { Settings } from '@/pages/Settings';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { PwaInstallPrompt } from '@/components/common/PwaInstallPrompt';
+import { BrandIntroSplash } from '@/components/common/BrandIntroSplash';
 import { TopographicBackground } from '@/components/common/TopographicBackground';
 import { BubbleThemeProvider } from '@/components/common/BubbleThemeProvider';
 import { useAppStore } from '@/stores/useAppStore';
 import { registerServiceWorker } from '@/utils/notifications';
+
+const Login = lazy(() => import('@/pages/Login').then((m) => ({ default: m.Login })));
+const AuthCallback = lazy(() => import('@/pages/AuthCallback').then((m) => ({ default: m.AuthCallback })));
+const Register = lazy(() => import('@/pages/Register').then((m) => ({ default: m.Register })));
+const ForgotPassword = lazy(() => import('@/pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword })));
+const ResetPassword = lazy(() => import('@/pages/ResetPassword').then((m) => ({ default: m.ResetPassword })));
+const Onboarding = lazy(() => import('@/pages/Onboarding').then((m) => ({ default: m.Onboarding })));
+const Planner = lazy(() => import('@/pages/Planner').then((m) => ({ default: m.Planner })));
+const Language = lazy(() => import('@/pages/Language').then((m) => ({ default: m.Language })));
+const Scanner = lazy(() => import('@/pages/Scanner').then((m) => ({ default: m.Scanner })));
+const Vault = lazy(() => import('@/pages/Vault').then((m) => ({ default: m.Vault })));
+const Profile = lazy(() => import('@/pages/Profile').then((m) => ({ default: m.Profile })));
+const Settings = lazy(() => import('@/pages/Settings').then((m) => ({ default: m.Settings })));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -29,13 +30,75 @@ const queryClient = new QueryClient({
   },
 });
 
+const RouteLoader: React.FC = () => (
+  <div className="grid min-h-dvh place-items-center bg-[var(--bg-base)] text-[var(--fg-primary)]">
+    <div className="flex flex-col items-center gap-3">
+      <div className="h-10 w-10 rounded-full border-2 border-cyan-400/20 border-t-cyan-400 animate-spin" />
+      <p className="font-mono-tech text-[11px] tracking-[0.22em] text-cyan-300 uppercase">
+        Loading Workspace...
+      </p>
+    </div>
+  </div>
+);
+
+class AppErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean; message: string }
+> {
+  state = { hasError: false, message: '' };
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error.message || 'Unexpected rendering error.' };
+  }
+
+  componentDidCatch(error: Error, info: ErrorInfo) {
+    console.error('Application boundary caught error:', error, info);
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="grid min-h-dvh place-items-center bg-[#070c14] px-4 text-white">
+          <div className="max-w-md rounded-3xl border border-white/15 bg-[#0f1b31] p-6 text-center space-y-4">
+            <h1 className="font-display text-xl font-bold">Something went wrong</h1>
+            <p className="text-xs text-slate-300">{this.state.message}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="rounded-xl bg-[#61dca3] px-5 py-2.5 text-xs font-bold text-[#070c14]"
+            >
+              Reload App
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 const RouteBackground: React.FC = () => {
   const { pathname } = useLocation();
   if (pathname === '/') return null;
   return <TopographicBackground />;
 };
 
-const AnimatedRoutes: React.FC = () => {
+// Play brand intro once per fresh page load / refresh / PWA icon launch, never on internal route switches
+let introPlayedThisBoot = false;
+
+function shouldShowBrandIntroOnBoot(): boolean {
+  if (introPlayedThisBoot || typeof window === 'undefined') return false;
+  const path = window.location.pathname;
+  if (path.startsWith('/auth/') || path === '/reset-password' || path === '/login' || path === '/register') {
+    return false;
+  }
+  const isStandalonePwa =
+    window.matchMedia?.('(display-mode: standalone)').matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+  return path === '/' || path === '/hub' || isStandalonePwa;
+}
+
+const AnimatedRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
   const location = useLocation();
   const routeKey =
     location.pathname === '/login' || location.pathname === '/register'
@@ -56,8 +119,9 @@ const AnimatedRoutes: React.FC = () => {
       transition={{ duration: 0.14, ease: 'easeOut' }}
       className="min-h-dvh"
     >
+      <Suspense fallback={<RouteLoader />}>
         <Routes location={location}>
-          <Route path="/" element={<LandingPage />} />
+          <Route path="/" element={<LandingPage introReady={introReady} />} />
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/register" element={<Register />} />
@@ -122,12 +186,19 @@ const AnimatedRoutes: React.FC = () => {
           />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </motion.div>
+      </Suspense>
+    </motion.div>
   );
 };
 
 export function App() {
   const initAuth = useAppStore((s) => s.initAuth);
+  const [showIntro, setShowIntro] = useState<boolean>(() => shouldShowBrandIntroOnBoot());
+
+  const handleIntroComplete = useCallback(() => {
+    introPlayedThisBoot = true;
+    setShowIntro(false);
+  }, []);
 
   useEffect(() => {
     void initAuth();
@@ -139,9 +210,12 @@ export function App() {
       <MotionConfig reducedMotion="user">
         <BubbleThemeProvider>
           <BrowserRouter>
+            <BrandIntroSplash visible={showIntro} onComplete={handleIntroComplete} />
             <RouteBackground />
             <div className="relative z-10 min-h-dvh">
-              <AnimatedRoutes />
+              <AppErrorBoundary>
+                <AnimatedRoutes introReady={!showIntro} />
+              </AppErrorBoundary>
               <PwaInstallPrompt />
             </div>
           </BrowserRouter>

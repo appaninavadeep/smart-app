@@ -1,9 +1,10 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LogOut,
   Trash2,
   Volume2,
+  X,
 } from 'lucide-react';
 import { AppShell } from '@/components/navigation/AppShell';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
@@ -22,6 +23,7 @@ import { testAudioOutput } from '@/utils/speech';
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
+  const continueAsGuest = useAppStore((s) => s.continueAsGuest);
   const updateProfile = useAppStore((s) => s.updateProfile);
   const updatePassword = useAppStore((s) => s.updatePassword);
   const logout = useAppStore((s) => s.logout);
@@ -30,10 +32,13 @@ export const Settings: React.FC = () => {
   const [fullName, setFullName] = useState(user?.full_name ?? '');
   const [newPwd, setNewPwd] = useState('');
   const [confirmPwd, setConfirmPwd] = useState('');
-  const [reminderTime, setReminderTime] = useState(user?.daily_reminder_time ?? '08:00');
-  const [langs, setLangs] = useState<LanguageCode[]>(
-    user?.selected_languages ?? ['en', 'kn', 'ml', 'hi']
+  const [reminderTime, setReminderTime] = useState(
+    (user?.daily_reminder_time ?? '08:00').slice(0, 5)
   );
+  const [langs, setLangs] = useState<LanguageCode[]>(
+    user?.selected_languages?.length ? user.selected_languages : ['en', 'kn', 'ml', 'hi']
+  );
+  const [savingPrefs, setSavingPrefs] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -42,29 +47,70 @@ export const Settings: React.FC = () => {
   const [verbaEnabled, setVerbaEnabled] = useState(() => getVerbaConfig().enabled);
   const [verbaTesting, setVerbaTesting] = useState(false);
 
+  useEffect(() => {
+    if (!user) return;
+    setFullName(user.full_name ?? '');
+    setReminderTime((user.daily_reminder_time ?? '08:00').slice(0, 5));
+    if (user.selected_languages?.length) {
+      setLangs(user.selected_languages);
+    }
+  }, [user]);
+
   const notify = (msg: string) => {
     setMessage(msg);
     window.setTimeout(() => setMessage(null), 3500);
   };
 
+  const closeSettings = () => {
+    if ((window.history.state as { idx?: number } | null)?.idx && (window.history.state as { idx: number }).idx > 0) {
+      navigate(-1);
+    } else {
+      navigate('/language');
+    }
+  };
+
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
-    await updateProfile({
-      full_name: fullName.trim() || user?.full_name || 'Learner',
-      daily_reminder_time: reminderTime,
-      selected_languages: langs,
-    });
-    notify('Settings saved successfully.');
+    if (savingPrefs) return;
+    setSavingPrefs(true);
+    try {
+      if (!useAppStore.getState().user) {
+        continueAsGuest();
+      }
+      const cleanLangs: LanguageCode[] = Array.from(new Set(langs)).slice(0, 6);
+      const nextLangs: LanguageCode[] = cleanLangs.length
+        ? cleanLangs
+        : ['en', 'kn', 'ml', 'hi'];
+
+      await updateProfile({
+        full_name: fullName.trim() || user?.full_name || 'Learner',
+        daily_reminder_time: reminderTime || '08:00',
+        selected_languages: nextLangs,
+      });
+      closeSettings();
+    } finally {
+      setSavingPrefs(false);
+    }
   };
 
   return (
     <AppShell>
       <div className="max-w-3xl mx-auto space-y-6">
-        <div>
-          <p className="font-mono-tech text-[11px] tracking-[0.22em] text-cyan-300">
-            PREFERENCES &amp; SECURITY
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold text-white">Settings</h1>
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <p className="font-mono-tech text-[11px] tracking-[0.22em] text-cyan-300">
+              PREFERENCES &amp; SECURITY
+            </p>
+            <h1 className="mt-1 font-display text-3xl font-bold text-white">Settings</h1>
+          </div>
+          <button
+            type="button"
+            onClick={closeSettings}
+            aria-label="Close Settings"
+            className="rounded-full border border-white/15 bg-white/5 p-2.5 text-slate-300 hover:bg-white/10 hover:text-white transition"
+          >
+            <X className="h-4 w-4" />
+          </button>
         </div>
 
         {message && (
@@ -104,9 +150,10 @@ export const Settings: React.FC = () => {
 
           <button
             type="submit"
-            className="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs font-semibold text-white"
+            disabled={savingPrefs}
+            className="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
           >
-            Save Preferences
+            {savingPrefs ? 'Saving Preferences...' : 'Save Preferences'}
           </button>
         </form>
 

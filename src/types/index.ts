@@ -207,7 +207,63 @@ export interface VaultDocument {
   has_local_blob?: boolean;
 }
 
-export type EnhancementMode = 'original' | 'color' | 'grayscale' | 'bw';
+export type EnhancementMode =
+  | 'original'
+  | 'auto'
+  | 'color'
+  | 'grayscale'
+  | 'bw'
+  | 'lighten'
+  | 'darken';
+
+export interface CornerPoint {
+  x: number; // normalized 0..1
+  y: number; // normalized 0..1
+}
+
+export type PageAnnotation =
+  | {
+      id: string;
+      type: 'pen';
+      color: string;
+      width: number;
+      points: CornerPoint[];
+    }
+  | {
+      id: string;
+      type: 'highlight' | 'rect' | 'circle';
+      color: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    }
+  | {
+      id: string;
+      type: 'text' | 'note' | 'date';
+      color: string;
+      x: number;
+      y: number;
+      text: string;
+      fontSize: number;
+    }
+  | {
+      id: string;
+      type: 'signature';
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+      dataUrl: string;
+    };
+
+export interface PdfExportOptions {
+  pageSize: 'a4' | 'a3' | 'letter' | 'original';
+  orientation: 'auto' | 'portrait' | 'landscape';
+  marginMm: number;
+  quality: number; // 0.45..0.95
+  compress: boolean;
+}
 
 export interface ScannedPage {
   id: string;
@@ -217,10 +273,15 @@ export interface ScannedPage {
   rotation: number;
   contrast: number;
   brightness: number;
+  sharpness?: number;
+  denoise?: boolean;
   sharpen: boolean;
   width: number;
   height: number;
   timestamp: string;
+  label?: string;
+  ocrText?: string;
+  annotations?: PageAnnotation[];
 }
 
 export interface NotificationItem {

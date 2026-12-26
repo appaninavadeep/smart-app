@@ -242,9 +242,7 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
         {/* Reference Pastel-Mint Ghost / Bioluminescent Wisp SVG matching uploaded GIF */}
         <svg
           viewBox="0 0 140 150"
-          width="92"
-          height="98"
-          className="overflow-visible drop-shadow-[0_0_18px_rgba(79,232,224,0.45)]"
+          className="h-[80px] w-[76px] sm:h-[92px] sm:w-[86px] overflow-visible drop-shadow-[0_0_18px_rgba(79,232,224,0.45)]"
           aria-hidden="true"
         >
           <defs>

@@ -1,13 +1,13 @@
 {
-  "name": "SMART LIFE HUB",
-  "short_name": "Life Hub",
-  "description": "3D Interactive Productivity, Multi-Language Learning & Camera-to-PDF Document Vault",
+  "name": "ZENVORA",
+  "short_name": "Zenvora",
+  "description": "Zenvora Interactive Productivity, Multi-Language Learning & Camera-to-PDF Document Vault",
   "start_url": "/hub",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#030712",
-  "theme_color": "#06b6d4",
+  "background_color": "#04020f",
+  "theme_color": "#070c14",
   "categories": ["productivity", "education", "utilities"],
   "icons": [
     {
@@ -19,7 +19,7 @@
   ],
   "shortcuts": [
     {
-      "name": "Smart Planner",
+      "name": "Zenvora Planner",
       "short_name": "Planner",
       "url": "/planner",
       "icons": [{ "src": "/icons/icon.svg", "sizes": "any" }]

@@ -26,13 +26,13 @@ export const PwaInstallPrompt: React.FC = () => {
   if (!deferred || dismissed || AUTH_ROUTES.includes(pathname)) return null;
 
   return (
-    <div className="fixed bottom-20 left-4 right-4 z-40 mx-auto max-w-md md:bottom-5 md:left-auto md:right-5">
+    <div className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-md md:bottom-24 md:left-auto md:right-5">
       <div className="glass-panel-strong flex items-center gap-3 rounded-2xl p-3.5 neon-border-cyan">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-500/20 text-cyan-300">
           <Download className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white">Install Smart Life Hub</p>
+          <p className="text-sm font-semibold text-white">Install Zenvora</p>
           <p className="truncate text-xs text-slate-400">Fast offline access &amp; home-screen launch</p>
         </div>
         <button

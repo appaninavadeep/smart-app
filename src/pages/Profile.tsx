@@ -1,4 +1,4 @@
-import React, { useRef } from 'react';
+import React, { useRef, useState } from 'react';
 import { Award, CalendarCheck2, Camera, FolderLock, Globe2, Mail, ShieldCheck } from 'lucide-react';
 import { AppShell } from '@/components/navigation/AppShell';
 import { useAppStore } from '@/stores/useAppStore';
@@ -13,6 +13,7 @@ export const Profile: React.FC = () => {
   const learnedWords = useAppStore((s) => s.learnedWords);
   const quizResults = useAppStore((s) => s.quizResults);
   const documents = useAppStore((s) => s.documents);
+  const [avatarMsg, setAvatarMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const completedGoals = goals.filter((g) => g.status === 'completed').length;
@@ -26,17 +27,51 @@ export const Profile: React.FC = () => {
         )
       : 0;
 
-  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleAvatarChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => updateProfile({ avatar_url: reader.result as string });
-    reader.readAsDataURL(file);
+    if (!file.type.startsWith('image/')) {
+      setAvatarMsg('Please select a valid image file (PNG, JPG, WebP).');
+      return;
+    }
+    try {
+      const rawUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result as string);
+        reader.onerror = () => reject(new Error('Could not read file.'));
+        reader.readAsDataURL(file);
+      });
+      const img = await new Promise<HTMLImageElement>((resolve, reject) => {
+        const el = new Image();
+        el.onload = () => resolve(el);
+        el.onerror = () => reject(new Error('Invalid image format.'));
+        el.src = rawUrl;
+      });
+      const maxDim = 256;
+      const scale = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const cv = document.createElement('canvas');
+      cv.width = Math.max(32, Math.round(img.width * scale));
+      cv.height = Math.max(32, Math.round(img.height * scale));
+      const ctx = cv.getContext('2d');
+      if (!ctx) return;
+      ctx.drawImage(img, 0, 0, cv.width, cv.height);
+      await updateProfile({ avatar_url: cv.toDataURL('image/jpeg', 0.85) });
+      setAvatarMsg('Profile photo updated.');
+      window.setTimeout(() => setAvatarMsg(null), 2500);
+    } catch (err) {
+      setAvatarMsg(err instanceof Error ? err.message : 'Failed to update avatar.');
+    }
   };
 
   return (
     <AppShell>
       <div className="max-w-4xl mx-auto space-y-6">
+        {avatarMsg && (
+          <div className="glass-panel rounded-xl border border-cyan-400/40 px-4 py-2 text-xs text-cyan-200">
+            {avatarMsg}
+          </div>
+        )}
         <div className="glass-panel-strong rounded-3xl p-6 sm:p-8 flex flex-col sm:flex-row items-center gap-6">
           <div className="relative">
             {user?.avatar_url ? (

@@ -1,5 +1,5 @@
-/* Smart Life Hub Service Worker v5 — Network-First Updates & Safe Offline Fallback */
-const CACHE_NAME = 'smart-life-hub-v5';
+/* Zenvora Service Worker v8 — Network-First Updates & Safe Offline Fallback */
+const CACHE_NAME = 'zenvora-v8';
 const APP_SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg'];
 
 self.addEventListener('install', (event) => {
@@ -77,9 +77,9 @@ self.addEventListener('fetch', (event) => {
 
 self.addEventListener('push', (event) => {
   let payload = {
-    title: 'Smart Life Hub',
+    title: 'Zenvora',
     body: 'Time to check your daily goals and language levels!',
-    url: '/hub',
+    url: '/planner',
   };
   try {
     if (event.data) payload = { ...payload, ...event.data.json() };
@@ -91,7 +91,7 @@ self.addEventListener('push', (event) => {
       body: payload.body,
       icon: '/icons/icon.svg',
       badge: '/icons/icon.svg',
-      data: { url: payload.url || '/hub' },
+      data: { url: payload.url || '/planner' },
       vibrate: [120, 60, 120],
     })
   );
@@ -99,7 +99,7 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetUrl = event.notification.data?.url || '/hub';
+  const targetUrl = event.notification.data?.url || '/planner';
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {

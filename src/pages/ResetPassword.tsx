@@ -73,7 +73,7 @@ export const ResetPassword: React.FC = () => {
           </span>
           <h1 className="mt-1 font-display text-2xl font-bold text-white">Set a new password</h1>
           <p className="mt-1 text-xs text-slate-400">
-            Choose a strong password for your Smart Life Hub account.
+            Choose a strong password for your Zenvora account.
           </p>
         </div>
 

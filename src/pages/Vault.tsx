@@ -15,6 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import { AppShell } from '@/components/navigation/AppShell';
+import { GlassSidebar } from '@/components/navigation/GlassSidebar';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useAppStore } from '@/stores/useAppStore';
 import { formatBytes } from '@/utils/imageProcessor';
@@ -131,7 +132,7 @@ export const Vault: React.FC = () => {
 
   return (
     <AppShell>
-      <div className="space-y-6 lg:pl-[220px]">
+      <div className="theme-vault space-y-6 lg:pl-[240px]">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="font-mono-tech text-[11px] tracking-[0.22em] text-emerald-300">
@@ -179,82 +180,88 @@ export const Vault: React.FC = () => {
         )}
 
         <div className="grid gap-6">
-          {/* Folders Sidebar */}
-          <aside className="slh-navy-sidebar slh-navy-sidebar-fixed glass-panel rounded-3xl p-4 space-y-2 h-fit">
-            <div className="slh-sidebar-header flex items-center justify-between px-2 pb-2 border-b border-white/10">
-              <span className="slh-sidebar-title font-display text-xs font-semibold uppercase tracking-wider text-slate-300">
-                Folders
-              </span>
+          {/* Folders Glassmorphic Sidebar with Expandable Submenus */}
+          <GlassSidebar
+            scopeId="vault"
+            ariaLabel="Vault folders sidebar"
+            mobileTriggerLabel="Folders"
+            title="Folders"
+            subtitle="Private Vault"
+            headerAction={
               <button
                 type="button"
                 aria-label="Create folder"
+                title="Create folder"
                 onClick={() => setShowNewFolder((v) => !v)}
-                className="rounded-lg p-1 text-[#b3b8d4] hover:text-white hover:bg-white/10 transition"
+                className="zv-glass-icon-btn grid h-8 w-8 place-items-center rounded-lg transition active:scale-95"
               >
                 <FolderPlus className="h-4 w-4" />
               </button>
-            </div>
-
-            {showNewFolder && (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  if (!newFolderName.trim()) return;
-                  await createFolder(newFolderName);
-                  setNewFolderName('');
-                  setShowNewFolder(false);
-                }}
-                className="flex gap-1.5 pb-2 px-3"
-              >
-                <input
-                  type="text"
-                  value={newFolderName}
-                  onChange={(e) => setNewFolderName(e.target.value)}
-                  placeholder="Folder name"
-                  className="flex-1 min-w-0 rounded-lg border border-white/15 bg-slate-950/70 px-2.5 py-1.5 text-xs text-white"
-                />
-                <button type="submit" className="rounded-lg bg-cyan-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950">
-                  Add
-                </button>
-              </form>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setSelectedFolder('all')}
-              className={`slh-sidebar-item w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs transition ${
-                selectedFolder === 'all'
-                  ? 'slh-sidebar-active bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
-                  : 'text-slate-300 hover:bg-white/5 border border-transparent'
-              }`}
-            >
-              <span className="flex items-center gap-2"><Folder className="h-4 w-4" /> All Documents</span>
-              <span className="ml-auto font-mono-tech text-[10px]">{documents.length}</span>
-            </button>
-
-            {folders.map((f) => {
-              const count = documents.filter((d) => d.folder_id === f.id).length;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  onClick={() => setSelectedFolder(f.id)}
-                  className={`slh-sidebar-item w-full flex items-center justify-between rounded-xl px-3 py-2 text-xs transition ${
-                    selectedFolder === f.id
-                      ? 'slh-sidebar-active bg-emerald-500/20 text-emerald-200 border border-emerald-400/35'
-                      : 'text-slate-300 hover:bg-white/5 border border-transparent'
-                  }`}
+            }
+            aboveItems={
+              showNewFolder ? (
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault();
+                    if (!newFolderName.trim()) return;
+                    await createFolder(newFolderName);
+                    setNewFolderName('');
+                    setShowNewFolder(false);
+                  }}
+                  className="flex gap-1.5 pb-2 px-1"
                 >
-                  <span className="flex items-center gap-2 truncate"><Folder className="h-4 w-4 shrink-0" /> {f.name}</span>
-                  <span className="ml-auto font-mono-tech text-[10px]">{count}</span>
-                </button>
-              );
-            })}
-
-            <div className="slh-sidebar-footer pt-3 mt-2 border-t border-white/10 px-2 text-[11px]">
-              Total stored: <strong className="text-white">{formatBytes(totalStorage)}</strong>
-            </div>
-          </aside>
+                  <input
+                    type="text"
+                    value={newFolderName}
+                    onChange={(e) => setNewFolderName(e.target.value)}
+                    placeholder="Folder name"
+                    className="flex-1 min-w-0 rounded-lg border border-slate-900/15 dark:border-white/15 bg-white/80 dark:bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                  />
+                  <button
+                    type="submit"
+                    className="rounded-lg bg-cyan-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950"
+                  >
+                    Add
+                  </button>
+                </form>
+              ) : null
+            }
+            items={[
+              {
+                id: 'all',
+                label: 'All Documents',
+                icon: Folder,
+                active: selectedFolder === 'all',
+                badge: <span className="font-mono-tech text-[10px] opacity-75">{documents.length}</span>,
+                onClick: () => setSelectedFolder('all'),
+              },
+              {
+                id: 'folders-group',
+                label: 'Folders',
+                icon: FolderPlus,
+                defaultExpanded: true,
+                active: selectedFolder !== 'all',
+                badge: <span className="font-mono-tech text-[10px] opacity-75">{folders.length}</span>,
+                onClick: () => {},
+                subItems: folders.map((f) => ({
+                  id: f.id,
+                  label: f.name,
+                  active: selectedFolder === f.id,
+                  badge: (
+                    <span className="font-mono-tech text-[10px] opacity-75">
+                      {documents.filter((d) => d.folder_id === f.id).length}
+                    </span>
+                  ),
+                  onClick: () => setSelectedFolder(f.id),
+                })),
+              },
+            ]}
+            footer={
+              <div className="px-2 text-[11px] zv-glass-subtitle">
+                Total stored: <strong className="zv-glass-title">{formatBytes(totalStorage)}</strong>
+              </div>
+            }
+          />
 
           {/* Documents Grid */}
           <div className="space-y-4">

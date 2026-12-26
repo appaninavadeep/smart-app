@@ -314,9 +314,9 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       <header className="sticky top-0 z-30 border-b border-[rgba(83,93,125,0.28)] bg-[#070c14]/88 backdrop-blur-md pt-safe">
         <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
           <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px]">
-            <img src="/icons/icon.svg" alt="" className="h-7 w-7 rounded-md" />
-            <span className="font-display text-xs sm:text-sm font-bold tracking-[0.1em] text-white">
-              SMART <span className="text-[#61dca3]">LIFE</span> HUB
+            <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-md" />
+            <span className="font-display text-xs sm:text-sm font-bold tracking-[0.14em] text-white">
+              ZEN<span className="text-[#61dca3]">VORA</span>
             </span>
           </Link>
 
@@ -371,9 +371,9 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
               {/* Top Brand Row */}
               <div className="flex items-center justify-between gap-2">
                 <Link to="/" className="inline-flex items-center gap-2.5 min-h-[36px]">
-                  <img src="/icons/icon.svg" alt="" className="h-7 w-7 rounded-md" />
-                  <span className="font-display text-sm sm:text-base font-bold tracking-[0.08em] text-white">
-                    SMART <span className="text-[#61dca3]">LIFE</span> HUB
+                  <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-md" />
+                  <span className="font-display text-sm sm:text-base font-bold tracking-[0.12em] text-white">
+                    ZEN<span className="text-[#61dca3]">VORA</span>
                   </span>
                 </Link>
                 <Link
@@ -912,7 +912,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
               <p className="mt-5 text-center text-xs text-[#b3b8d4]">
                 {authMode === 'login' ? (
                   <>
-                    New to Smart Life Hub?{' '}
+                    New to Zenvora?{' '}
                     <button
                       type="button"
                       onClick={() => switchMode('signup')}

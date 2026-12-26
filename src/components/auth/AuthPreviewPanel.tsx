@@ -37,7 +37,7 @@ function deriveInitials(fullName: string, email: string): string {
   if (cleanEmail) {
     return cleanEmail.slice(0, 2).toUpperCase();
   }
-  return 'SL';
+  return 'ZV';
 }
 
 function deriveHandle(fullName: string, email: string): string {
@@ -50,7 +50,7 @@ function deriveHandle(fullName: string, email: string): string {
     .toLowerCase()
     .replace(/\s+/g, '.')
     .replace(/[^a-z0-9._-]/g, '');
-  return `@${nameSlug || 'smartlife.member'}`;
+  return `@${nameSlug || 'zenvora.member'}`;
 }
 
 export const AuthPreviewPanel: React.FC<AuthPreviewPanelProps> = ({
@@ -90,7 +90,7 @@ export const AuthPreviewPanel: React.FC<AuthPreviewPanelProps> = ({
   const initials = useMemo(() => deriveInitials(fullName, email), [fullName, email]);
   const displayName =
     fullName.trim() ||
-    (email.trim() ? email.trim().split('@')[0] : mode === 'signup' ? 'New Explorer' : 'Smart Explorer');
+    (email.trim() ? email.trim().split('@')[0] : mode === 'signup' ? 'New Explorer' : 'Zenvora Member');
   const displayHandle = useMemo(() => deriveHandle(fullName, email), [fullName, email]);
 
   const floatAnim = (delay: number, yAmp = 7) =>
@@ -208,7 +208,7 @@ export const AuthPreviewPanel: React.FC<AuthPreviewPanelProps> = ({
                 {displayHandle}
               </p>
               <p className="mt-0.5 truncate text-[11px] text-[#b3b8d4]">
-                {email.trim() || 'your.email@smartlife.app'}
+                {email.trim() || 'your.email@zenvora.app'}
               </p>
             </div>
           </div>

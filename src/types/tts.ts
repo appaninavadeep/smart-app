@@ -76,7 +76,7 @@ export const TTS_LANGUAGES: TtsLanguageMeta[] = [
     nativeName: 'English',
     locale: 'en-IN',
     script: 'Latin',
-    sampleText: 'Welcome to Smart Life Hub. Practice speaking clearly every single day.',
+    sampleText: 'Welcome to Zenvora. Practice speaking clearly every single day.',
   },
   {
     code: 'hi',
@@ -84,7 +84,7 @@ export const TTS_LANGUAGES: TtsLanguageMeta[] = [
     nativeName: 'हिन्दी',
     locale: 'hi-IN',
     script: 'Devanagari',
-    sampleText: 'नमस्ते! स्मार्ट लाइफ हब में आपका स्वागत है। कृपया मुझे पानी दीजिए।',
+    sampleText: 'नमस्ते! ज़ेन्वोरा में आपका स्वागत है। कृपया मुझे पानी दीजिए।',
   },
   {
     code: 'kn',

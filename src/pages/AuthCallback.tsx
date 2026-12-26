@@ -100,9 +100,9 @@ export const AuthCallback: React.FC = () => {
       <SoapBubbleSurface radius={24} className="relative z-10 w-full max-w-md p-7 sm:p-9">
         <div className="relative z-10 text-center">
           <Link to="/" className="inline-flex items-center gap-2.5 justify-center">
-            <img src="/icons/icon.svg" alt="" className="h-8 w-8 rounded-md" />
-            <span className="font-display text-lg font-bold tracking-[0.06em] text-white">
-              Smart Life <span className="text-cyan-400">Hub</span>
+            <img src="/icons/icon.svg" alt="Zenvora logo" className="h-8 w-8 rounded-md" />
+            <span className="font-display text-lg font-bold tracking-[0.12em] text-white">
+              ZEN<span className="text-cyan-400">VORA</span>
             </span>
           </Link>
 
@@ -144,7 +144,7 @@ export const AuthCallback: React.FC = () => {
               <p className="text-sm font-semibold text-white">
                 Signed in as {user.email || user.full_name}
               </p>
-              <p className="text-xs text-slate-400">Opening your Smart Life Hub workspace...</p>
+              <p className="text-xs text-slate-400">Opening your Zenvora workspace...</p>
             </div>
           ) : (
             <div className="mt-6 flex flex-col items-center gap-3 py-4">

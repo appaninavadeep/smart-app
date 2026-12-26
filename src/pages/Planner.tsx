@@ -33,6 +33,7 @@ import {
   YAxis,
 } from 'recharts';
 import { AppShell } from '@/components/navigation/AppShell';
+import { GlassSidebar } from '@/components/navigation/GlassSidebar';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useAppStore } from '@/stores/useAppStore';
 import {
@@ -228,8 +229,8 @@ export const Planner: React.FC = () => {
     const body =
       firstTask && goal
         ? `Good morning! Today's target for "${goal.title}" is ${goal.unit_type} ${firstTask.range_start}–${firstTask.range_end} (${firstTask.target_amount} ${goal.unit_type}).`
-        : 'Your Smart Life Hub daily planner is waiting for you!';
-    const sent = await showLocalNotification('Smart Life Hub Reminder', body, '/planner');
+        : 'Your Zenvora daily planner is waiting for you!';
+    const sent = await showLocalNotification('Zenvora Reminder', body, '/planner');
     showToast(
       sent
         ? 'Browser notification sent!'
@@ -479,46 +480,41 @@ export const Planner: React.FC = () => {
             </div>
           </div>
 
-          {/* Left-Side Fixed Full-Height Navy Night-Landscape Sidebar */}
-          <aside
-            aria-label="Smart Planner sections"
-            className="slh-navy-sidebar slh-navy-sidebar-fixed order-1 flex lg:flex-col gap-1 overflow-x-auto"
-          >
-            <div className="slh-sidebar-header hidden lg:block">
-              <p className="slh-sidebar-title">Smart Planner</p>
-              <p className="slh-sidebar-subtitle">Workspace &amp; Tools</p>
-            </div>
-
-            {[
-              { id: 'workspace', label: 'Workspace & Notes', icon: BookOpen },
-              { id: 'databases', label: 'Databases', icon: Database },
-              { id: 'tasks', label: 'Tasks', icon: CheckSquare },
-              { id: 'templates', label: 'Templates', icon: LayoutTemplate },
-              { id: 'focus', label: 'Focus & AI', icon: Brain },
-              { id: 'calendar', label: 'Calendar View', icon: CalendarDays },
-              { id: 'history', label: 'Progress History', icon: History },
-            ].map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => setTab(id as typeof tab)}
-                className={`slh-sidebar-item shrink-0 whitespace-nowrap ${tab === id ? 'slh-sidebar-active' : ''
-                  }`}
-              >
-                <Icon className="h-4 w-4 shrink-0" />
-                <span>{label}</span>
-              </button>
-            ))}
-
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="slh-sidebar-footer hidden lg:flex items-center gap-3 w-full text-left"
-            >
-              <Search className="h-4 w-4 shrink-0" />
-              <span>Search (Ctrl+K)</span>
-            </button>
-          </aside>
+          {/* Left-Side Glassmorphism Sidebar (Light & Dark adaptive) */}
+          <div className="order-1">
+            <GlassSidebar
+              scopeId="planner"
+              ariaLabel="Smart Planner sections"
+              mobileTriggerLabel="Planner"
+              title="Smart Planner"
+              subtitle="Workspace & Tools"
+              items={[
+                { id: 'workspace', label: 'Workspace & Notes', icon: BookOpen },
+                { id: 'databases', label: 'Databases', icon: Database },
+                { id: 'tasks', label: 'Tasks', icon: CheckSquare },
+                { id: 'templates', label: 'Templates', icon: LayoutTemplate },
+                { id: 'focus', label: 'Focus & AI', icon: Brain },
+                { id: 'calendar', label: 'Calendar View', icon: CalendarDays },
+                { id: 'history', label: 'Progress History', icon: History },
+              ].map(({ id, label, icon }) => ({
+                id,
+                label,
+                icon,
+                active: tab === id,
+                onClick: () => setTab(id as typeof tab),
+              }))}
+              footer={
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(true)}
+                  className="zv-glass-item-idle flex w-full items-center gap-3 rounded-xl px-3 py-2 text-xs font-medium transition hover:bg-black/5 dark:hover:bg-white/[0.06]"
+                >
+                  <Search className="h-4 w-4 shrink-0" />
+                  <span>Search (Ctrl+K)</span>
+                </button>
+              }
+            />
+          </div>
         </div>
 
         {/* Create Goal Overlay */}

@@ -22,7 +22,11 @@ import {
   sanitizePostAuthPath,
   supabase,
 } from '@/services/supabase';
-import { deleteVaultBlob, putVaultBlob } from '@/utils/vaultDb';
+import {
+  deleteVaultBlob,
+  deleteSessionVaultBlob,
+  setSessionVaultBlob,
+} from '@/utils/vaultDb';
 import { safeHashPassword, safeUUID } from '@/utils/safeCrypto';
 
 interface LocalCredential {
@@ -185,6 +189,10 @@ interface AppState {
     pageCount: number;
     source: 'scanner' | 'upload';
   }) => Promise<VaultDocument>;
+  updateDocumentBlob: (
+    docId: string,
+    input: { blob: Blob; pageCount: number; title?: string }
+  ) => Promise<void>;
   renameDocument: (docId: string, title: string) => Promise<void>;
   moveDocument: (docId: string, folderId: string | null) => Promise<void>;
   deleteDocument: (docId: string) => Promise<void>;
@@ -945,35 +953,13 @@ export const useAppStore = create<AppState>()(
       updateProfile: async (patch) => {
         const current = get().user;
         if (!current) return;
-        const safePatch = patch.selected_languages
-          ? { ...patch, selected_languages: patch.selected_languages.slice(0, 6) }
-          : patch;
+        const cleanLangs = patch.selected_languages
+          ? Array.from(new Set(patch.selected_languages)).slice(0, 6)
+          : undefined;
+        const safePatch = cleanLangs ? { ...patch, selected_languages: cleanLangs } : patch;
         const updated: UserProfile = { ...current, ...safePatch };
-        if (isSupabaseConfigured && supabase && current.auth_mode === 'supabase') {
-          const { error } = await supabase
-            .from('profiles')
-            .update({
-              full_name: updated.full_name,
-              avatar_url: updated.avatar_url ?? null,
-              daily_reminder_time: `${updated.daily_reminder_time}:00`,
-              theme_preference: updated.theme_preference,
-              view_mode: updated.view_mode,
-              onboarding_completed: updated.onboarding_completed,
-            })
-            .eq('id', current.id);
-          if (error) set({ lastSyncError: error.message });
 
-          if (patch.selected_languages) {
-            await supabase.from('user_languages').delete().eq('user_id', current.id);
-            await supabase.from('user_languages').insert(
-              patch.selected_languages.map((code, i) => ({
-                user_id: current.id,
-                language_code: code,
-                is_primary: i === 0,
-              }))
-            );
-          }
-        }
+        // Apply locally right away so Language Matrix & Settings stay in sync immediately
         set((s) => ({
           user: updated,
           localAccounts:
@@ -984,6 +970,37 @@ export const useAppStore = create<AppState>()(
                 }
               : s.localAccounts,
         }));
+
+        if (isSupabaseConfigured && supabase && current.auth_mode === 'supabase') {
+          const reminderForDb =
+            updated.daily_reminder_time.length === 5
+              ? `${updated.daily_reminder_time}:00`
+              : updated.daily_reminder_time;
+          const { error } = await supabase
+            .from('profiles')
+            .update({
+              full_name: updated.full_name,
+              avatar_url: updated.avatar_url ?? null,
+              daily_reminder_time: reminderForDb,
+              theme_preference: updated.theme_preference,
+              view_mode: updated.view_mode,
+              onboarding_completed: updated.onboarding_completed,
+            })
+            .eq('id', current.id);
+          if (error) set({ lastSyncError: error.message });
+
+          if (cleanLangs) {
+            await supabase.from('user_languages').delete().eq('user_id', current.id);
+            const { error: langErr } = await supabase.from('user_languages').insert(
+              cleanLangs.map((code, i) => ({
+                user_id: current.id,
+                language_code: code,
+                is_primary: i === 0,
+              }))
+            );
+            if (langErr) set({ lastSyncError: langErr.message });
+          }
+        }
       },
 
       deleteAccount: async () => {
@@ -1417,26 +1434,33 @@ export const useAppStore = create<AppState>()(
           const { error: uploadErr } = await supabase.storage
             .from('documents')
             .upload(storagePath, blob, { contentType: mimeType, upsert: true });
-          if (!uploadErr) {
-            const { error: metaErr } = await supabase.from('documents').insert({
-              id: docId,
-              user_id: uid,
-              folder_id: folderId,
-              title: title.trim(),
-              storage_path: storagePath,
-              mime_type: mimeType,
-              file_size_bytes: blob.size,
-              page_count: pageCount,
-              source,
-            });
-            if (metaErr) set({ lastSyncError: metaErr.message });
-            else savedToCloud = true;
-          } else {
+          if (uploadErr) {
             set({ lastSyncError: uploadErr.message });
+            throw new Error(`Cloud Vault upload failed: ${uploadErr.message}`);
           }
+          const { error: metaErr } = await supabase.from('documents').insert({
+            id: docId,
+            user_id: uid,
+            folder_id: folderId,
+            title: title.trim(),
+            storage_path: storagePath,
+            mime_type: mimeType,
+            file_size_bytes: blob.size,
+            page_count: pageCount,
+            source,
+          });
+          if (metaErr) {
+            await supabase.storage.from('documents').remove([storagePath]).catch(() => undefined);
+            set({ lastSyncError: metaErr.message });
+            throw new Error(`Cloud Vault database save failed: ${metaErr.message}`);
+          }
+          savedToCloud = true;
+          // Ensure zero binary copies linger in browser device storage
+          await deleteVaultBlob(docId).catch(() => undefined);
+        } else {
+          // Keep guest/preview binary only in RAM so device storage is never consumed
+          setSessionVaultBlob(docId, blob);
         }
-
-        await putVaultBlob(docId, blob);
 
         const doc: VaultDocument = {
           id: docId,
@@ -1457,8 +1481,10 @@ export const useAppStore = create<AppState>()(
           notifications: [
             {
               id: `notif-doc-${Date.now()}`,
-              title: savedToCloud ? 'Uploaded to Cloud Vault' : 'Saved to Local Vault',
-              body: `"${doc.title}" (${pageCount}p) stored securely.`,
+              title: savedToCloud ? 'Saved to Cloud Vault Database' : 'Saved to Vault Session',
+              body: `"${doc.title}" (${pageCount}p) ${
+                savedToCloud ? 'stored in Supabase database (no device storage used).' : 'ready in session.'
+              }`,
               type: 'vault',
               read: false,
               created_at: now,
@@ -1468,6 +1494,54 @@ export const useAppStore = create<AppState>()(
           ],
         }));
         return doc;
+      },
+
+      updateDocumentBlob: async (docId, { blob, pageCount, title }) => {
+        const existing = get().documents.find((d) => d.id === docId);
+        if (!existing) return;
+        const cleanTitle = title?.trim() || existing.title;
+        const now = new Date().toISOString();
+
+        if (isSupabaseConfigured && supabase && get().user?.auth_mode === 'supabase') {
+          const { error: upErr } = await supabase.storage
+            .from('documents')
+            .upload(existing.storage_path, blob, { contentType: existing.mime_type, upsert: true });
+          if (upErr) {
+            set({ lastSyncError: upErr.message });
+            throw new Error(`Cloud Vault update failed: ${upErr.message}`);
+          }
+          const { error } = await supabase
+            .from('documents')
+            .update({
+              title: cleanTitle,
+              file_size_bytes: blob.size,
+              page_count: pageCount,
+              updated_at: now,
+            })
+            .eq('id', docId);
+          if (error) {
+            set({ lastSyncError: error.message });
+            throw new Error(`Cloud Vault database update failed: ${error.message}`);
+          }
+          await deleteVaultBlob(docId).catch(() => undefined);
+        } else {
+          setSessionVaultBlob(docId, blob);
+        }
+
+        set((s) => ({
+          documents: s.documents.map((d) =>
+            d.id === docId
+              ? {
+                  ...d,
+                  title: cleanTitle,
+                  file_size_bytes: blob.size,
+                  page_count: pageCount,
+                  updated_at: now,
+                  has_local_blob: !(isSupabaseConfigured && supabase && get().user?.auth_mode === 'supabase'),
+                }
+              : d
+          ),
+        }));
       },
 
       renameDocument: async (docId, title) => {
@@ -1502,6 +1576,7 @@ export const useAppStore = create<AppState>()(
           if (error) set({ lastSyncError: error.message });
         }
         await deleteVaultBlob(docId).catch(() => undefined);
+        deleteSessionVaultBlob(docId);
         set((s) => ({ documents: s.documents.filter((d) => d.id !== docId) }));
       },
 
