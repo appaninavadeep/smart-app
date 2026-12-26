@@ -30,6 +30,7 @@ import {
   type PetThemePalette,
 } from './JellyfishPet';
 import { UnitGrandPet } from './CelebrationPets';
+import { FloatingHomeAgent } from './FloatingHomeAgent';
 import {
   getCurriculumUnit,
   getStageLessonItems,
@@ -224,6 +225,8 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
       transition={{ duration: 0.24 }}
       className="space-y-5 pb-10 bg-transparent"
     >
+      {/* Randomly roaming pastel-mint Ghost/Wisp Agent exclusively on Language Matrix Home */}
+      <FloatingHomeAgent />
       {/* Hero Medallion: Active Unit's Themed Pet INSIDE Colored Circle */}
       <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 px-1 py-2 bg-transparent">
         <div
