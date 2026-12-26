@@ -94,7 +94,7 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
     <div className="cam-surface rounded-3xl p-5 sm:p-6 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-500/15 text-emerald-500 dark:text-emerald-300">
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#1F3D2B]/15 dark:bg-[#1F3D2B]/45 text-[#1F3D2B] dark:text-[#62AD80]">
             <FileText className="h-5 w-5" />
           </div>
           <div>
@@ -119,12 +119,12 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
 
       <div className="flex flex-wrap items-center gap-2.5">
         <label className="inline-flex items-center gap-2 text-xs text-[var(--fg-secondary)]">
-          <Languages className="h-4 w-4 text-sky-500 dark:text-cyan-300" />
+          <Languages className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" />
           <span>OCR Language</span>
           <select
             value={ocrLang}
             onChange={(e) => setOcrLang(e.target.value)}
-            className="rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/80 px-3 py-2 text-xs text-[var(--fg-primary)]"
+            className="rounded-xl border border-[var(--cam-border)] px-3 py-2 text-xs text-[var(--fg-primary)]"
           >
             {OCR_LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
@@ -138,7 +138,7 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
           type="button"
           disabled={running || !activePage}
           onClick={handleRunOcr}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 disabled:opacity-45"
+          className="zv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-45"
         >
           {running ? <UniversalStatusAnimation variant="button" messages={['Extracting...']} /> : <Sparkles className="h-3.5 w-3.5" />}
           {running ? `Extracting (${progressPct}%)` : 'Extract Text from Active Page'}
@@ -161,9 +161,9 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
               'Recognizing characters & preserving spacing...',
             ]}
           />
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+          <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subcard)]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all"
+              className="h-full rounded-full bg-[#1F3D2B] dark:bg-[#8B5CF6] transition-all"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -187,11 +187,11 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Search recognized text..."
-            className="w-full rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/60 py-1.5 pl-9 pr-3 text-xs text-[var(--fg-primary)]"
+            className="w-full rounded-xl border border-[var(--cam-border)] py-1.5 pl-9 pr-3 text-xs text-[var(--fg-primary)]"
           />
         </div>
         {searchTerm.trim() && (
-          <span className="text-[11px] font-mono-tech text-sky-600 dark:text-cyan-300">
+          <span className="text-[11px] font-mono-tech text-[#8B5CF6]">
             {matchCount} match{matchCount === 1 ? '' : 'es'}
           </span>
         )}
@@ -202,7 +202,7 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
             onClick={handleCopy}
             className="cam-subsurface inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-[var(--fg-primary)] disabled:opacity-45"
           >
-            {copied ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+            {copied ? <Check className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> : <Copy className="h-3.5 w-3.5" />}
             {copied ? 'Copied' : 'Copy Text'}
           </button>
           <button
@@ -211,7 +211,7 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
             onClick={handleDownloadTxt}
             className="cam-subsurface inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-[var(--fg-primary)] disabled:opacity-45"
           >
-            <Download className="h-3.5 w-3.5 text-sky-500 dark:text-cyan-300" /> Download TXT
+            <Download className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> Download TXT
           </button>
         </div>
       </div>
@@ -224,7 +224,7 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
           if (activePage) onSavePageOcr?.(activePage.id, e.target.value);
         }}
         placeholder="Recognized document text will appear here. You can edit, search, copy, or export it as TXT."
-        className="w-full rounded-2xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/70 p-3.5 text-xs sm:text-sm leading-relaxed text-[var(--fg-primary)] focus:border-sky-400 focus:outline-none"
+        className="w-full rounded-2xl border border-[var(--cam-border)] p-3.5 text-xs sm:text-sm leading-relaxed text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
       />
     </div>
   );

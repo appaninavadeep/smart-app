@@ -75,10 +75,10 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-[#0b0e14]/96 px-5 py-8 backdrop-blur-md select-none"
+      className="fixed inset-0 z-[95] flex flex-col items-center justify-center bg-[#0C0C0C]/95 px-5 py-8 backdrop-blur-md select-none"
     >
       <div className="relative flex w-full max-w-sm flex-col items-center text-center">
-        {/* Swirling Pink/Coral Flame Burst Particle Ribbon (Reference 0:00–0:01) */}
+        {/* Swirling Electric Purple & Forest Spark Ribbon */}
         {phase !== 'settle' && !prefersReduced && (
           <motion.svg
             viewBox="0 0 220 220"
@@ -91,13 +91,13 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
             <path
               d="M 48 128 C 36 68, 92 26, 148 56 C 180 74, 174 136, 134 148"
               fill="none"
-              stroke="#ff6ec7"
+              stroke="#8B5CF6"
               strokeWidth="8"
               strokeLinecap="round"
             />
-            <circle cx="52" cy="70" r="4" fill="#ff7eb6" />
-            <circle cx="174" cy="94" r="5" fill="#ff4d6d" />
-            <circle cx="120" cy="36" r="3.5" fill="#fda4af" />
+            <circle cx="52" cy="70" r="4" fill="#E8DCC4" />
+            <circle cx="174" cy="94" r="5" fill="#8B5CF6" />
+            <circle cx="120" cy="36" r="3.5" fill="#62AD80" />
           </motion.svg>
         )}
 
@@ -123,14 +123,14 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
             viewBox="0 0 120 140"
             width={106}
             height={122}
-            className="overflow-visible drop-shadow-[0_0_24px_rgba(255,77,109,0.55)]"
+            className="overflow-visible drop-shadow-[0_0_24px_rgba(139,92,246,0.45)]"
             aria-hidden="true"
           >
             <defs>
               <linearGradient id="streak-flame-grad" x1="50%" y1="0%" x2="50%" y2="100%">
-                <stop offset="0%" stopColor={phase === 'spark' ? '#374151' : '#ff7ae5'} />
-                <stop offset="48%" stopColor={phase === 'spark' ? '#374151' : '#ff5564'} />
-                <stop offset="100%" stopColor={phase === 'spark' ? '#1f2937' : '#ff2e4c'} />
+                <stop offset="0%" stopColor={phase === 'spark' ? '#2B2B2B' : '#8B5CF6'} />
+                <stop offset="52%" stopColor={phase === 'spark' ? '#232323' : '#C49B57'} />
+                <stop offset="100%" stopColor={phase === 'spark' ? '#1A1A1A' : '#1F3D2B'} />
               </linearGradient>
             </defs>
             {/* Outer Flame */}
@@ -138,10 +138,10 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
               d="M 60 12 C 62 34, 96 52, 96 86 C 96 109, 80 126, 60 126 C 40 126, 24 109, 24 86 C 24 62, 42 44, 46 28 C 52 38, 56 36, 60 12 Z"
               fill="url(#streak-flame-grad)"
             />
-            {/* Bright White Inner Drop */}
+            {/* Warm Sand Beige Inner Drop */}
             <motion.path
               d="M 60 66 C 68 78, 74 86, 74 96 C 74 106, 68 113, 60 113 C 52 113, 46 106, 46 96 C 46 86, 52 78, 60 66 Z"
-              fill={phase === 'spark' ? '#4b5563' : '#fff8f9'}
+              fill={phase === 'spark' ? '#3D3D3D' : '#F4EFE6'}
               animate={prefersReduced ? undefined : { scaleY: [1, 1.07, 1] }}
               transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
               style={{ transformOrigin: '60px 104px' }}
@@ -149,7 +149,7 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
           </svg>
         </motion.div>
 
-        {/* Big Bold Fiery Coral Number Roll-up */}
+        {/* Big Bold Editorial Number Roll-up */}
         <div className="mt-1 flex flex-col items-center">
           <AnimatePresence mode="popLayout">
             <motion.span
@@ -159,31 +159,31 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
               exit={{ y: -18, opacity: 0 }}
               transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
               className="font-display text-7xl font-black leading-none tracking-tight"
-              style={{ color: phase === 'spark' ? '#3f4754' : '#ff4757' }}
+              style={{ color: phase === 'spark' ? '#4F544B' : '#E8DCC4' }}
             >
               {displayNum}
             </motion.span>
           </AnimatePresence>
           <span
             className="mt-1.5 font-display text-2xl font-extrabold tracking-tight transition-colors duration-300"
-            style={{ color: phase === 'spark' ? '#64748b' : '#ff4757' }}
+            style={{ color: phase === 'spark' ? '#6A6457' : '#8B5CF6' }}
           >
             day streak
           </span>
         </div>
 
-        {/* 7-Day Rolling Calendar Strip with Ignited Coral-Pink Flame Pill */}
+        {/* 7-Day Rolling Calendar Strip with Forest Green & Electric Purple Streak Pill */}
         <motion.div
           initial={prefersReduced ? false : { opacity: 0, y: 12 }}
           animate={{ opacity: phase === 'settle' ? 1 : 0.25, y: 0 }}
           transition={{ duration: 0.35 }}
-          className="mt-7 w-full rounded-2xl border border-white/10 bg-[#121620] px-3 py-4 shadow-xl"
+          className="mt-7 w-full rounded-2xl border border-[rgba(232,220,196,0.16)] bg-[#141414] px-3 py-4 shadow-xl"
         >
-          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-slate-400 mb-2">
+          <div className="grid grid-cols-7 gap-1 text-center text-[11px] font-extrabold text-[#B5AC9D] mb-2">
             {weekStrip.map((slot) => (
               <span
                 key={slot.dateKey}
-                className={slot.isToday ? 'text-white' : ''}
+                className={slot.isToday ? 'text-[#F4EFE6]' : ''}
               >
                 {slot.label}
               </span>
@@ -191,7 +191,7 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
           </div>
 
           <div className="relative grid grid-cols-7 items-center gap-1 py-1">
-            {/* Continuous coral-pink fire capsule behind active checked days */}
+            {/* Continuous Forest-to-Purple active streak capsule behind checked days */}
             {hasContiguousPill && (
               <motion.div
                 initial={prefersReduced ? false : { scaleX: 0 }}
@@ -201,9 +201,9 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
                   left: `${(pillStartIdx / 7) * 100}%`,
                   width: `${((pillEndIdx - pillStartIdx + 1) / 7) * 100}%`,
                   transformOrigin: 'left center',
-                  background: 'linear-gradient(90deg, #ff3b5c 0%, #ff5c8a 55%, #ff85c0 100%)',
+                  background: 'linear-gradient(90deg, #1F3D2B 0%, #295039 50%, #8B5CF6 100%)',
                 }}
-                className="pointer-events-none absolute inset-y-0 rounded-full shadow-[0_0_16px_rgba(255,64,105,0.45)]"
+                className="pointer-events-none absolute inset-y-0 rounded-full shadow-[0_0_16px_rgba(139,92,246,0.35)]"
               />
             )}
 
@@ -214,7 +214,7 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
                     initial={prefersReduced ? false : { scale: 0.5 }}
                     animate={{ scale: 1 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 16 }}
-                    className="grid h-7 w-7 place-items-center rounded-full bg-white text-[#ff2e4c] shadow-sm"
+                    className="grid h-7 w-7 place-items-center rounded-full bg-[#F4EFE6] text-[#1F3D2B] shadow-sm"
                   >
                     <Check className="h-4 w-4 stroke-[3]" />
                   </motion.span>
@@ -222,8 +222,8 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
                   <span
                     className={`h-7 w-7 rounded-full border ${
                       slot.isToday
-                        ? 'border-rose-400/70 bg-rose-500/20'
-                        : 'border-white/10 bg-[#1e2430]'
+                        ? 'border-[#8B5CF6]/70 bg-[#8B5CF6]/20'
+                        : 'border-[rgba(232,220,196,0.14)] bg-[#1B1B1B]'
                     }`}
                   />
                 )}
@@ -236,19 +236,19 @@ export const DaysStreakModal: React.FC<DaysStreakModalProps> = ({
           initial={prefersReduced ? false : { opacity: 0 }}
           animate={{ opacity: phase === 'settle' ? 1 : 0 }}
           transition={{ duration: 0.3 }}
-          className="mt-5 text-sm font-semibold text-white/85"
+          className="mt-5 text-sm font-semibold text-[#E8DCC4]"
         >
           {captionCopy}
         </motion.p>
 
-        {/* Signature Sky-Blue 3D CONTINUE CTA matching uploaded video */}
+        {/* ZENVORA Forest Green CONTINUE CTA */}
         <motion.button
           type="button"
           onClick={onContinue}
           initial={prefersReduced ? false : { opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.15 }}
-          className="mt-6 w-full rounded-2xl border-b-4 border-[#117eb3] bg-[#1cb0f6] py-3.5 text-sm font-extrabold uppercase tracking-wider text-[#07111e] transition active:translate-y-0.5 hover:brightness-110"
+          className="zv-btn-primary mt-6 w-full rounded-2xl py-3.5 text-sm font-extrabold uppercase tracking-wider active:translate-y-0.5"
         >
           Continue
         </motion.button>

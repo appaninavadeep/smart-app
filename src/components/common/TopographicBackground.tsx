@@ -5,24 +5,33 @@ const CONTOUR_TEXTURE_URL = '/assets/contour-wallpaper.png';
 const VERTEX_SHADER = 'attribute vec2 a;void main(){gl_Position=vec4(a,0,1);}';
 
 const FRAGMENT_SHADER = `precision highp float;
-uniform sampler2D tex;uniform vec2 res,mouse,par,drag;uniform float t,power,scale;uniform vec3 rip;
+uniform sampler2D tex;uniform vec2 res,mouse,par,drag;uniform float t,power,scale,lightMode;uniform vec3 rip;
 vec2 mir(vec2 u){return 1.-abs(mod(u,2.)-1.);}
 void main(){
  vec2 p=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);
  float u=min(res.x,res.y);
  vec2 d=p-mouse;float r=length(d)/u;
  float near=exp(-r*r*22.)*power;
- vec2 q=p-d*near*.55;
- q+=par-drag*near*.6;
+ vec2 q=p-d*near*.45;
+ q+=par-drag*near*.5;
  float age=t-rip.z,k=length(p-rip.xy)/u;
  float wave=exp(-pow((k-age*.6)*14.,2.))*exp(-age*1.6);
- q+=normalize(p-rip.xy+.001)*wave*u*.035;
+ q+=normalize(p-rip.xy+.001)*wave*u*.03;
  vec2 uv=(q-res*.5)/(vec2(720.,1280.)*scale)+.5;
- uv+=vec2(sin(uv.y*5.+t*.35)+sin(uv.y*11.-t*.22)*.4,
-          cos(uv.x*6.-t*.3)+cos(uv.x*9.+uv.y*4.+t*.18)*.4)*.018;
+ uv+=vec2(sin(uv.y*5.+t*.3)+sin(uv.y*11.-t*.2)*.35,
+          cos(uv.x*6.-t*.26)+cos(uv.x*9.+uv.y*4.+t*.16)*.35)*.014;
  float v=texture2D(tex,mir(uv)).r;
- float glow=clamp(near*1.3+wave,0.,1.);
- vec3 col=v*mix(vec3(1.),vec3(1.8,3.6,4.6),glow);
+ float glow=clamp(near*1.0+wave,0.,1.);
+ vec3 col;
+ if(lightMode>.5){
+  vec3 baseBg=vec3(0.910,0.863,0.769);
+  vec3 lineInk=mix(vec3(0.765,0.710,0.600),vec3(0.122,0.239,0.169),glow*.85);
+  col=mix(baseBg,lineInk,smoothstep(0.06,0.52,v)*0.32);
+ }else{
+  vec3 baseBg=vec3(0.047,0.047,0.047);
+  vec3 lineInk=mix(vec3(0.24,0.22,0.19),vec3(0.32,0.52,0.39),glow*.75);
+  col=mix(baseBg,lineInk,smoothstep(0.05,0.48,v)*0.58);
+ }
  gl_FragColor=vec4(col,1.);
 }`;
 
@@ -73,6 +82,7 @@ export const TopographicBackground: React.FC = () => {
       t: WebGLUniformLocation | null;
       power: WebGLUniformLocation | null;
       scale: WebGLUniformLocation | null;
+      lightMode: WebGLUniformLocation | null;
       rip: WebGLUniformLocation | null;
       par: WebGLUniformLocation | null;
       drag: WebGLUniformLocation | null;
@@ -80,6 +90,7 @@ export const TopographicBackground: React.FC = () => {
 
     const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
     let calm = motionQuery.matches;
+    let isLight = document.documentElement.classList.contains('light');
 
     const size = () => {
       const mobile = window.innerWidth < 768;
@@ -132,6 +143,7 @@ export const TopographicBackground: React.FC = () => {
       gl.uniform2f(uniforms.mouse, x, y);
       gl.uniform1f(uniforms.t, calm ? s * 0.15 : s);
       gl.uniform1f(uniforms.power, power);
+      gl.uniform1f(uniforms.lightMode, isLight ? 1.0 : 0.0);
       gl.uniform1f(
         uniforms.scale,
         Math.max(canvas.height / 1280, Math.min(canvas.width / 720, dpr * 0.9)),
@@ -182,10 +194,16 @@ export const TopographicBackground: React.FC = () => {
         t: L('t'),
         power: L('power'),
         scale: L('scale'),
+        lightMode: L('lightMode'),
         rip: L('rip'),
         par: L('par'),
         drag: L('drag'),
       };
+
+      const themeObserver = new MutationObserver(() => {
+        isLight = document.documentElement.classList.contains('light');
+      });
+      themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
 
       size();
       x = tx = canvas.width / 2;
@@ -222,10 +240,10 @@ export const TopographicBackground: React.FC = () => {
     };
   }, []);
 
-  return (
+    return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-black"
+      className="fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[var(--bg-base)]"
     >
       <canvas
         ref={canvasRef}

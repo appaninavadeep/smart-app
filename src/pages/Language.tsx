@@ -89,12 +89,12 @@ type LessonStep =
   | { kind: 'mcq'; word: VocabEntry; isSentence: boolean; targetLang: LanguageCode; options: VocabEntry[] };
 
 const UNIT_COLORS = [
-  { bg: '#58cc02', border: '#46a302', text: '#ffffff' }, // Iconic lime green
-  { bg: '#1cb0f6', border: '#1899d6', text: '#ffffff' }, // Sky blue
-  { bg: '#ce82ff', border: '#a855f7', text: '#ffffff' }, // Vibrant purple
-  { bg: '#ff9600', border: '#d97706', text: '#ffffff' }, // Warm amber
-  { bg: '#ff4b4b', border: '#dc2626', text: '#ffffff' }, // Coral red
-  { bg: '#22d3ee', border: '#0891b2', text: '#082f49' }, // Electric cyan
+  { bg: '#1F3D2B', border: '#15291D', text: '#F4EFE6' }, // Forest Green
+  { bg: '#8B5CF6', border: '#6D28D9', text: '#F4EFE6' }, // Electric Purple
+  { bg: '#295039', border: '#1F3D2B', text: '#E8DCC4' }, // Deep Sage
+  { bg: '#C49B57', border: '#9A763B', text: '#0C0C0C' }, // Warm Brass Sand
+  { bg: '#1B1B1B', border: '#0C0C0C', text: '#E8DCC4' }, // Matte Obsidian
+  { bg: '#5B4B8A', border: '#43356B', text: '#F4EFE6' }, // Editorial Plum
 ];
 
 // Gentle winding S-curve offsets matching the video's path nodes
@@ -524,7 +524,7 @@ export const Language: React.FC = () => {
                   setCorrNative(tr?.native_script ?? '');
                   setCorrTranslit(tr?.transliteration ?? '');
                 }}
-                className="h-7 w-7 text-slate-400 hover:text-white"
+                className="h-7 w-7 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
               >
                 <Edit3 className="h-3.5 w-3.5" />
               </SoapBubbleIconButton>
@@ -532,13 +532,13 @@ export const Language: React.FC = () => {
 
             {tr ? (
               <div className="relative z-10 space-y-2.5">
-                <p dir={lang.dir ?? 'ltr'} className="text-3xl font-bold leading-snug break-words">
+                <p dir={lang.dir ?? 'ltr'} className="text-3xl font-bold leading-snug break-words text-[var(--fg-primary)]">
                   {tr.native_script}
                 </p>
                 {/* English Caption below every word */}
-                <div className="rounded-xl border border-white/10 bg-black/25 px-3 py-2">
+                <div className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2">
                   <p className="text-[10px] uppercase tracking-wider lm-muted">English Caption</p>
-                  <p className="text-sm font-bold text-[#0284c7] dark:text-[#49c0f8]">{tr.transliteration}</p>
+                  <p className="text-sm font-bold text-[#1F3D2B] dark:text-[#62AD80]">{tr.transliteration}</p>
                   <p className="text-[11px] lm-muted">{word.english_word}</p>
                 </div>
                 {/* Voice Assistant below every word */}
@@ -546,11 +546,11 @@ export const Language: React.FC = () => {
                   <SoapBubbleButton
                     onClick={() => handleSpeak(tr.native_script, lang.code, spKey, 0.92, tr.transliteration)}
                     className={`flex-1 h-9 px-3 text-xs font-bold ${
-                      isSpeaking ? 'text-emerald-300' : 'text-[var(--fg-primary)]'
+                      isSpeaking ? 'text-[#8B5CF6]' : 'text-[var(--fg-primary)]'
                     }`}
                   >
                     <span className="inline-flex items-center justify-center gap-1.5">
-                      <Volume2 className={`h-4 w-4 ${isSpeaking ? 'animate-pulse text-emerald-400' : ''}`} style={!isSpeaking ? { color: lang.accent } : undefined} />
+                      <Volume2 className={`h-4 w-4 ${isSpeaking ? 'animate-pulse text-[#8B5CF6]' : ''}`} style={!isSpeaking ? { color: lang.accent } : undefined} />
                       {isSpeaking ? 'Speaking...' : 'Speak'}
                     </span>
                   </SoapBubbleButton>
@@ -558,7 +558,7 @@ export const Language: React.FC = () => {
                     aria-label={`Slow pronunciation in ${lang.name}`}
                     title="Slow pronunciation"
                     onClick={() => handleSpeak(tr.native_script, lang.code, spKey, 0.62, tr.transliteration)}
-                    className="h-9 w-9 text-emerald-400"
+                    className="h-9 w-9 text-[#1F3D2B] dark:text-[#62AD80]"
                   >
                     <Turtle className="h-4 w-4" />
                   </SoapBubbleIconButton>
@@ -573,7 +573,7 @@ export const Language: React.FC = () => {
                     setCorrNative('');
                     setCorrTranslit('');
                   }}
-                  className="mt-2 h-8 px-3 text-xs font-bold text-[#0284c7] dark:text-[#49c0f8]"
+                  className="mt-2 h-8 px-3 text-xs font-bold text-[#1F3D2B] dark:text-[#62AD80]"
                 >
                   <span className="inline-flex items-center gap-1">
                     <Plus className="h-3.5 w-3.5" /> Add
@@ -624,7 +624,7 @@ export const Language: React.FC = () => {
             <motion.div
               initial={{ scale: 0.92, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
-              className="w-full max-w-lg rounded-3xl border border-white/15 bg-white/[0.04] backdrop-blur-md p-6 sm:p-8 text-center space-y-5 shadow-2xl"
+              className="lm-card w-full max-w-lg rounded-3xl border p-6 sm:p-8 text-center space-y-5 shadow-2xl"
             >
               {unitCompletedNow ? (
                 <UnitGrandPet
@@ -651,30 +651,30 @@ export const Language: React.FC = () => {
                 {[1, 2, 3].map((s) => (
                   <Star
                     key={s}
-                    className={`h-8 w-8 ${s <= stars ? 'fill-[#ffc800] text-[#ffc800]' : 'text-white/20'}`}
+                    className={`h-8 w-8 ${s <= stars ? 'fill-[#C49B57] text-[#C49B57]' : 'text-[var(--fg-secondary)] opacity-30'}`}
                   />
                 ))}
               </div>
 
-              {/* Duolingo-video inspired metric pills */}
+              {/* Architectural Metric Pills */}
               <div className="grid grid-cols-3 gap-3">
-                <div className="rounded-2xl border-2 border-[#ffc800]/65 bg-black/25 p-3">
-                  <p className="text-[10px] font-bold uppercase text-[#ffc800]">Total XP</p>
-                  <p className="text-xl font-extrabold text-white">{langXp}</p>
+                <div className="lm-card-alt rounded-2xl border p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#8C6422] dark:text-[#C49B57]">Total XP</p>
+                  <p className="text-xl font-extrabold text-[var(--fg-primary)]">{langXp}</p>
                 </div>
-                <div className="rounded-2xl border-2 border-[#1cb0f6]/65 bg-black/25 p-3">
-                  <p className="text-[10px] font-bold uppercase text-[#1cb0f6]">
+                <div className="lm-card-alt rounded-2xl border p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#8B5CF6]">
                     {stage.isQuizStage ? 'Quiz Score' : 'Spoken'}
                   </p>
-                  <p className="text-xl font-extrabold text-white">
+                  <p className="text-xl font-extrabold text-[var(--fg-primary)]">
                     {stage.isQuizStage ? `${correctCount}/${totalMcq}` : `${spokenCount}×`}
                   </p>
                 </div>
-                <div className="rounded-2xl border-2 border-[#58cc02]/65 bg-black/25 p-3">
-                  <p className="text-[10px] font-bold uppercase text-[#58cc02]">
+                <div className="lm-card-alt rounded-2xl border p-3">
+                  <p className="text-[10px] font-bold uppercase text-[#1F3D2B] dark:text-[#62AD80]">
                     {unitCompletedNow ? 'Unit Avg' : 'Accuracy'}
                   </p>
-                  <p className="text-xl font-extrabold text-white">
+                  <p className="text-xl font-extrabold text-[var(--fg-primary)]">
                     {unitCompletedNow ? `${overallUnitPct}%` : `${scorePct}%`}
                   </p>
                 </div>
@@ -688,7 +688,7 @@ export const Language: React.FC = () => {
                     setSelectedUnit(unit);
                     setSelectedStage(null);
                   }}
-                  className="flex-1 rounded-2xl border border-white/25 bg-white/[0.04] py-3 text-xs font-extrabold uppercase tracking-wider text-sky-300 hover:bg-white/[0.08]"
+                  className="zv-btn-secondary flex-1 rounded-2xl py-3 text-xs font-extrabold uppercase tracking-wider"
                 >
                   Back to Unit Stages
                 </button>
@@ -704,7 +704,7 @@ export const Language: React.FC = () => {
                         overallUnitPct,
                       });
                     }}
-                    className="flex-1 rounded-2xl border-b-4 border-[#46a302] bg-[#58cc02] py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:brightness-105"
+                    className="zv-btn-primary flex-1 rounded-2xl py-3 text-xs font-extrabold uppercase tracking-wider"
                   >
                     Claim XP · Open Unit {nextUnit.unit} →
                   </button>
@@ -716,7 +716,7 @@ export const Language: React.FC = () => {
                       setSelectedStage(nextStage);
                       startStageSession(unit, nextStage, 0);
                     }}
-                    className="flex-1 rounded-2xl border-b-4 border-[#46a302] bg-[#58cc02] py-3 text-xs font-extrabold uppercase tracking-wider text-white hover:brightness-105"
+                    className="zv-btn-primary flex-1 rounded-2xl py-3 text-xs font-extrabold uppercase tracking-wider"
                   >
                     Claim XP · Stage {nextStage.stageNumber} →
                   </button>
@@ -804,17 +804,17 @@ export const Language: React.FC = () => {
                 type="button"
                 onClick={() => setActiveLesson(null)}
                 aria-label="Close lesson"
-                className="rounded-full border border-white/20 bg-white/[0.05] p-2 text-slate-300 hover:text-white"
+                className="zv-btn-secondary rounded-full p-2"
               >
                 <X className="h-5 w-5" />
               </button>
               <div className="flex-1 flex flex-col gap-1">
                 <div className="flex items-center justify-between text-[11px] font-bold">
-                  <span className="text-white/80">
+                  <span className="text-[var(--fg-primary)]">
                     Unit {unit.unit}: {unit.topic} · Stage {stage.stageNumber} ·{' '}
                     {stage.isQuizStage ? 'Quiz' : 'Lesson'} {index + 1} / {steps.length}
                   </span>
-                  <span className="text-emerald-400">{pct}%</span>
+                  <span className="text-[#1F3D2B] dark:text-[#62AD80]">{pct}%</span>
                 </div>
                 <div className="grid grid-cols-10 gap-1">
                   {Array.from({ length: LESSONS_PER_STAGE }).map((_, sIdx) => (
@@ -822,17 +822,17 @@ export const Language: React.FC = () => {
                       key={sIdx}
                       className={`h-2.5 rounded-full transition-all duration-300 ${
                         sIdx < index
-                          ? 'bg-emerald-400'
+                          ? 'bg-[#1F3D2B] dark:bg-[#62AD80]'
                           : sIdx === index
-                          ? 'bg-sky-400 shadow-[0_0_8px_#38bdf8]'
-                          : 'bg-white/15'
+                          ? 'bg-[#8B5CF6]'
+                          : 'bg-[var(--bg-subcard)] border border-[var(--border-editorial)]'
                       }`}
                     />
                   ))}
                 </div>
               </div>
               {stage.isQuizStage && (
-                <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#ff9600]">
+                <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#8B5CF6]">
                   <Flame className="h-5 w-5" /> {currentCombo}×
                 </div>
               )}
@@ -840,7 +840,7 @@ export const Language: React.FC = () => {
                 <div
                   className="grid h-14 w-14 place-items-center rounded-full border-2 shadow-lg"
                   style={{
-                    background: `radial-gradient(circle at 32% 28%, ${unit.petPalette.bellTop}55, ${unit.petPalette.bellBottom}35 70%, rgba(7,12,20,0.85))`,
+                    background: `radial-gradient(circle at 32% 28%, ${unit.petPalette.bellTop}55, ${unit.petPalette.bellBottom}35 70%, rgba(12,12,12,0.9))`,
                     borderColor: unit.petPalette.accent,
                   }}
                 >
@@ -860,26 +860,26 @@ export const Language: React.FC = () => {
                 <div>
                   <span
                     className={`inline-flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider ${
-                      step.isSentence ? 'text-[#49c0f8]' : 'text-[#ce82ff]'
+                      step.isSentence ? 'text-[#8B5CF6]' : 'text-[#1F3D2B] dark:text-[#62AD80]'
                     }`}
                   >
                     {step.isSentence && <MessageSquareText className="h-3.5 w-3.5" />}
                     {step.isSentence ? 'Beginner Sentence' : 'Topic Word'} · Unit {unit.unit} · Stage {stage.stageNumber} · Lesson {index + 1}/{LESSONS_PER_STAGE}
                   </span>
-                  <h2 className="mt-1 font-display text-3xl font-extrabold text-white">
+                  <h2 className="mt-1 font-display text-3xl font-extrabold text-[var(--fg-primary)]">
                     {step.word.english_word}
                   </h2>
-                  <p className="text-sm text-white/75">{step.word.meaning}</p>
+                  <p className="text-sm text-[var(--fg-secondary)]">{step.word.meaning}</p>
                   {step.isSentence && (step.literalOrder || step.grammarTip) && (
-                    <div className="mt-3 rounded-2xl border border-white/15 bg-white/[0.04] p-3.5 space-y-1">
+                    <div className="lm-card mt-3 rounded-2xl border p-3.5 space-y-1">
                       {step.literalOrder && (
-                        <p className="text-xs font-bold text-white">
-                          <span className="text-[#49c0f8]">Word order note:</span>{' '}
+                        <p className="text-xs font-bold text-[var(--fg-primary)]">
+                          <span className="text-[#1F3D2B] dark:text-[#62AD80]">Word order note:</span>{' '}
                           {step.literalOrder}
                         </p>
                       )}
                       {step.grammarTip && (
-                        <p className="text-xs text-white/75">Tip: {step.grammarTip}</p>
+                        <p className="text-xs text-[var(--fg-secondary)]">Tip: {step.grammarTip}</p>
                       )}
                     </div>
                   )}
@@ -891,7 +891,7 @@ export const Language: React.FC = () => {
                     markWordLearned(step.word.id);
                     advanceStep();
                   }}
-                  className="w-full rounded-2xl border-b-4 border-[#46a302] bg-[#58cc02] py-3.5 text-sm font-extrabold uppercase tracking-wider text-white hover:brightness-105"
+                  className="zv-btn-primary w-full rounded-2xl py-3.5 text-sm font-extrabold uppercase tracking-wider"
                 >
                   {index + 1 >= steps.length
                     ? `Complete Stage ${stage.stageNumber} (10/10) →`
@@ -902,14 +902,14 @@ export const Language: React.FC = () => {
               <div className="space-y-5">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <div>
-                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-amber-300">
+                    <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#8B5CF6]">
                       Stage 5 Topic Quiz · Question {index + 1} / {steps.length}
                     </p>
-                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+                    <h2 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--fg-primary)]">
                       Select &ldquo;{step.word.english_word}&rdquo; in {LANGUAGE_MAP[step.targetLang].name}
                     </h2>
                   </div>
-                  <span className="rounded-full bg-[#ff9600]/20 border border-[#ff9600]/45 px-3 py-1 text-xs font-extrabold text-[#ffc800]">
+                  <span className="rounded-full bg-[#8B5CF6]/15 border border-[#8B5CF6]/45 px-3 py-1 text-xs font-extrabold text-[#6D28D9] dark:text-[#C4B5FD]">
                     {comboMeta.label} (+{comboMeta.points} XP)
                   </span>
                 </div>
@@ -922,14 +922,14 @@ export const Language: React.FC = () => {
                     return (
                       <div
                         key={opt.id}
-                        className={`rounded-2xl border-2 border-b-4 p-4 transition ${
+                        className={`rounded-2xl border-2 p-4 transition ${
                           pickedId
                             ? isCorrect
-                              ? 'border-[#58cc02] bg-[#58cc02]/15'
+                              ? 'border-[#1F3D2B] dark:border-[#62AD80] bg-[#1F3D2B]/15 dark:bg-[#1F3D2B]/35'
                               : picked
-                              ? 'border-[#ff4b4b] bg-[#ff4b4b]/15'
-                              : 'border-white/10 opacity-55'
-                            : 'border-white/15 bg-white/[0.04] hover:border-[#49c0f8]'
+                              ? 'border-[#C85A68] bg-[#C85A68]/15'
+                              : 'lm-card opacity-55'
+                            : 'lm-card hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6]'
                         }`}
                       >
                         <button
@@ -958,10 +958,10 @@ export const Language: React.FC = () => {
                           }}
                           className="w-full text-left"
                         >
-                          <p dir={LANGUAGE_MAP[step.targetLang].dir ?? 'ltr'} className="text-2xl font-bold text-white">
+                          <p dir={LANGUAGE_MAP[step.targetLang].dir ?? 'ltr'} className="text-2xl font-bold text-[var(--fg-primary)]">
                             {tr?.native_script ?? opt.english_word}
                           </p>
-                          <p className="mt-1 text-xs font-bold text-[#49c0f8]">
+                          <p className="mt-1 text-xs font-bold text-[#1F3D2B] dark:text-[#62AD80]">
                             Caption: {tr?.transliteration ?? opt.english_word}
                           </p>
                         </button>
@@ -969,9 +969,9 @@ export const Language: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => handleSpeak(tr.native_script, step.targetLang, `q-${opt.id}`, 0.9, tr.transliteration)}
-                            className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/[0.05] px-3 py-1 text-[11px] font-bold text-white hover:border-white/40"
+                            className="zv-btn-secondary mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold"
                           >
-                            <Volume2 className="h-3.5 w-3.5 text-sky-400" /> Listen
+                            <Volume2 className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> Listen
                           </button>
                         )}
                       </div>
@@ -986,18 +986,18 @@ export const Language: React.FC = () => {
                       animate={{ opacity: 1, y: 0 }}
                       className={`rounded-2xl border-2 p-4 flex flex-wrap items-center justify-between gap-3 ${
                         feedback.ok
-                          ? 'border-[#58cc02] bg-[#1b3320] text-[#b9f689]'
-                          : 'border-[#ff4b4b] bg-[#361e20] text-[#ff9f9f]'
+                          ? 'border-[#1F3D2B] dark:border-[#62AD80] bg-[#1F3D2B]/15 dark:bg-[#14281D] text-[#1F3D2B] dark:text-[#E8DCC4]'
+                          : 'border-[#C85A68] bg-[#C85A68]/15 dark:bg-[#2A1417] text-[#8E2430] dark:text-[#FCA5A5]'
                       }`}
                     >
                       <div>
                         <p className="text-base font-extrabold flex items-center gap-2">
                           {feedback.ok ? (
                             <>
-                              <CheckCircle2 className="h-5 w-5 text-[#58cc02]" />
+                              <CheckCircle2 className="h-5 w-5 text-[#1F3D2B] dark:text-[#62AD80]" />
                               Amazing! +{feedback.points} XP
                               {feedback.combo >= 2 && (
-                                <span className="rounded-full bg-[#ffc800]/20 px-2 py-0.5 text-xs text-[#ffc800]">
+                                <span className="rounded-full bg-[#8B5CF6]/20 px-2 py-0.5 text-xs text-[#6D28D9] dark:text-[#C4B5FD]">
                                   {feedback.combo}× COMBO!
                                 </span>
                               )}
@@ -1007,7 +1007,7 @@ export const Language: React.FC = () => {
                           )}
                         </p>
                         {feedback.comboPack && (
-                          <p className="mt-1 text-xs font-extrabold text-[#ffc800]">
+                          <p className="mt-1 text-xs font-extrabold text-[#8B5CF6]">
                             COMBO PACK EARNED! +50 Bonus XP for 5 correct answers in a row!
                           </p>
                         )}
@@ -1018,8 +1018,8 @@ export const Language: React.FC = () => {
                       <button
                         type="button"
                         onClick={advanceStep}
-                        className={`rounded-xl border-b-4 px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white ${
-                          feedback.ok ? 'bg-[#58cc02] border-[#46a302]' : 'bg-[#ff4b4b] border-[#dc2626]'
+                        className={`rounded-xl px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#F4EFE6] ${
+                          feedback.ok ? 'zv-btn-primary' : 'bg-[#C85A68] hover:brightness-110'
                         }`}
                       >
                         {index + 1 >= steps.length ? 'Finish Unit Quiz' : 'Continue'}
@@ -1035,17 +1035,17 @@ export const Language: React.FC = () => {
     );
   }
 
-  /* -------------------- MAIN 3-COLUMN DUOLINGO-STYLE WORKSPACE -------------------- */
+  /* -------------------- MAIN 3-COLUMN ZENVORA LANGUAGE WORKSPACE -------------------- */
   const SIDEBAR_ITEMS: Array<{
     id: SidebarSection;
     label: string;
     icon: typeof Home;
     color: string;
   }> = [
-    { id: 'learn', label: 'ROAD (∞)', icon: Home, color: '#ff9600' },
-    { id: 'matrix', label: 'MATRIX', icon: Globe2, color: '#58cc02' },
-    { id: 'letters', label: 'LETTERS', icon: BookOpen, color: '#49c0f8' },
-    { id: 'notes', label: 'ALL NOTES', icon: FileText, color: '#10b981' },
+    { id: 'learn', label: 'ROAD (∞)', icon: Home, color: '#62AD80' },
+    { id: 'matrix', label: 'MATRIX', icon: Globe2, color: '#8B5CF6' },
+    { id: 'letters', label: 'LETTERS', icon: BookOpen, color: '#C49B57' },
+    { id: 'notes', label: 'ALL NOTES', icon: FileText, color: '#62AD80' },
   ];
 
   return (
@@ -1063,7 +1063,7 @@ export const Language: React.FC = () => {
             onCollapsedChange={setSidebarCollapsed}
             title={
               <>
-                life <span className="text-emerald-400">lingvo</span>
+                life <span className="text-[#1F3D2B] dark:text-[#62AD80]">lingvo</span>
               </>
             }
             subtitle="∞ Units · 5 Stages · 10 Lessons"
@@ -1096,7 +1096,7 @@ export const Language: React.FC = () => {
               className="min-w-0 space-y-6"
             >
             {speechNotice && (
-              <div className="rounded-xl border-2 border-[#ff9600]/50 bg-[#ff9600]/12 px-4 py-2.5 text-xs font-semibold text-amber-800 dark:text-[#ffc800]">
+              <div className="rounded-xl border border-[#C49B57]/50 bg-[#C49B57]/12 px-4 py-2.5 text-xs font-semibold text-[#6B4A14] dark:text-[#E8DCC4]">
                 {speechNotice}
               </div>
             )}
@@ -1193,11 +1193,11 @@ export const Language: React.FC = () => {
               />
             )}
 
-            {/* ---------- 2. LETTERS: INDIAN SCRIPTS CHART (Video f_04!) ---------- */}
+            {/* ---------- 2. LETTERS: INDIAN SCRIPTS CHART ---------- */}
             {section === 'letters' && (
               <div className="space-y-6">
                 <div>
-                  <h1 className="font-display text-2xl font-extrabold">
+                  <h1 className="font-display text-2xl font-extrabold text-[var(--fg-primary)]">
                     Let&apos;s learn Indian scripts!
                   </h1>
                   <p className="mt-1 text-sm lm-muted">
@@ -1211,10 +1211,10 @@ export const Language: React.FC = () => {
                       key={chart.code}
                       type="button"
                       onClick={() => setSelectedScript(chart.code)}
-                      className={`rounded-xl border-2 border-b-4 px-3.5 py-2 text-xs font-extrabold transition ${
+                      className={`rounded-xl border-2 px-3.5 py-2 text-xs font-extrabold transition ${
                         selectedScript === chart.code
-                          ? 'lm-card-active border-[#1cb0f6]'
-                          : 'lm-card hover:border-[#49c0f8]'
+                          ? 'lm-card-active border-[#1F3D2B] dark:border-[#8B5CF6]'
+                          : 'lm-card hover:border-[#1F3D2B]'
                       }`}
                     >
                       {chart.name}
@@ -1222,11 +1222,11 @@ export const Language: React.FC = () => {
                   ))}
                 </div>
 
-                {/* Vowels Grid matching f_04.jpg! */}
+                {/* Vowels Grid */}
                 <div>
                   <div className="flex items-center gap-3 my-4">
                     <div className="h-px flex-1 bg-[var(--lm-border)]" />
-                    <span className="font-display text-sm font-extrabold">Vowels</span>
+                    <span className="font-display text-sm font-extrabold text-[var(--fg-primary)]">Vowels</span>
                     <div className="h-px flex-1 bg-[var(--lm-border)]" />
                   </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
@@ -1237,15 +1237,15 @@ export const Language: React.FC = () => {
                           key={k}
                           type="button"
                           onClick={() => handleSpeak(lt.glyph, selectedScript, k, 0.8, lt.caption)}
-                          className={`rounded-2xl border-2 border-b-4 p-4 flex flex-col items-center gap-1 transition active:translate-y-0.5 ${
+                          className={`rounded-2xl border-2 p-4 flex flex-col items-center gap-1 transition active:translate-y-0.5 ${
                             speakingKey === k
-                              ? 'border-[#58cc02] bg-[#58cc02]/15'
-                              : 'lm-card hover:border-[#49c0f8]'
+                              ? 'border-[#1F3D2B] dark:border-[#62AD80] bg-[#1F3D2B]/15'
+                              : 'lm-card hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6]'
                           }`}
                         >
-                          <span className="text-3xl font-bold">{lt.glyph}</span>
+                          <span className="text-3xl font-bold text-[var(--fg-primary)]">{lt.glyph}</span>
                           <span className="text-xs font-bold lm-muted">{lt.caption}</span>
-                          <div className="mt-1 h-1.5 w-10 rounded-full bg-slate-200 dark:bg-[#37464f]" />
+                          <div className={`mt-1 h-1.5 w-10 rounded-full ${speakingKey === k ? 'bg-[#8B5CF6]' : 'bg-[var(--border-editorial)]'}`} />
                         </button>
                       );
                     })}
@@ -1256,7 +1256,7 @@ export const Language: React.FC = () => {
                 <div>
                   <div className="flex items-center gap-3 my-4">
                     <div className="h-px flex-1 bg-[var(--lm-border)]" />
-                    <span className="font-display text-sm font-extrabold">Consonants</span>
+                    <span className="font-display text-sm font-extrabold text-[var(--fg-primary)]">Consonants</span>
                     <div className="h-px flex-1 bg-[var(--lm-border)]" />
                   </div>
                   <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-3">
@@ -1267,15 +1267,15 @@ export const Language: React.FC = () => {
                           key={k}
                           type="button"
                           onClick={() => handleSpeak(lt.glyph, selectedScript, k, 0.8, lt.caption)}
-                          className={`rounded-2xl border-2 border-b-4 p-3.5 flex flex-col items-center gap-1 transition active:translate-y-0.5 ${
+                          className={`rounded-2xl border-2 p-3.5 flex flex-col items-center gap-1 transition active:translate-y-0.5 ${
                             speakingKey === k
-                              ? 'border-[#58cc02] bg-[#58cc02]/15'
-                              : 'lm-card hover:border-[#49c0f8]'
+                              ? 'border-[#1F3D2B] dark:border-[#62AD80] bg-[#1F3D2B]/15'
+                              : 'lm-card hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6]'
                           }`}
                         >
-                          <span className="text-2xl font-bold">{lt.glyph}</span>
+                          <span className="text-2xl font-bold text-[var(--fg-primary)]">{lt.glyph}</span>
                           <span className="text-[11px] font-bold lm-muted">{lt.caption}</span>
-                          <div className="mt-1 h-1.5 w-8 rounded-full bg-slate-200 dark:bg-[#37464f]" />
+                          <div className={`mt-1 h-1.5 w-8 rounded-full ${speakingKey === k ? 'bg-[#8B5CF6]' : 'bg-[var(--border-editorial)]'}`} />
                         </button>
                       );
                     })}
@@ -1290,10 +1290,10 @@ export const Language: React.FC = () => {
                 <div className="rounded-3xl border lm-card p-5 space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+                      <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1F3D2B] dark:text-[#62AD80]">
                         Complete Notes · All {activeLanguages.length} Chosen Languages + Level &amp; Stage Map
                       </p>
-                      <h1 className="font-display text-2xl font-extrabold">
+                      <h1 className="font-display text-2xl font-extrabold text-[var(--fg-primary)]">
                         {notesScope === 'catalog'
                           ? `Words & Sentences (${filteredCatalogNotes.length})`
                           : `Grammar Handbook (${notesScope === 'all' ? '23' : activeLanguages.length} Languages)`}
@@ -1304,7 +1304,7 @@ export const Language: React.FC = () => {
                         type="button"
                         onClick={() => setNotesScope('catalog')}
                         className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                          notesScope === 'catalog' ? 'bg-emerald-500 text-white' : 'lm-muted'
+                          notesScope === 'catalog' ? 'bg-[#1F3D2B] text-[#F4EFE6]' : 'lm-muted'
                         }`}
                       >
                         All Words &amp; Sentences
@@ -1313,7 +1313,7 @@ export const Language: React.FC = () => {
                         type="button"
                         onClick={() => setNotesScope('active')}
                         className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                          notesScope === 'active' ? 'bg-[#1cb0f6] text-white' : 'lm-muted'
+                          notesScope === 'active' ? 'bg-[#1F3D2B] text-[#F4EFE6]' : 'lm-muted'
                         }`}
                       >
                         Grammar ({activeLanguages.length})
@@ -1322,7 +1322,7 @@ export const Language: React.FC = () => {
                         type="button"
                         onClick={() => setNotesScope('all')}
                         className={`rounded-full px-3 py-1 text-[11px] font-bold transition ${
-                          notesScope === 'all' ? 'bg-purple-500 text-white' : 'lm-muted'
+                          notesScope === 'all' ? 'bg-[#8B5CF6] text-[#F4EFE6]' : 'lm-muted'
                         }`}
                       >
                         All 23
@@ -1342,7 +1342,7 @@ export const Language: React.FC = () => {
                             ? 'Search word, sentence, script, caption, or level (e.g. Level 20, Water)...'
                             : 'Filter notes by language, script, or family...'
                         }
-                        className="w-full rounded-full border lm-card-alt py-2 pl-10 pr-4 text-xs focus:border-sky-400 focus:outline-none"
+                        className="w-full rounded-full border lm-card-alt py-2 pl-10 pr-4 text-xs text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                       />
                     </div>
                     {notesScope === 'catalog' && (
@@ -1357,7 +1357,7 @@ export const Language: React.FC = () => {
                             type="button"
                             onClick={() => setNotesFilter(f.id as 'all' | 'words' | 'sentences')}
                             className={`rounded-full px-2.5 py-1 text-[10px] font-bold ${
-                              notesFilter === f.id ? 'bg-white/15 text-[var(--lm-text)]' : 'lm-muted'
+                              notesFilter === f.id ? 'bg-[#1F3D2B] text-[#F4EFE6]' : 'lm-muted'
                             }`}
                           >
                             {f.label}
@@ -1382,8 +1382,8 @@ export const Language: React.FC = () => {
                               <span
                                 className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider ${
                                   entry.isSentence
-                                    ? 'bg-sky-500/20 text-sky-400'
-                                    : 'bg-purple-500/20 text-purple-300'
+                                    ? 'bg-[#8B5CF6]/15 text-[#6D28D9] dark:text-[#C4B5FD]'
+                                    : 'bg-[#1F3D2B]/15 dark:bg-[#1F3D2B]/45 text-[#1F3D2B] dark:text-[#62AD80]'
                                 }`}
                               >
                                 {entry.isSentence ? 'Sentence' : 'Word'}
@@ -1398,7 +1398,7 @@ export const Language: React.FC = () => {
                                   startStageSession(u, st, 0);
                                 }}
                                 title="Open this exact Unit & Stage"
-                                className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-emerald-300 hover:bg-emerald-500/25"
+                                className="rounded-full border border-[#1F3D2B]/40 dark:border-[#62AD80]/40 bg-[#1F3D2B]/12 dark:bg-[#1F3D2B]/35 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#1F3D2B] dark:text-[#62AD80] hover:bg-[#1F3D2B] hover:text-[#F4EFE6] transition"
                               >
                                 Unit {entry.primaryLevel} · Stage {entry.primaryStages.join(', ')}
                               </button>
@@ -1411,12 +1411,12 @@ export const Language: React.FC = () => {
                                 </span>
                               ))}
                             </div>
-                            <h2 className="font-sans text-base sm:text-lg font-extrabold">
+                            <h2 className="font-sans text-base sm:text-lg font-extrabold text-[var(--fg-primary)]">
                               {entry.item.english_word}
                             </h2>
                             <p className="text-xs lm-muted">{entry.item.meaning}</p>
                             {entry.literalOrder && (
-                              <p className="mt-1 text-[11px] text-sky-400">
+                              <p className="mt-1 text-[11px] text-[#1F3D2B] dark:text-[#62AD80]">
                                 <strong>Word order:</strong> {entry.literalOrder}
                                 {entry.grammarTip ? ` · ${entry.grammarTip}` : ''}
                               </p>
@@ -1449,7 +1449,7 @@ export const Language: React.FC = () => {
                                       setCorrNative(tr?.native_script ?? '');
                                       setCorrTranslit(tr?.transliteration ?? '');
                                     }}
-                                    className="rounded p-0.5 lm-muted hover:text-white"
+                                    className="rounded p-0.5 lm-muted hover:text-[var(--fg-primary)]"
                                   >
                                     <Edit3 className="h-3 w-3" />
                                   </button>
@@ -1457,10 +1457,10 @@ export const Language: React.FC = () => {
 
                                 {tr ? (
                                   <>
-                                    <p dir={lang.dir ?? 'ltr'} className="text-lg font-bold leading-snug break-words">
+                                    <p dir={lang.dir ?? 'ltr'} className="text-lg font-bold leading-snug break-words text-[var(--fg-primary)]">
                                       {tr.native_script}
                                     </p>
-                                    <p className="text-[11px] font-semibold text-sky-400">
+                                    <p className="text-[11px] font-semibold text-[#1F3D2B] dark:text-[#62AD80]">
                                       {tr.transliteration}
                                     </p>
                                     <button
@@ -1469,7 +1469,7 @@ export const Language: React.FC = () => {
                                         handleSpeak(tr.native_script, lang.code, spKey, 0.9, tr.transliteration)
                                       }
                                       className={`mt-0.5 inline-flex items-center justify-center gap-1 rounded-full border lm-pill py-1 text-[10px] font-bold ${
-                                        speakingKey === spKey ? 'border-emerald-400 text-emerald-300' : ''
+                                        speakingKey === spKey ? 'border-[#8B5CF6] text-[#8B5CF6]' : ''
                                       }`}
                                     >
                                       <Volume2 className="h-3 w-3" style={{ color: lang.accent }} />
@@ -1486,7 +1486,7 @@ export const Language: React.FC = () => {
                                         setCorrNative('');
                                         setCorrTranslit('');
                                       }}
-                                      className="mt-1 text-[10px] font-bold text-sky-400 hover:underline"
+                                      className="mt-1 text-[10px] font-bold text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
                                     >
                                       + Add translation
                                     </button>
@@ -1503,7 +1503,7 @@ export const Language: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => setVisibleNotesLimit((v) => v + 40)}
-                          className="rounded-full border border-emerald-400/45 bg-emerald-500/15 px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/25 active:scale-95"
+                          className="zv-btn-primary rounded-full px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider active:scale-95"
                         >
                           Load More Notes ({filteredCatalogNotes.length - visibleNotesLimit} remaining)
                         </button>
@@ -1526,7 +1526,7 @@ export const Language: React.FC = () => {
                                 className="h-3 w-3 rounded-full shrink-0"
                                 style={{ backgroundColor: lang.accent }}
                               />
-                              <h2 className="font-display text-xl font-extrabold">
+                              <h2 className="font-display text-xl font-extrabold text-[var(--fg-primary)]">
                                 {lang.name} <span className="font-sans text-base opacity-80">({lang.nativeName})</span>
                               </h2>
                               <span className="rounded-full border lm-card-alt px-2.5 py-0.5 text-[10px] font-bold">
@@ -1537,24 +1537,24 @@ export const Language: React.FC = () => {
                               <strong>Family:</strong> {note.family} · <strong>Script:</strong> {note.scriptSystem}
                             </p>
                           </div>
-                          <span className="rounded-xl border lm-card-alt px-3 py-1 text-[11px] font-extrabold text-[#0284c7] dark:text-[#49c0f8]">
+                          <span className="rounded-xl border lm-card-alt px-3 py-1 text-[11px] font-extrabold text-[#1F3D2B] dark:text-[#62AD80]">
                             {note.wordOrder}
                           </span>
                         </div>
 
                         <div className="grid sm:grid-cols-2 gap-3 text-xs">
                           <div className="rounded-xl border lm-card-alt p-3 space-y-1">
-                            <p className="font-extrabold text-emerald-700 dark:text-emerald-400">Sentence Formula</p>
-                            <p>{note.sentenceFormula}</p>
-                            <p className="pt-1 font-extrabold text-amber-700 dark:text-amber-300">Politeness Rule</p>
+                            <p className="font-extrabold text-[#1F3D2B] dark:text-[#62AD80]">Sentence Formula</p>
+                            <p className="text-[var(--fg-primary)]">{note.sentenceFormula}</p>
+                            <p className="pt-1 font-extrabold text-[#8C6422] dark:text-[#C49B57]">Politeness Rule</p>
                             <p className="lm-muted">{note.politenessRule}</p>
                           </div>
                           <div className="rounded-xl border lm-card-alt p-3 space-y-1">
-                            <p className="font-extrabold text-[#0284c7] dark:text-[#49c0f8]">Starter Sentence Example</p>
-                            <p dir={lang.dir ?? 'ltr'} className="text-lg font-bold leading-snug">
+                            <p className="font-extrabold text-[#1F3D2B] dark:text-[#62AD80]">Starter Sentence Example</p>
+                            <p dir={lang.dir ?? 'ltr'} className="text-lg font-bold leading-snug text-[var(--fg-primary)]">
                               {note.starterExample.native}
                             </p>
-                            <p className="font-semibold text-[#0284c7] dark:text-[#49c0f8]">
+                            <p className="font-semibold text-[#1F3D2B] dark:text-[#62AD80]">
                               {note.starterExample.transliteration}
                             </p>
                             <p className="text-[11px] lm-muted">
@@ -1571,7 +1571,7 @@ export const Language: React.FC = () => {
                                   note.starterExample.transliteration
                                 )
                               }
-                              className="mt-1 inline-flex items-center gap-1.5 rounded-full lm-pill border px-3.5 py-1.5 text-[11px] font-bold hover:border-white/25"
+                              className="mt-1 inline-flex items-center gap-1.5 rounded-full lm-pill border px-3.5 py-1.5 text-[11px] font-bold"
                             >
                               <Volume2 className="h-3.5 w-3.5" style={{ color: lang.accent }} /> Speak Example
                             </button>
@@ -1580,7 +1580,7 @@ export const Language: React.FC = () => {
 
                         <div className="grid sm:grid-cols-2 gap-3 text-xs">
                           <div>
-                            <p className="font-extrabold mb-1">Pronunciation Tips</p>
+                            <p className="font-extrabold mb-1 text-[var(--fg-primary)]">Pronunciation Tips</p>
                             <ul className="list-disc pl-4 space-y-0.5 lm-muted">
                               {note.pronunciationTips.map((tip) => (
                                 <li key={tip}>{tip}</li>
@@ -1588,7 +1588,7 @@ export const Language: React.FC = () => {
                             </ul>
                           </div>
                           <div>
-                            <p className="font-extrabold mb-1">Key Grammar Notes</p>
+                            <p className="font-extrabold mb-1 text-[var(--fg-primary)]">Key Grammar Notes</p>
                             <ul className="list-disc pl-4 space-y-0.5 lm-muted">
                               {note.keyGrammarNotes.map((g) => (
                                 <li key={g}>{g}</li>
@@ -1597,8 +1597,8 @@ export const Language: React.FC = () => {
                           </div>
                         </div>
 
-                        <div className="rounded-xl border border-amber-500/35 bg-amber-500/10 px-3 py-2 text-xs">
-                          <strong className="text-amber-700 dark:text-amber-300">Common mistake to avoid:</strong>{' '}
+                        <div className="rounded-xl border border-[#C49B57]/40 bg-[#C49B57]/10 px-3 py-2 text-xs text-[var(--fg-body)]">
+                          <strong className="text-[#8C6422] dark:text-[#C49B57]">Common mistake to avoid:</strong>{' '}
                           {note.commonMistake}
                         </div>
                       </article>
@@ -1628,7 +1628,7 @@ export const Language: React.FC = () => {
                           <button
                             type="button"
                             onClick={() => setQuery('')}
-                            className="shrink-0 rounded-xl border border-white/15 bg-white/5 px-3 py-2 text-xs font-semibold text-slate-300 hover:text-white"
+                            className="zv-btn-secondary shrink-0 rounded-xl px-3 py-2 text-xs font-semibold"
                           >
                             Clear
                           </button>
@@ -1641,7 +1641,7 @@ export const Language: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setQuery('')}
-                              className="text-cyan-300 hover:underline font-semibold"
+                              className="text-[#1F3D2B] dark:text-[#62AD80] hover:underline font-semibold"
                             >
                               Show all words
                             </button>
@@ -1653,8 +1653,8 @@ export const Language: React.FC = () => {
                               onClick={() => setSelectedWord(v)}
                               className={`h-7 px-3 text-xs font-semibold ${
                                 selectedWord.id === v.id
-                                  ? 'text-cyan-300'
-                                  : 'text-slate-300'
+                                  ? 'text-[#1F3D2B] dark:text-[#62AD80]'
+                                  : 'text-[var(--fg-secondary)]'
                               }`}
                             >
                               {v.english_word}
@@ -1666,7 +1666,7 @@ export const Language: React.FC = () => {
 
                     <div className="flex items-center justify-between flex-wrap gap-2">
                       <div>
-                        <h2 className="font-display text-2xl font-extrabold">
+                        <h2 className="font-display text-2xl font-extrabold text-[var(--fg-primary)]">
                           {selectedWord.english_word}
                         </h2>
                         <p className="text-xs lm-muted">{selectedWord.meaning}</p>
@@ -1676,7 +1676,7 @@ export const Language: React.FC = () => {
                         onClick={() => toggleFavoriteWord(selectedWord.id)}
                         className={`rounded-xl border-2 px-3 py-1.5 text-xs font-bold ${
                           favorites.includes(selectedWord.id)
-                            ? 'border-rose-400 bg-rose-500/20 text-rose-700 dark:text-rose-200'
+                            ? 'border-[#C85A68] bg-[#C85A68]/15 text-[#8E2430] dark:text-[#FCA5A5]'
                             : 'lm-card'
                         }`}
                       >
@@ -1700,10 +1700,10 @@ export const Language: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowLangManager((v) => !v)}
-                className="flex items-center gap-1.5 text-sm font-extrabold hover:text-[#1cb0f6]"
+                className="flex items-center gap-1.5 text-sm font-extrabold text-[var(--fg-primary)] hover:text-[#1F3D2B] dark:hover:text-[#62AD80]"
                 title="Select up to 6 Indian languages"
               >
-                <span className="rounded bg-[#ff9600]/20 px-1.5 py-0.5 text-xs">IN</span>
+                <span className="rounded bg-[#1F3D2B] text-[#F4EFE6] px-1.5 py-0.5 text-xs">IN</span>
                 <span>{activeLanguages.length}/6</span>
               </button>
               <button
@@ -1715,36 +1715,36 @@ export const Language: React.FC = () => {
                   })
                 }
                 title="View Days Streak"
-                className="flex items-center gap-1 text-sm font-extrabold text-[#ff4757] hover:brightness-110"
+                className="flex items-center gap-1 text-sm font-extrabold text-[#8B5CF6] hover:brightness-110"
               >
                 <Flame className="h-4 w-4" /> {dayStreak.currentStreak}
               </button>
-              <span className="flex items-center gap-1 text-sm font-extrabold text-[#49c0f8]">
+              <span className="flex items-center gap-1 text-sm font-extrabold text-[#1F3D2B] dark:text-[#62AD80]">
                 <Zap className="h-4 w-4" /> {langXp}
               </span>
-              <span className="flex items-center gap-1 text-sm font-extrabold text-[#ce82ff]">
+              <span className="flex items-center gap-1 text-sm font-extrabold text-[#8B5CF6]">
                 <Sparkles className="h-4 w-4" /> {comboPacks}
               </span>
-              <span className="flex items-center gap-0.5 text-sm font-extrabold text-[#58cc02]" title="Unlimited Free Learning">
+              <span className="flex items-center gap-0.5 text-sm font-extrabold text-[#1F3D2B] dark:text-[#62AD80]" title="Unlimited Free Learning">
                 <InfinityIcon className="h-5 w-5" />
               </span>
             </div>
 
-            {/* Days Streak Card — Transparent over live cursor background */}
+            {/* Days Streak Card */}
             <div
               data-transparent-card="streak"
-              className="rounded-2xl border border-white/15 bg-transparent p-4 space-y-3"
+              className="lm-card rounded-2xl border p-4 space-y-3"
             >
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
-                  <span className="grid h-8 w-8 place-items-center rounded-xl border border-rose-400/40 bg-transparent text-[#ff4757]">
-                    <Flame className="h-4 w-4 fill-[#ff4757]" />
+                  <span className="grid h-8 w-8 place-items-center rounded-xl border border-[#8B5CF6]/45 bg-[#8B5CF6]/12 text-[#8B5CF6]">
+                    <Flame className="h-4 w-4 fill-[#8B5CF6]" />
                   </span>
                   <div>
-                    <h3 className="font-display text-sm font-extrabold text-white leading-none">
+                    <h3 className="font-display text-sm font-extrabold text-[var(--fg-primary)] leading-none">
                       {dayStreak.currentStreak} Day Streak
                     </h3>
-                    <p className="mt-0.5 text-[10px] font-semibold text-white/65">
+                    <p className="mt-0.5 text-[10px] font-semibold text-[var(--fg-secondary)]">
                       Best: {dayStreak.longestStreak}d · {practicedToday ? 'Logged today ✓' : 'Complete a stage today'}
                     </p>
                   </div>
@@ -1757,7 +1757,7 @@ export const Language: React.FC = () => {
                       newStreak: dayStreak.currentStreak,
                     })
                   }
-                  className="rounded-full border border-rose-400/45 bg-transparent px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-rose-300 hover:bg-rose-500/15"
+                  className="zv-btn-secondary rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider"
                 >
                   Open
                 </button>
@@ -1766,16 +1766,16 @@ export const Language: React.FC = () => {
               <div className="grid grid-cols-7 gap-1 text-center">
                 {weekStrip.map((slot) => (
                   <div key={slot.dateKey} className="flex flex-col items-center gap-1">
-                    <span className={`text-[9px] font-bold ${slot.isToday ? 'text-white' : 'text-white/55'}`}>
+                    <span className={`text-[9px] font-bold ${slot.isToday ? 'text-[var(--fg-primary)]' : 'text-[var(--fg-secondary)]'}`}>
                       {slot.label}
                     </span>
                     <span
                       className={`grid h-6 w-6 place-items-center rounded-full border text-[10px] font-bold ${
                         slot.completed
-                          ? 'border-rose-400 bg-gradient-to-br from-[#ff6ec7] to-[#ff3b5c] text-white'
+                          ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6] ring-1 ring-[#8B5CF6]/55'
                           : slot.isToday
-                          ? 'border-rose-400/60 bg-transparent text-rose-300'
-                          : 'border-white/15 bg-transparent text-white/30'
+                          ? 'border-[#8B5CF6]/70 bg-[#8B5CF6]/15 text-[#8B5CF6]'
+                          : 'border-[var(--border-editorial)] bg-[var(--bg-subcard)] text-[var(--fg-secondary)]'
                       }`}
                     >
                       {slot.completed ? <Check className="h-3 w-3 stroke-[3]" /> : '·'}
@@ -1785,23 +1785,23 @@ export const Language: React.FC = () => {
               </div>
             </div>
 
-            {/* Structured Non-Repeating Curriculum — Transparent over live cursor background */}
-            <div data-transparent-card="curriculum" className="rounded-2xl border border-white/15 bg-transparent p-4 space-y-3">
-              <h3 className="font-display text-sm font-extrabold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
+            {/* Structured Non-Repeating Curriculum */}
+            <div data-transparent-card="curriculum" className="lm-card rounded-2xl border p-4 space-y-3">
+              <h3 className="font-display text-sm font-extrabold text-[var(--fg-primary)]">
                 Structured Non-Repeating Curriculum
               </h3>
               <div className="space-y-2.5">
                 <button
                   type="button"
                   onClick={() => openUnitOrNextStage(activeUnitNumber)}
-                  className="w-full h-11 rounded-2xl border border-emerald-400/55 bg-transparent px-4 text-xs font-extrabold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/15 hover:border-emerald-300"
+                  className="zv-btn-primary w-full h-11 rounded-2xl px-4 text-xs font-extrabold uppercase tracking-wider"
                 >
                   Open Unit {activeUnitNumber} / ∞
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowLangManager((v) => !v)}
-                  className="w-full h-11 rounded-2xl border border-cyan-400/45 bg-transparent px-4 text-xs font-extrabold uppercase tracking-wider text-cyan-200 transition hover:bg-cyan-500/15 hover:border-cyan-300"
+                  className="zv-btn-secondary w-full h-11 rounded-2xl px-4 text-xs font-extrabold uppercase tracking-wider"
                 >
                   Choose Languages ({activeLanguages.length}/6)
                 </button>
@@ -1819,12 +1819,12 @@ export const Language: React.FC = () => {
           onClick={() => setShowLangManager(false)}
         >
           <div
-            className="w-full max-w-2xl max-h-[85dvh] overflow-y-auto rounded-3xl border border-sky-400/50 lm-card p-5 sm:p-6 space-y-4 shadow-2xl"
+            className="w-full max-w-2xl max-h-[85dvh] overflow-y-auto rounded-3xl border lm-card p-5 sm:p-6 space-y-4 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-display text-lg font-extrabold">
+                <h2 className="font-display text-lg font-extrabold text-[var(--fg-primary)]">
                   Choose up to {MAX_ACTIVE_LANGUAGES} Indian Languages
                 </h2>
                 <p className="text-xs lm-muted">
@@ -1835,7 +1835,7 @@ export const Language: React.FC = () => {
                 type="button"
                 aria-label="Close language picker"
                 onClick={() => setShowLangManager(false)}
-                className="rounded-full border lm-pill p-2 lm-muted hover:text-white"
+                className="rounded-full border lm-pill p-2 lm-muted hover:text-[var(--fg-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -1851,7 +1851,7 @@ export const Language: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowLangManager(false)}
-                className="rounded-full bg-emerald-500/20 border border-emerald-400/45 px-5 py-2 text-xs font-extrabold uppercase tracking-wider text-emerald-300"
+                className="zv-btn-primary rounded-full px-5 py-2 text-xs font-extrabold uppercase tracking-wider"
               >
                 Done
               </button>
@@ -1866,10 +1866,10 @@ export const Language: React.FC = () => {
           <div className="w-full max-w-3xl max-h-[88dvh] overflow-y-auto rounded-3xl border-2 lm-card p-6 space-y-4 shadow-2xl">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <p className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+                <p className="text-[11px] font-extrabold uppercase tracking-wider text-[#1F3D2B] dark:text-[#62AD80]">
                   Unit {guidebookUnit.unit} · {STAGES_PER_UNIT} Stages · Guidebook &amp; Notes
                 </p>
-                <h2 className="font-display text-2xl font-extrabold">
+                <h2 className="font-display text-2xl font-extrabold text-[var(--fg-primary)]">
                   {guidebookUnit.topic}
                 </h2>
               </div>
@@ -1877,14 +1877,14 @@ export const Language: React.FC = () => {
                 type="button"
                 aria-label="Close guidebook"
                 onClick={() => setGuidebookUnit(null)}
-                className="rounded-lg p-1.5 lm-muted hover:bg-black/5 dark:hover:bg-white/10"
+                className="rounded-lg p-1.5 lm-muted hover:bg-[var(--bg-subcard)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
             <p className="text-sm lm-muted">{guidebookUnit.subtitle}</p>
-            <div className="rounded-xl border border-[#1cb0f6]/40 bg-[#1cb0f6]/10 px-3.5 py-2.5 text-xs">
-              <strong className="text-[#0284c7] dark:text-[#49c0f8]">Grammar Focus:</strong> {guidebookUnit.grammarFocus}
+            <div className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3.5 py-2.5 text-xs">
+              <strong className="text-[#1F3D2B] dark:text-[#62AD80]">Grammar Focus:</strong> {guidebookUnit.grammarFocus}
             </div>
 
             {/* Modal Tabs */}
@@ -1893,7 +1893,7 @@ export const Language: React.FC = () => {
                 type="button"
                 onClick={() => setGuidebookTab('items')}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                  guidebookTab === 'items' ? 'bg-[#1cb0f6] text-white' : 'lm-muted'
+                  guidebookTab === 'items' ? 'bg-[#1F3D2B] text-[#F4EFE6]' : 'lm-muted'
                 }`}
               >
                 All 40 {guidebookUnit.kind === 'sentences' ? 'Sentences' : 'Words'} ({activeLanguages.length} Languages)
@@ -1902,7 +1902,7 @@ export const Language: React.FC = () => {
                 type="button"
                 onClick={() => setGuidebookTab('notes')}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${
-                  guidebookTab === 'notes' ? 'bg-emerald-500 text-white' : 'lm-muted'
+                  guidebookTab === 'notes' ? 'bg-[#1F3D2B] text-[#F4EFE6]' : 'lm-muted'
                 }`}
               >
                 Grammar Notes ({activeLanguages.length} Languages)
@@ -1920,17 +1920,17 @@ export const Language: React.FC = () => {
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div>
                           <div className="flex items-center gap-1.5 flex-wrap">
-                            <span className="rounded-full border border-emerald-400/40 bg-emerald-500/15 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-emerald-300">
+                            <span className="rounded-full border border-[#1F3D2B]/40 dark:border-[#62AD80]/40 bg-[#1F3D2B]/12 dark:bg-[#1F3D2B]/35 px-2.5 py-0.5 font-mono-tech text-[10px] font-bold text-[#1F3D2B] dark:text-[#62AD80]">
                               Unit {guidebookUnit.unit} · Stage {stageNum} · Lesson {lessonNum}
                             </span>
-                            <span className="rounded-full bg-sky-500/15 px-2 py-0.5 text-[10px] font-bold text-sky-400">
+                            <span className="rounded-full bg-[#8B5CF6]/15 px-2 py-0.5 text-[10px] font-bold text-[#6D28D9] dark:text-[#C4B5FD]">
                               {isSentence ? 'Sentence' : 'Word'}
                             </span>
                           </div>
-                          <p className="mt-1 font-bold text-sm">{w.english_word}</p>
+                          <p className="mt-1 font-bold text-sm text-[var(--fg-primary)]">{w.english_word}</p>
                           <p className="text-[11px] lm-muted">{w.meaning}</p>
                           {literalOrder && (
-                            <p className="text-[11px] text-emerald-400">
+                            <p className="text-[11px] text-[#1F3D2B] dark:text-[#62AD80]">
                               Word order: <strong>{literalOrder}</strong>
                             </p>
                           )}
@@ -1944,7 +1944,7 @@ export const Language: React.FC = () => {
                             setSelectedStage(stageObj);
                             startStageSession(targetUnit, stageObj, lessonNum - 1);
                           }}
-                          className="rounded-full border lm-pill px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-emerald-400"
+                          className="rounded-full border lm-pill px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-[#1F3D2B] dark:text-[#62AD80]"
                         >
                           Open Stage {stageNum}
                         </button>
@@ -1957,11 +1957,11 @@ export const Language: React.FC = () => {
                               <span className="text-[10px] font-bold" style={{ color: l.accent }}>{l.name}</span>
                               {tr ? (
                                 <>
-                                  <p dir={l.dir ?? 'ltr'} className="font-bold text-sm leading-snug">{tr.native_script}</p>
+                                  <p dir={l.dir ?? 'ltr'} className="font-bold text-sm leading-snug text-[var(--fg-primary)]">{tr.native_script}</p>
                                   <button
                                     type="button"
                                     onClick={() => handleSpeak(tr.native_script, l.code, `gb-${idx}-${l.code}`, 0.9, tr.transliteration)}
-                                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-sky-400 hover:underline"
+                                    className="inline-flex items-center gap-1 text-[10px] font-semibold text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
                                   >
                                     <Volume2 className="h-3 w-3" /> {tr.transliteration}
                                   </button>
@@ -1992,11 +1992,11 @@ export const Language: React.FC = () => {
                       <p><strong>Script:</strong> {note.scriptSystem} · <strong>Family:</strong> {note.family}</p>
                       <p><strong>Pattern:</strong> {note.sentenceFormula}</p>
                       <p><strong>Politeness:</strong> {note.politenessRule}</p>
-                      <p className="text-amber-700 dark:text-amber-300"><strong>Tip:</strong> {note.pronunciationTips[0]}</p>
+                      <p className="text-[#8C6422] dark:text-[#C49B57]"><strong>Tip:</strong> {note.pronunciationTips[0]}</p>
                       <button
                         type="button"
                         onClick={() => handleSpeak(note.starterExample.native, l.code, `gbn-${l.code}`, 0.88, note.starterExample.transliteration)}
-                        className="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#1cb0f6] px-2.5 py-1 text-[11px] font-bold text-white"
+                        className="zv-btn-primary mt-1 inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold"
                       >
                         <Volume2 className="h-3 w-3" /> {note.starterExample.native} ({note.starterExample.transliteration})
                       </button>
@@ -2010,7 +2010,7 @@ export const Language: React.FC = () => {
                     setNotesScope('all');
                     setSection('notes');
                   }}
-                  className="w-full rounded-xl border-2 lm-card py-2 text-xs font-extrabold text-[#0284c7] dark:text-[#49c0f8]"
+                  className="zv-btn-secondary w-full rounded-xl py-2 text-xs font-extrabold text-[#1F3D2B] dark:text-[#62AD80]"
                 >
                   Open Complete Notes for All 23 Indian Languages →
                 </button>
@@ -2024,7 +2024,7 @@ export const Language: React.FC = () => {
                 setSelectedUnit(targetUnit);
                 setSelectedStage(null);
               }}
-              className="w-full rounded-xl border-b-4 border-[#46a302] bg-[#58cc02] py-3 text-xs font-extrabold uppercase tracking-wider text-white"
+              className="zv-btn-primary w-full rounded-xl py-3 text-xs font-extrabold uppercase tracking-wider"
             >
               Open Unit {guidebookUnit.unit} Stages →
             </button>
@@ -2037,12 +2037,12 @@ export const Language: React.FC = () => {
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/65 backdrop-blur-xs p-4">
           <div className="w-full max-w-md rounded-3xl border-2 lm-card p-6 space-y-3 shadow-2xl">
             <div className="flex items-center justify-between">
-              <h3 className="font-display text-lg font-extrabold">Edit / Contribute Word</h3>
+              <h3 className="font-display text-lg font-extrabold text-[var(--fg-primary)]">Edit / Contribute Word</h3>
               <button
                 type="button"
                 aria-label="Close modal"
                 onClick={() => setCorrectionTarget(null)}
-                className="rounded-lg p-1 lm-muted hover:bg-black/5 dark:hover:bg-white/10"
+                className="rounded-lg p-1 lm-muted hover:bg-[var(--bg-subcard)]"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -2056,14 +2056,14 @@ export const Language: React.FC = () => {
               value={corrNative}
               onChange={(e) => setCorrNative(e.target.value)}
               placeholder="Native script word"
-              className="w-full rounded-xl border-2 lm-card-alt px-3 py-2 text-sm"
+              className="w-full rounded-xl border-2 lm-card-alt px-3 py-2 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
             />
             <input
               type="text"
               value={corrTranslit}
               onChange={(e) => setCorrTranslit(e.target.value)}
               placeholder="English caption / pronunciation"
-              className="w-full rounded-xl border-2 lm-card-alt px-3 py-2 text-sm"
+              className="w-full rounded-xl border-2 lm-card-alt px-3 py-2 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
             />
             <button
               type="button"
@@ -2078,7 +2078,7 @@ export const Language: React.FC = () => {
                 });
                 setCorrectionTarget(null);
               }}
-              className="w-full rounded-xl border-b-4 border-[#46a302] bg-[#58cc02] py-2.5 text-xs font-extrabold uppercase text-white disabled:opacity-45"
+              className="zv-btn-primary w-full rounded-xl py-2.5 text-xs font-extrabold uppercase disabled:opacity-45"
             >
               Save Translation
             </button>

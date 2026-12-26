@@ -37,7 +37,9 @@ export const TemplateGallery: React.FC<{
           <SoapBubbleButton
             key={cat}
             onClick={() => setCategory(cat)}
-            className={`h-8 px-3.5 text-xs font-semibold ${category === cat ? 'text-cyan-300' : 'text-[var(--fg-secondary)]'}`}
+            className={`h-8 px-3.5 text-xs font-semibold ${
+              category === cat ? '!bg-[#1F3D2B] !text-[#F4EFE6] !border-[#8B5CF6]' : 'text-[var(--fg-secondary)]'
+            }`}
           >
             {cat}
           </SoapBubbleButton>
@@ -49,14 +51,14 @@ export const TemplateGallery: React.FC<{
           <SoapBubbleSurface key={tpl.id} radius={18} className="p-4 flex flex-col justify-between gap-3">
             <div className="relative z-10 space-y-1.5">
               <div className="flex items-center justify-between gap-2">
-                <span className="rounded-full border border-cyan-400/30 bg-cyan-500/10 px-2 py-0.5 text-[10px] font-semibold text-cyan-200">
+                <span className="rounded-full border border-[#1F3D2B]/35 bg-[#1F3D2B]/12 dark:border-[#62AD80]/35 dark:bg-[#1F3D2B]/45 px-2 py-0.5 text-[10px] font-semibold text-[#1F3D2B] dark:text-[#E8DCC4]">
                   {tpl.category} {tpl.custom ? '· Custom' : ''}
                 </span>
                 {tpl.custom && (
                   <button
                     type="button"
                     onClick={() => deleteCustomTemplate(tpl.id)}
-                    className="text-slate-400 hover:text-rose-400"
+                    className="text-[var(--fg-secondary)] hover:text-rose-500"
                     title="Delete custom template"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -70,9 +72,13 @@ export const TemplateGallery: React.FC<{
               <SoapBubbleButton onClick={() => setPreview(tpl)} className="h-8 px-3 text-[11px] font-semibold">
                 <span className="inline-flex items-center gap-1"><Eye className="h-3.5 w-3.5" /> Preview</span>
               </SoapBubbleButton>
-              <SoapBubbleButton onClick={() => useTpl(tpl)} className="flex-1 h-8 px-3 text-[11px] font-semibold text-cyan-200">
+              <button
+                type="button"
+                onClick={() => useTpl(tpl)}
+                className="zv-btn-primary flex-1 h-8 rounded-xl px-3 text-[11px] font-semibold"
+              >
                 <span className="inline-flex items-center gap-1"><Copy className="h-3.5 w-3.5" /> Use Template</span>
-              </SoapBubbleButton>
+              </button>
             </div>
           </SoapBubbleSurface>
         ))}
@@ -83,29 +89,30 @@ export const TemplateGallery: React.FC<{
           <div className="w-full max-w-lg max-h-[80dvh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
             <SoapBubbleSurface radius={22} className="p-5 space-y-3">
               <div className="relative z-10 flex items-center justify-between">
-                <h3 className="font-display text-lg font-bold">{preview.title}</h3>
-                <button type="button" onClick={() => setPreview(null)} className="p-1 text-slate-400 hover:text-white">
+                <h3 className="font-display text-lg font-bold text-[var(--fg-primary)]">{preview.title}</h3>
+                <button type="button" onClick={() => setPreview(null)} className="p-1 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]">
                   <X className="h-4 w-4" />
                 </button>
               </div>
-              <div className="relative z-10 space-y-1.5 rounded-xl border border-white/10 bg-black/25 p-3 text-xs">
+              <div className="relative z-10 space-y-1.5 rounded-xl border border-[var(--border-editorial)] bg-[#0C0C0C] p-3 text-xs text-[#E8DCC4]">
                 {preview.blocks.map((b, i) => (
-                  <p key={i} className={b.type === 'h1' ? 'font-bold text-sm text-white' : b.type === 'h2' ? 'font-semibold text-cyan-200 pt-1' : 'text-slate-300'}>
+                  <p key={i} className={b.type === 'h1' ? 'font-bold text-sm text-[#F4EFE6]' : b.type === 'h2' ? 'font-semibold text-[#62AD80] pt-1' : 'text-[#E8DCC4]/85'}>
                     {b.type === 'checklist' ? '☐ ' : b.type === 'bullet' ? '• ' : ''}{b.content}
                   </p>
                 ))}
               </div>
               <div className="relative z-10 flex justify-end gap-2">
                 <SoapBubbleButton onClick={() => setPreview(null)} className="h-9 px-4 text-xs">Close</SoapBubbleButton>
-                <SoapBubbleButton
+                <button
+                  type="button"
                   onClick={() => {
                     useTpl(preview);
                     setPreview(null);
                   }}
-                  className="h-9 px-4 text-xs font-semibold text-cyan-200"
+                  className="zv-btn-primary h-9 rounded-xl px-4 text-xs font-semibold"
                 >
                   Duplicate to Workspace
-                </SoapBubbleButton>
+                </button>
               </div>
             </SoapBubbleSurface>
           </div>

@@ -8,13 +8,13 @@ interface BrandIntroSplashProps {
 
 const BRAND_LETTERS = ['Z', 'E', 'N', 'V', 'O', 'R', 'A'] as const;
 const SPLIT_SPHERES = [
-  { color: '#8c23d7', pct: -1, targetY: 5, size: 17 },
-  { color: '#a239ff', pct: -0.66, targetY: -8, size: 21 },
-  { color: '#ff2684', pct: -0.33, targetY: 6, size: 23 },
-  { color: '#e32299', pct: 0, targetY: -5, size: 19 },
-  { color: '#06a2f6', pct: 0.33, targetY: 6, size: 23 },
-  { color: '#197ad8', pct: 0.66, targetY: -7, size: 21 },
-  { color: '#275fbc', pct: 1, targetY: 5, size: 17 },
+  { color: '#1F3D2B', pct: -1, targetY: 5, size: 17 },
+  { color: '#2F5B40', pct: -0.66, targetY: -8, size: 21 },
+  { color: '#8B5CF6', pct: -0.33, targetY: 6, size: 23 },
+  { color: '#0C0C0C', pct: 0, targetY: -5, size: 19 },
+  { color: '#D6C4A1', pct: 0.33, targetY: 6, size: 23 },
+  { color: '#1F3D2B', pct: 0.66, targetY: -7, size: 21 },
+  { color: '#8B5CF6', pct: 1, targetY: 5, size: 17 },
 ] as const;
 
 type SceneStage = 'drop' | 'split' | 'wordmark' | 'tagline' | 'portal';
@@ -128,7 +128,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
           className="fixed inset-0 h-dvh w-screen z-[120] overflow-hidden select-none flex items-center justify-center px-4 sm:px-8 pt-safe pb-safe"
           style={{
             background:
-              'linear-gradient(155deg, #ffffff 0%, #f4f7fc 55%, #e9eef9 100%)',
+              'linear-gradient(155deg, #F3EBDC 0%, #E8DCC4 55%, #DED0B4 100%)',
           }}
         >
           {/* Ambient color halo appearing smoothly as colors split */}
@@ -136,28 +136,24 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
             aria-hidden="true"
             initial={false}
             animate={{
-              opacity: isPortal ? 0 : stage === 'drop' ? 0.16 : 0.88,
+              opacity: isPortal ? 0 : stage === 'drop' ? 0.16 : 0.85,
               scale: stage === 'drop' ? 0.86 : 1.04,
             }}
             transition={{ duration: 0.52, ease: EASE_OUT_EXPO }}
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'radial-gradient(circle at 50% 48%, rgba(140, 35, 215, 0.1) 0%, rgba(255, 38, 132, 0.06) 28%, rgba(6, 162, 246, 0.07) 50%, transparent 72%)',
+                'radial-gradient(circle at 50% 48%, rgba(31, 61, 43, 0.12) 0%, rgba(139, 92, 246, 0.08) 38%, transparent 72%)',
             }}
           />
 
-          {/* Scene 5: Full-bleed dark curtain crossfade (no scaled box edges) -> #070c14 Landing Canvas */}
+          {/* Scene 5: Full-bleed curtain crossfade matching active theme canvas */}
           <motion.div
             aria-hidden="true"
             initial={false}
             animate={{ opacity: isPortal ? 1 : 0 }}
             transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
-            className="pointer-events-none fixed inset-0 z-10"
-            style={{
-              background:
-                'radial-gradient(circle at 50% 46%, rgba(19, 36, 62, 0.96) 0%, #070c14 58%, #070c14 100%)',
-            }}
+            className="pointer-events-none fixed inset-0 z-10 bg-[var(--bg-base)]"
           />
 
           {/* Fixed-coordinate grid stage so concurrent entering/exiting scenes NEVER jump vertically */}
@@ -239,14 +235,14 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                     initial={{ scale: 0.25, opacity: 0.72 }}
                     animate={{ scale: 3.1, opacity: 0 }}
                     transition={{ duration: 0.54, ease: 'easeOut' }}
-                    className="pointer-events-none absolute h-12 w-12 rounded-full border-2 border-[#e32299]/55"
+                    className="pointer-events-none absolute h-12 w-12 rounded-full border-2 border-[#1F3D2B]/55"
                   />
                   <motion.span
                     aria-hidden="true"
                     initial={{ scale: 0.2, opacity: 0.62 }}
                     animate={{ scale: 2.45, opacity: 0 }}
                     transition={{ duration: 0.46, delay: 0.06, ease: 'easeOut' }}
-                    className="pointer-events-none absolute h-12 w-12 rounded-full border-2 border-[#06a2f6]/55"
+                    className="pointer-events-none absolute h-12 w-12 rounded-full border-2 border-[#8B5CF6]/55"
                   />
                   <motion.span
                     aria-hidden="true"
@@ -275,7 +271,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                       style={{
                         width: `${sp.size}px`,
                         height: `${sp.size}px`,
-                        background: `radial-gradient(circle at 32% 28%, #ffffff 0%, ${sp.color} 46%, #09071a 100%)`,
+                        background: `radial-gradient(circle at 32% 28%, rgba(255,255,255,0.65) 0%, ${sp.color} 52%, #0C0C0C 100%)`,
                       }}
                     />
                   ))}
@@ -358,7 +354,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                     {/* ZENVORA Wordmark (compositor-only GPU transform/opacity) + Signature Arc */}
                     <div className="flex flex-col items-center sm:items-start">
                       <div
-                        className="flex items-center justify-center font-medium tracking-[0.14em] sm:tracking-[0.2em] text-[#0b1020]"
+                        className="flex items-center justify-center font-medium tracking-[0.14em] sm:tracking-[0.2em] text-[#0C0C0C]"
                         style={{
                           fontFamily: "'Space Grotesk', system-ui, sans-serif",
                           fontSize: 'clamp(1.42rem, 4.4vw, 3.25rem)',
@@ -393,9 +389,9 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                       >
                         <defs>
                           <linearGradient id={`${uid}-arc-grad`} x1="0%" y1="0%" x2="100%" y2="0%">
-                            <stop offset="0%" stopColor="#8c23d7" />
-                            <stop offset="50%" stopColor="#e32299" />
-                            <stop offset="100%" stopColor="#06a2f6" />
+                            <stop offset="0%" stopColor="#1F3D2B" />
+                            <stop offset="52%" stopColor="#8B5CF6" />
+                            <stop offset="100%" stopColor="#0C0C0C" />
                           </linearGradient>
                         </defs>
                         <motion.path
@@ -418,7 +414,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                         <motion.path
                           d="M 294 2 L 310 6 L 301 16"
                           fill="none"
-                          stroke="#06a2f6"
+                          stroke="#8B5CF6"
                           strokeWidth="3.2"
                           strokeLinecap="round"
                           strokeLinejoin="round"
@@ -435,14 +431,14 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                     initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                     animate={showTagline ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
                     transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
-                    className="mt-4 sm:mt-5 text-[11px] sm:text-sm font-medium uppercase tracking-[0.28em] text-[#334155]"
+                    className="mt-4 sm:mt-5 text-[11px] sm:text-sm font-medium uppercase tracking-[0.28em] text-[#1F3D2B]"
                   >
                     Learn. Organize. Grow.
                   </motion.p>
                 </motion.div>
               )}
 
-              {/* SCENE 5: Converges cleanly into centered ZENVORA 3-Ribbon Obsidian Capsule -> Hero */}
+              {/* SCENE 5: Converges cleanly into centered ZENVORA Obsidian Capsule -> Canvas */}
               {isPortal && (
                 <motion.div
                   key="scene-portal"
@@ -455,15 +451,15 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                   <motion.div
                     aria-hidden="true"
                     initial={{ opacity: 0, scale: 0.78 }}
-                    animate={{ opacity: [0.35, 0.8, 0.42], scale: [0.88, 1.24, 1.36] }}
+                    animate={{ opacity: [0.35, 0.72, 0.36], scale: [0.88, 1.24, 1.36] }}
                     transition={{ duration: 0.68, ease: 'easeOut' }}
                     className="pointer-events-none absolute -inset-10 rounded-full will-change-transform"
                     style={{
                       background:
-                        'radial-gradient(circle, rgba(97, 220, 163, 0.32) 0%, rgba(6, 162, 246, 0.18) 42%, transparent 70%)',
+                        'radial-gradient(circle, rgba(31, 61, 43, 0.42) 0%, rgba(139, 92, 246, 0.22) 45%, transparent 72%)',
                     }}
                   />
-                  <div className="relative grid h-16 w-16 sm:h-24 sm:w-24 place-items-center overflow-hidden rounded-[24px] bg-[#060414] shadow-[0_24px_64px_-12px_rgba(97,220,163,0.45),0_0_0_1px_rgba(255,255,255,0.16)]">
+                  <div className="relative grid h-16 w-16 sm:h-24 sm:w-24 place-items-center overflow-hidden rounded-[24px] bg-[#0C0C0C] shadow-[0_24px_64px_-12px_rgba(31,61,43,0.45),0_0_0_1px_rgba(232,220,196,0.2)]">
                     <svg viewBox="0 0 512 512" className="h-full w-full" aria-hidden="true">
                       <defs>
                         <radialGradient id={`${uid}-cap-bg`} cx="50%" cy="48%" r="72%">
@@ -514,7 +510,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
             <button
               type="button"
               onClick={() => onCompleteRef.current()}
-              className="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-30 rounded-full border border-slate-900/15 bg-white/85 px-4 py-2 text-xs font-medium text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-slate-900/35 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 touch-manipulation"
+              className="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-30 rounded-full border border-[#1F3D2B]/25 bg-[#F3EBDC]/90 px-4 py-2 text-xs font-medium text-[#0C0C0C] shadow-sm transition hover:border-[#1F3D2B] hover:bg-[#1F3D2B] hover:text-[#F4EFE6] touch-manipulation"
             >
               Skip Intro
             </button>

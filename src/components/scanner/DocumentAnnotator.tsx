@@ -34,7 +34,7 @@ interface DocumentAnnotatorProps {
   onDone: () => void;
 }
 
-const COLORS = ['#0284c7', '#dc2626', '#16a34a', '#ca8a04', '#0f172a', '#ffffff'];
+const COLORS = ['#1F3D2B', '#8B5CF6', '#dc2626', '#C49B57', '#0C0C0C', '#F4EFE6'];
 
 export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
   page,
@@ -47,7 +47,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
   const sigFileRef = useRef<HTMLInputElement>(null);
 
   const [tool, setTool] = useState<EditorTool>('pen');
-  const [color, setColor] = useState('#0284c7');
+  const [color, setColor] = useState('#1F3D2B');
   const [labelText, setLabelText] = useState('Verified');
   const [sigDataUrl, setSigDataUrl] = useState<string | null>(null);
   const [sigWidthPct, setSigWidthPct] = useState(26);
@@ -241,8 +241,8 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
               }}
               className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-xs font-medium border transition ${
                 tool === id
-                  ? 'border-sky-500 bg-sky-500/20 text-sky-600 dark:text-cyan-200'
-                  : 'border-transparent bg-white/5 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
+                  ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6]'
+                  : 'border-transparent bg-[var(--bg-card)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
               }`}
             >
               <Icon className="h-3.5 w-3.5" /> {label}
@@ -260,7 +260,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
                 onClick={() => setColor(c)}
                 style={{ backgroundColor: c }}
                 className={`h-5 w-5 rounded-full border-2 ${
-                  color === c ? 'border-cyan-400 scale-110' : 'border-white/40'
+                  color === c ? 'border-[#8B5CF6] scale-110' : 'border-[var(--border-editorial)]'
                 }`}
               />
             ))}
@@ -270,14 +270,14 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
                 value={labelText}
                 onChange={(e) => setLabelText(e.target.value)}
                 placeholder="Annotation text..."
-                className="rounded-lg border border-[var(--cam-border)] bg-white/10 px-2.5 py-1 text-xs text-[var(--fg-primary)]"
+                className="rounded-lg border border-[var(--cam-border)] px-2.5 py-1 text-xs text-[var(--fg-primary)]"
               />
             )}
             {tool === 'signature' && (
               <button
                 type="button"
                 onClick={() => setShowSigPad(true)}
-                className="rounded-lg border border-sky-400/50 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-600 dark:text-cyan-200"
+                className="rounded-lg border border-[#1F3D2B]/40 bg-[#1F3D2B]/12 dark:border-[#62AD80]/40 dark:bg-[#1F3D2B]/45 px-2.5 py-1 text-[11px] font-semibold text-[#1F3D2B] dark:text-[#E8DCC4]"
               >
                 {sigDataUrl ? 'Redraw / Upload Sig' : 'Draw / Upload Signature'}
               </button>
@@ -313,7 +313,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
               max={55}
               value={sigWidthPct}
               onChange={(e) => updateLatestSignatureSize(Number(e.target.value))}
-              className="w-28 accent-sky-500"
+              className="w-28 accent-[#1F3D2B] dark:accent-[#8B5CF6]"
             />
             <span>Move:</span>
             <div className="flex gap-1">
@@ -328,7 +328,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
 
       {/* Signature Pad Modal */}
       {showSigPad && (
-        <div className="cam-subsurface rounded-2xl p-4 space-y-3 border border-sky-400/50">
+        <div className="cam-subsurface rounded-2xl p-4 space-y-3 border border-[#8B5CF6]/45">
           <div className="flex items-center justify-between gap-2">
             <p className="text-xs font-semibold text-[var(--fg-primary)]">
               Draw Signature or Upload Transparent PNG
@@ -337,7 +337,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
             <button
               type="button"
               onClick={() => sigFileRef.current?.click()}
-              className="inline-flex items-center gap-1 rounded-lg border border-sky-400/40 bg-sky-500/15 px-2.5 py-1 text-[11px] font-semibold text-sky-600 dark:text-cyan-200"
+              className="inline-flex items-center gap-1 rounded-lg border border-[#1F3D2B]/40 bg-[#1F3D2B]/12 dark:border-[#62AD80]/40 dark:bg-[#1F3D2B]/45 px-2.5 py-1 text-[11px] font-semibold text-[#1F3D2B] dark:text-[#E8DCC4]"
             >
               <Upload className="h-3 w-3" /> Upload Image
             </button>
@@ -350,7 +350,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
               const ctx = sigCanvasRef.current?.getContext('2d');
               if (!ctx) return;
               const p = sigPt(e);
-              ctx.strokeStyle = '#0f172a';
+              ctx.strokeStyle = '#0C0C0C';
               ctx.lineWidth = 3.2;
               ctx.lineCap = 'round';
               ctx.beginPath();
@@ -366,7 +366,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
               ctx.stroke();
             }}
             onPointerUp={() => setSigPadDrawing(false)}
-            className="w-full max-w-[440px] rounded-xl bg-white border border-slate-300 touch-none cursor-crosshair"
+            className="w-full max-w-[440px] rounded-xl bg-[#F4EFE6] border border-[var(--border-editorial)] touch-none cursor-crosshair"
           />
           <div className="flex gap-2">
             <button
@@ -378,7 +378,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
                 setTool('signature');
                 setShowSigPad(false);
               }}
-              className="inline-flex items-center gap-1 rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950"
+              className="zv-btn-primary inline-flex items-center gap-1 rounded-xl px-3.5 py-1.5 text-xs font-semibold"
             >
               <Check className="h-3.5 w-3.5" /> Use Signature (tap document to place)
             </button>
@@ -397,7 +397,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
       )}
 
       {/* Interactive Document Canvas Overlay */}
-      <div className="relative flex justify-center rounded-2xl bg-slate-950/90 p-2">
+      <div className="relative flex justify-center rounded-2xl bg-[#0C0C0C] text-[#F4EFE6] p-2">
         <div
           ref={stageRef}
           onPointerDown={handlePointerDown}
@@ -555,7 +555,7 @@ export const DocumentAnnotator: React.FC<DocumentAnnotatorProps> = ({
           <button
             type="button"
             onClick={onSaveAsNewPdf}
-            className="rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 px-4 py-2 text-xs font-semibold text-white"
+            className="zv-btn-primary rounded-xl px-4 py-2 text-xs font-semibold"
           >
             Save Edited as New PDF
           </button>

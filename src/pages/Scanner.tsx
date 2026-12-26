@@ -761,7 +761,7 @@ export const Scanner: React.FC = () => {
       label: 'Scan Document',
       hint: 'Smart camera + edge crop',
       icon: Camera,
-      accent: 'text-sky-500 dark:text-cyan-300',
+      accent: 'text-[#1F3D2B] dark:text-[#62AD80]',
       active: toolMode === 'scan',
       onClick: () => {
         setToolMode('scan');
@@ -774,7 +774,7 @@ export const Scanner: React.FC = () => {
       label: 'Scan Multiple Pages',
       hint: `${pages.length} queued`,
       icon: Layers,
-      accent: 'text-emerald-500 dark:text-emerald-300',
+      accent: 'text-[#8B5CF6]',
       active: toolMode === 'multi',
       onClick: () => {
         setToolMode('multi');
@@ -787,7 +787,7 @@ export const Scanner: React.FC = () => {
       label: 'Import Image',
       hint: 'JPG, PNG, WebP',
       icon: FileImage,
-      accent: 'text-indigo-500 dark:text-indigo-300',
+      accent: 'text-[#1F3D2B] dark:text-[#62AD80]',
       active: false,
       onClick: () => imageInputRef.current?.click(),
     },
@@ -796,7 +796,7 @@ export const Scanner: React.FC = () => {
       label: 'Import PDF',
       hint: 'Edit, OCR & reorder',
       icon: FileUp,
-      accent: 'text-amber-500 dark:text-amber-300',
+      accent: 'text-[#C49B57]',
       active: false,
       onClick: () => pdfInputRef.current?.click(),
     },
@@ -805,7 +805,7 @@ export const Scanner: React.FC = () => {
       label: 'ID Card Scanner',
       hint: 'Front + Back A4 sheet',
       icon: IdCard,
-      accent: 'text-cyan-500 dark:text-cyan-300',
+      accent: 'text-[#1F3D2B] dark:text-[#62AD80]',
       active: toolMode === 'id_card',
       onClick: () => {
         stopCamera();
@@ -818,7 +818,7 @@ export const Scanner: React.FC = () => {
       label: 'Passport Scanner',
       hint: 'Private bio-page copy',
       icon: ScanLine,
-      accent: 'text-purple-500 dark:text-purple-300',
+      accent: 'text-[#8B5CF6]',
       active: toolMode === 'passport',
       onClick: () => {
         stopCamera();
@@ -831,7 +831,7 @@ export const Scanner: React.FC = () => {
       label: 'QR Code Scanner',
       hint: 'Camera or image decode',
       icon: QrCode,
-      accent: 'text-sky-500 dark:text-sky-300',
+      accent: 'text-[#1F3D2B] dark:text-[#62AD80]',
       active: toolMode === 'qr',
       onClick: () => {
         stopCamera();
@@ -843,7 +843,7 @@ export const Scanner: React.FC = () => {
       label: 'Create PDF',
       hint: 'Size, margins & compress',
       icon: FileSpreadsheet,
-      accent: 'text-emerald-500 dark:text-emerald-300',
+      accent: 'text-[#1F3D2B] dark:text-[#62AD80]',
       active: toolMode === 'pdf',
       onClick: () => {
         stopCamera();
@@ -855,7 +855,7 @@ export const Scanner: React.FC = () => {
       label: 'Extract Text (OCR)',
       hint: 'EN, HI, KN, TE, ML',
       icon: FileText,
-      accent: 'text-amber-500 dark:text-amber-300',
+      accent: 'text-[#C49B57]',
       active: toolMode === 'ocr',
       onClick: () => {
         stopCamera();
@@ -867,7 +867,7 @@ export const Scanner: React.FC = () => {
       label: 'My Documents',
       hint: `${documents.length} saved`,
       icon: FolderKanban,
-      accent: 'text-rose-500 dark:text-rose-300',
+      accent: 'text-[#8B5CF6]',
       active: toolMode === 'documents',
       onClick: () => {
         stopCamera();
@@ -898,7 +898,7 @@ export const Scanner: React.FC = () => {
           mobileTriggerLabel="Tools"
           title={
             <>
-              doc <span className="text-cyan-400">scanner</span>
+              doc <span className="text-[#8B5CF6]">scanner</span>
             </>
           }
           subtitle="Camera · OCR · PDF · Vault"
@@ -912,11 +912,11 @@ export const Scanner: React.FC = () => {
             onClick,
             badge:
               id === 'multi' && pages.length > 0 ? (
-                <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[10px] font-mono-tech text-emerald-600 dark:text-emerald-200">
+                <span className="rounded-full bg-[#8B5CF6]/20 px-1.5 py-0.5 text-[10px] font-mono-tech text-[#8B5CF6]">
                   {pages.length}
                 </span>
               ) : id === 'documents' ? (
-                <span className="rounded-full bg-cyan-500/20 px-1.5 py-0.5 text-[10px] font-mono-tech text-sky-700 dark:text-cyan-200">
+                <span className="rounded-full bg-[#1F3D2B]/20 dark:bg-[#1F3D2B]/55 px-1.5 py-0.5 text-[10px] font-mono-tech text-[#1F3D2B] dark:text-[#E8DCC4]">
                   {documents.length}
                 </span>
               ) : undefined,
@@ -927,7 +927,7 @@ export const Scanner: React.FC = () => {
           {/* Header */}
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-transparent min-w-0">
             <div className="min-w-0 flex-1">
-              <p className="font-mono-tech text-[11px] tracking-[0.18em] sm:tracking-[0.22em] text-sky-600 dark:text-cyan-300 break-words">
+              <p className="font-mono-tech text-[11px] tracking-[0.18em] sm:tracking-[0.22em] text-[#1F3D2B] dark:text-[#62AD80] break-words">
                 INTELLIGENT DOCUMENT WORKSPACE · AUTO-SYNCED TO VAULT
               </p>
               <h1 className="mt-1 font-display text-2xl sm:text-4xl font-bold text-[var(--fg-primary)] break-words">
@@ -961,9 +961,9 @@ export const Scanner: React.FC = () => {
               <button
                 type="button"
                 onClick={() => imageInputRef.current?.click()}
-                className="cam-surface inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-sky-400/50"
+                className="cam-surface inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6]/50"
               >
-                <Upload className="h-4 w-4 text-sky-600 dark:text-cyan-300" />
+                <Upload className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" />
                 Import Images
               </button>
               <button
@@ -972,7 +972,7 @@ export const Scanner: React.FC = () => {
                 className={`btn-shimmer inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
                   cameraActive
                     ? 'bg-rose-500/15 border border-rose-500/50 text-rose-700 dark:text-rose-200'
-                    : 'bg-gradient-to-r from-sky-500 via-cyan-500 to-emerald-500 text-white'
+                    : 'zv-btn-primary'
                 }`}
               >
                 <Camera className="h-4 w-4" />
@@ -994,7 +994,7 @@ export const Scanner: React.FC = () => {
           )}
 
           {statusMsg && !savingToVault && (
-            <div className="cam-surface rounded-xl border border-sky-400/45 px-4 py-2.5 text-xs font-medium text-sky-700 dark:text-cyan-200">
+            <div className="cam-surface rounded-xl border border-[#8B5CF6]/45 px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)]">
               {statusMsg}
             </div>
           )}
@@ -1102,7 +1102,7 @@ export const Scanner: React.FC = () => {
                           setIdSideTarget('front');
                           void startCamera(facingMode);
                         }}
-                        className="rounded-lg bg-sky-500/20 px-2.5 py-1 text-[11px] font-semibold text-sky-600 dark:text-cyan-200"
+                        className="zv-btn-primary rounded-lg px-2.5 py-1 text-[11px] font-semibold"
                       >
                         Camera
                       </button>
@@ -1136,7 +1136,7 @@ export const Scanner: React.FC = () => {
                             setIdSideTarget('back');
                             void startCamera(facingMode);
                           }}
-                          className="rounded-lg bg-sky-500/20 px-2.5 py-1 text-[11px] font-semibold text-sky-600 dark:text-cyan-200"
+                          className="zv-btn-primary rounded-lg px-2.5 py-1 text-[11px] font-semibold"
                         >
                           Camera
                         </button>
@@ -1161,21 +1161,21 @@ export const Scanner: React.FC = () => {
               </div>
 
               {cameraActive && (
-                <div className="relative mx-auto w-full max-w-lg overflow-hidden rounded-2xl bg-black aspect-[3/4] sm:aspect-[4/3]">
+                <div className="relative mx-auto w-full max-w-lg overflow-hidden rounded-2xl bg-[#0C0C0C] text-[#F4EFE6] aspect-[3/4] sm:aspect-[4/3]">
                   <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
-                  <div className="pointer-events-none absolute inset-8 rounded-xl border-2 border-dashed border-cyan-400/80" />
+                  <div className="pointer-events-none absolute inset-8 rounded-xl border-2 border-dashed border-[#8B5CF6]/80" />
                   <div className="absolute bottom-4 inset-x-0 flex justify-center gap-3">
                     <button
                       type="button"
                       onClick={handleCaptureClick}
-                      className="rounded-full bg-cyan-400 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-lg"
+                      className="zv-btn-primary rounded-full px-5 py-2.5 text-xs font-bold shadow-lg"
                     >
                       Capture {toolMode === 'id_card' ? `${idSideTarget.toUpperCase()} Side` : 'Passport'}
                     </button>
                     <button
                       type="button"
                       onClick={stopCamera}
-                      className="rounded-full bg-black/70 px-4 py-2 text-xs text-white"
+                      className="rounded-full bg-[#0C0C0C]/80 border border-[#E8DCC4]/25 px-4 py-2 text-xs text-[#F4EFE6]"
                     >
                       Cancel
                     </button>
@@ -1188,7 +1188,7 @@ export const Scanner: React.FC = () => {
                   type="button"
                   disabled={!idFrontUrl || processing}
                   onClick={() => handleCombineIdOrPassport(false, false)}
-                  className="rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 px-4 py-2.5 text-xs font-semibold text-white disabled:opacity-45 inline-flex items-center gap-1.5"
+                  className="zv-btn-primary rounded-xl px-4 py-2.5 text-xs font-semibold disabled:opacity-45 inline-flex items-center gap-1.5"
                 >
                   <Download className="h-4 w-4" /> Export Combined PDF
                 </button>
@@ -1204,7 +1204,7 @@ export const Scanner: React.FC = () => {
                   type="button"
                   disabled={!idFrontUrl || processing}
                   onClick={() => openSaveToVaultPrompt('id_passport', docTitle, 1)}
-                  className="cam-subsurface rounded-xl px-4 py-2.5 text-xs font-medium text-emerald-600 dark:text-emerald-300 disabled:opacity-45 inline-flex items-center gap-1.5"
+                  className="cam-subsurface rounded-xl px-4 py-2.5 text-xs font-medium text-[#1F3D2B] dark:text-[#62AD80] disabled:opacity-45 inline-flex items-center gap-1.5"
                 >
                   <FolderUp className="h-4 w-4" /> Save to Vault Database
                 </button>
@@ -1220,7 +1220,7 @@ export const Scanner: React.FC = () => {
                 {cameraActive ? (
                   pendingCaptureUrl ? (
                     <div className="space-y-4">
-                      <div className="overflow-hidden rounded-2xl bg-slate-950 p-2">
+                      <div className="overflow-hidden rounded-2xl bg-[#0C0C0C] text-[#F4EFE6] p-2">
                         <img
                           src={pendingCaptureUrl}
                           alt="Captured document check"
@@ -1238,14 +1238,14 @@ export const Scanner: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => handleConfirmPendingCapture(true)}
-                          className="cam-subsurface inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-sky-600 dark:text-cyan-300"
+                          className="cam-subsurface inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold text-[#1F3D2B] dark:text-[#62AD80]"
                         >
                           <Layers className="h-3.5 w-3.5" /> Add Another Page
                         </button>
                         <button
                           type="button"
                           onClick={() => handleConfirmPendingCapture(false)}
-                          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-5 py-2 text-xs font-semibold text-slate-950"
+                          className="zv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-5 py-2 text-xs font-semibold"
                         >
                           <Check className="h-3.5 w-3.5" /> Confirm &amp; Adjust Corners
                         </button>
@@ -1262,10 +1262,10 @@ export const Scanner: React.FC = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="relative w-full max-w-full overflow-hidden rounded-2xl bg-black aspect-[3/4] sm:aspect-[4/3]">
+                    <div className="relative w-full max-w-full overflow-hidden rounded-2xl bg-[#0C0C0C] text-[#F4EFE6] aspect-[3/4] sm:aspect-[4/3]">
                       <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
-                      <div className="pointer-events-none absolute inset-4 sm:inset-6 rounded-xl border-2 border-dashed border-cyan-400/70">
-                        <div className="animate-scanline absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_16px_#22d3ee]" />
+                      <div className="pointer-events-none absolute inset-4 sm:inset-6 rounded-xl border-2 border-dashed border-[#8B5CF6]/70">
+                        <div className="animate-scanline absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-[#8B5CF6] to-transparent" />
                       </div>
                       <div className="absolute top-3 left-2.5 right-2.5 flex items-center justify-between gap-2 min-w-0">
                         {videoDevices.length > 1 ? (
@@ -1276,7 +1276,7 @@ export const Scanner: React.FC = () => {
                               setSelectedDeviceId(e.target.value);
                               void startCamera(facingMode, e.target.value);
                             }}
-                            className="min-w-0 max-w-[145px] sm:max-w-[200px] truncate rounded-full bg-black/70 px-3 py-1.5 text-[11px] text-white backdrop-blur"
+                            className="min-w-0 max-w-[145px] sm:max-w-[200px] truncate rounded-full bg-[#0C0C0C]/80 px-3 py-1.5 text-[11px] text-[#F4EFE6] backdrop-blur"
                           >
                             {videoDevices.map((d, idx) => (
                               <option key={d.deviceId} value={d.deviceId}>
@@ -1285,7 +1285,7 @@ export const Scanner: React.FC = () => {
                             ))}
                           </select>
                         ) : (
-                          <span className="rounded-full bg-black/65 px-3 py-1 text-[11px] font-medium text-white">
+                          <span className="rounded-full bg-[#0C0C0C]/75 px-3 py-1 text-[11px] font-medium text-[#E8DCC4]">
                             {toolMode === 'multi' ? 'Batch Multi-Page Mode' : 'Single Page Capture'}
                           </span>
                         )}
@@ -1297,7 +1297,7 @@ export const Scanner: React.FC = () => {
                               onClick={toggleTorch}
                               aria-label="Toggle flashlight"
                               className={`rounded-full p-2.5 backdrop-blur ${
-                                torchOn ? 'bg-amber-400 text-slate-950' : 'bg-black/60 text-white'
+                                torchOn ? 'bg-[#C49B57] text-[#0C0C0C]' : 'bg-[#0C0C0C]/70 text-[#F4EFE6]'
                               }`}
                             >
                               <Flashlight className="h-4 w-4" />
@@ -1312,7 +1312,7 @@ export const Scanner: React.FC = () => {
                               setSelectedDeviceId('');
                               void startCamera(next);
                             }}
-                            className="rounded-full bg-black/60 p-2.5 text-white backdrop-blur"
+                            className="rounded-full bg-[#0C0C0C]/70 p-2.5 text-[#F4EFE6] backdrop-blur"
                           >
                             <SwitchCamera className="h-4 w-4" />
                           </button>
@@ -1320,7 +1320,7 @@ export const Scanner: React.FC = () => {
                       </div>
 
                       <div className="absolute bottom-4 inset-x-0 flex items-center justify-center gap-4">
-                        <span className="rounded-full bg-black/70 px-3 py-1 font-mono-tech text-xs text-cyan-300">
+                        <span className="rounded-full bg-[#0C0C0C]/80 border border-[#E8DCC4]/20 px-3 py-1 font-mono-tech text-xs text-[#E8DCC4]">
                           {pages.length} PAGE{pages.length === 1 ? '' : 'S'}
                         </span>
                         <button
@@ -1328,7 +1328,7 @@ export const Scanner: React.FC = () => {
                           onClick={handleCaptureClick}
                           disabled={processing}
                           aria-label="Capture page"
-                          className="h-16 w-16 rounded-full border-4 border-white bg-cyan-400/90 shadow-[0_0_24px_rgba(34,211,238,0.85)] transition active:scale-95"
+                          className="h-16 w-16 rounded-full border-4 border-[#F4EFE6] bg-[#1F3D2B] shadow-[0_0_0_3px_rgba(139,92,246,0.65)] transition hover:bg-[#295039] active:scale-95"
                         />
                         {pages.length > 0 && (
                           <button
@@ -1337,7 +1337,7 @@ export const Scanner: React.FC = () => {
                               stopCamera();
                               openSaveToVaultPrompt('pages', docTitle, pages.length);
                             }}
-                            className="rounded-full bg-emerald-500 px-3.5 py-1.5 text-xs font-bold text-slate-950"
+                            className="rounded-full bg-[#1F3D2B] border border-[#8B5CF6] px-3.5 py-1.5 text-xs font-bold text-[#F4EFE6]"
                           >
                             Done &amp; Save ({pages.length})
                           </button>
@@ -1417,14 +1417,14 @@ export const Scanner: React.FC = () => {
                                 alt={compareOriginal ? 'Original page' : 'Enhanced scanned page'}
                                 className="max-h-[440px] w-auto rounded-lg shadow-2xl object-contain"
                               />
-                              <span className="absolute left-2.5 top-2.5 rounded-full bg-black/75 px-2.5 py-0.5 text-[10px] font-bold uppercase text-white">
+                              <span className="absolute left-2.5 top-2.5 rounded-full bg-[#0C0C0C]/80 px-2.5 py-0.5 text-[10px] font-bold uppercase text-[#F4EFE6]">
                                 {compareOriginal ? 'Original' : activePage.mode}
                               </span>
                             </div>
                           )}
                           {processing && (
-                            <div className="absolute inset-0 grid place-items-center bg-black/55 backdrop-blur-xs">
-                              <span className="font-mono-tech text-xs text-cyan-300">PROCESSING...</span>
+                            <div className="absolute inset-0 grid place-items-center bg-[#0C0C0C]/65 backdrop-blur-xs">
+                              <span className="font-mono-tech text-xs text-[#E8DCC4]">PROCESSING...</span>
                             </div>
                           )}
                         </div>
@@ -1446,7 +1446,7 @@ export const Scanner: React.FC = () => {
                                 }}
                                 className={`rounded-xl px-2.5 py-1.5 text-[11px] font-medium border transition ${
                                   activePage.mode === m.id && !compareOriginal
-                                    ? 'border-sky-500 bg-sky-500/15 text-sky-700 dark:text-cyan-200'
+                                    ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6]'
                                     : 'cam-subsurface text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
                                 }`}
                               >
@@ -1461,7 +1461,7 @@ export const Scanner: React.FC = () => {
                               onClick={() => setCompareOriginal((v) => !v)}
                               className={`rounded-xl px-2.5 py-1.5 text-[11px] font-medium border inline-flex items-center gap-1 ${
                                 compareOriginal
-                                  ? 'border-amber-400 bg-amber-500/20 text-amber-600 dark:text-amber-200'
+                                  ? 'border-[#C49B57] bg-[#C49B57]/20 text-[var(--fg-primary)]'
                                   : 'cam-subsurface text-[var(--fg-primary)]'
                               }`}
                             >
@@ -1481,7 +1481,7 @@ export const Scanner: React.FC = () => {
                                 setDetectedCorners(res);
                                 setSubView('perspective');
                               }}
-                              className="cam-subsurface rounded-xl px-2.5 py-1.5 text-[11px] text-sky-600 dark:text-cyan-300 inline-flex items-center gap-1"
+                              className="cam-subsurface rounded-xl px-2.5 py-1.5 text-[11px] text-[#1F3D2B] dark:text-[#62AD80] inline-flex items-center gap-1"
                             >
                               <ScanLine className="h-3.5 w-3.5" /> Perspective
                             </button>
@@ -1511,7 +1511,7 @@ export const Scanner: React.FC = () => {
                                     }
                                     setSubView('preview');
                                   }}
-                                  className="rounded-xl bg-emerald-500 px-3 py-1.5 text-xs font-semibold text-slate-950 inline-flex items-center gap-1"
+                                  className="zv-btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1"
                                 >
                                   <Check className="h-3.5 w-3.5" /> Apply Crop
                                 </button>
@@ -1527,7 +1527,7 @@ export const Scanner: React.FC = () => {
                             <button
                               type="button"
                               onClick={() => setSubView('annotate')}
-                              className="rounded-xl border border-sky-400/50 bg-sky-500/15 px-2.5 py-1.5 text-[11px] font-semibold text-sky-600 dark:text-cyan-200 inline-flex items-center gap-1"
+                              className="rounded-xl border border-[#8B5CF6]/55 bg-[#8B5CF6]/12 px-2.5 py-1.5 text-[11px] font-semibold text-[#6D28D9] dark:text-[#DDD6FE] inline-flex items-center gap-1"
                             >
                               <PenTool className="h-3.5 w-3.5" /> Edit / Sign
                             </button>
@@ -1539,7 +1539,7 @@ export const Scanner: React.FC = () => {
                           <label className="flex flex-col gap-1 text-[var(--fg-secondary)]">
                             <span className="flex items-center justify-between">
                               <span className="inline-flex items-center gap-1">
-                                <Sliders className="h-3 w-3 text-sky-500" /> Contrast
+                                <Sliders className="h-3 w-3 text-[#1F3D2B] dark:text-[#62AD80]" /> Contrast
                               </span>
                               <span>{activePage.contrast}</span>
                             </span>
@@ -1549,7 +1549,7 @@ export const Scanner: React.FC = () => {
                               max={70}
                               value={activePage.contrast}
                               onChange={(e) => reprocessActive({ contrast: Number(e.target.value) })}
-                              className="accent-sky-500"
+                              className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                             />
                           </label>
                           <label className="flex flex-col gap-1 text-[var(--fg-secondary)]">
@@ -1563,7 +1563,7 @@ export const Scanner: React.FC = () => {
                               max={45}
                               value={activePage.brightness}
                               onChange={(e) => reprocessActive({ brightness: Number(e.target.value) })}
-                              className="accent-sky-500"
+                              className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                             />
                           </label>
                           <label className="flex flex-col gap-1 text-[var(--fg-secondary)]">
@@ -1580,7 +1580,7 @@ export const Scanner: React.FC = () => {
                                 const val = Number(e.target.value);
                                 void reprocessActive({ sharpness: val, sharpen: val > 0 });
                               }}
-                              className="accent-sky-500"
+                              className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                             />
                           </label>
                           <label className="flex items-center gap-2 text-[var(--fg-secondary)] cursor-pointer self-center pt-1">
@@ -1588,7 +1588,7 @@ export const Scanner: React.FC = () => {
                               type="checkbox"
                               checked={Boolean(activePage.denoise)}
                               onChange={(e) => reprocessActive({ denoise: e.target.checked })}
-                              className="accent-sky-500"
+                              className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                             />
                             Noise Reduction
                           </label>
@@ -1599,7 +1599,7 @@ export const Scanner: React.FC = () => {
                 ) : (
                   <div className="grid place-items-center rounded-2xl border border-dashed border-[var(--cam-border)] bg-transparent min-h-[340px] p-8 text-center">
                     <div className="max-w-sm space-y-3">
-                      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-sky-500/15 text-sky-600 dark:text-cyan-300">
+                      <div className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#1F3D2B]/15 dark:bg-[#1F3D2B]/45 text-[#1F3D2B] dark:text-[#62AD80]">
                         <FilePlus2 className="h-7 w-7" />
                       </div>
                       <h2 className="font-display text-lg font-bold text-[var(--fg-primary)]">
@@ -1612,7 +1612,7 @@ export const Scanner: React.FC = () => {
                         <button
                           type="button"
                           onClick={() => startCamera(facingMode)}
-                          className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-white"
+                          className="zv-btn-primary rounded-xl px-4 py-2 text-xs font-semibold"
                         >
                           Launch Camera
                         </button>
@@ -1646,14 +1646,14 @@ export const Scanner: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => startCamera(facingMode)}
-                      className="text-xs font-medium text-sky-600 dark:text-cyan-300 hover:underline"
+                      className="text-xs font-medium text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
                     >
                       + Camera
                     </button>
                     <button
                       type="button"
                       onClick={() => imageInputRef.current?.click()}
-                      className="text-xs font-medium text-emerald-600 dark:text-emerald-300 hover:underline"
+                      className="text-xs font-medium text-[#8B5CF6] hover:underline"
                     >
                       + Image
                     </button>
@@ -1682,7 +1682,7 @@ export const Scanner: React.FC = () => {
                           setSubView('preview');
                         }}
                         className={`group relative cursor-pointer overflow-hidden rounded-xl border p-1 transition ${
-                          activePage?.id === p.id ? 'border-sky-500 bg-sky-500/15' : 'cam-subsurface'
+                          activePage?.id === p.id ? 'border-[#8B5CF6] bg-[#1F3D2B]/15' : 'cam-subsurface'
                         }`}
                       >
                         <img
@@ -1762,7 +1762,7 @@ export const Scanner: React.FC = () => {
                       type="text"
                       value={docTitle}
                       onChange={(e) => setDocTitle(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/60 px-3 py-2 text-xs text-[var(--fg-primary)]"
+                      className="w-full rounded-xl border border-[var(--cam-border)] px-3 py-2 text-xs text-[var(--fg-primary)]"
                     />
                   </div>
 
@@ -1777,7 +1777,7 @@ export const Scanner: React.FC = () => {
                             pageSize: e.target.value as PdfExportOptions['pageSize'],
                           }))
                         }
-                        className="w-full rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/80 px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
+                        className="w-full rounded-xl border border-[var(--cam-border)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
                       >
                         <option value="a4">A4</option>
                         <option value="a3">A3</option>
@@ -1795,7 +1795,7 @@ export const Scanner: React.FC = () => {
                             orientation: e.target.value as PdfExportOptions['orientation'],
                           }))
                         }
-                        className="w-full rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/80 px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
+                        className="w-full rounded-xl border border-[var(--cam-border)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
                       >
                         <option value="auto">Auto</option>
                         <option value="portrait">Portrait</option>
@@ -1813,7 +1813,7 @@ export const Scanner: React.FC = () => {
                         max={20}
                         value={pdfOpts.marginMm}
                         onChange={(e) => setPdfOpts((o) => ({ ...o, marginMm: Number(e.target.value) }))}
-                        className="accent-sky-500"
+                        className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                       />
                     </label>
                     <label className="flex flex-col gap-1">
@@ -1826,7 +1826,7 @@ export const Scanner: React.FC = () => {
                         onChange={(e) =>
                           setPdfOpts((o) => ({ ...o, quality: Number(e.target.value) / 100 }))
                         }
-                        className="accent-sky-500"
+                        className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                       />
                     </label>
                   </div>
@@ -1837,7 +1837,7 @@ export const Scanner: React.FC = () => {
                         type="checkbox"
                         checked={pdfOpts.compress}
                         onChange={(e) => setPdfOpts((o) => ({ ...o, compress: e.target.checked }))}
-                        className="accent-sky-500"
+                        className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                       />
                       Compress PDF
                     </label>
@@ -1845,7 +1845,7 @@ export const Scanner: React.FC = () => {
                       value={targetFolderId}
                       onChange={(e) => setTargetFolderId(e.target.value)}
                       aria-label="Target folder"
-                      className="max-w-[140px] rounded-lg border border-[var(--cam-border)] bg-white dark:bg-slate-950/80 px-2 py-1 text-[11px] text-[var(--fg-primary)]"
+                      className="max-w-[140px] rounded-lg border border-[var(--cam-border)] px-2 py-1 text-[11px] text-[var(--fg-primary)]"
                     >
                       {folders.map((f) => (
                         <option key={f.id} value={f.id}>
@@ -1859,7 +1859,7 @@ export const Scanner: React.FC = () => {
                     type="button"
                     disabled={!pages.length || processing}
                     onClick={() => exportDocument('vault_pdf')}
-                    className="btn-shimmer w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 py-2.5 text-xs font-semibold text-white disabled:opacity-45"
+                    className="zv-btn-primary btn-shimmer w-full inline-flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs font-semibold disabled:opacity-45"
                   >
                     <FolderUp className="h-4 w-4" /> Save PDF to My Documents
                   </button>
@@ -1871,7 +1871,7 @@ export const Scanner: React.FC = () => {
                       onClick={() => exportDocument('preview_pdf')}
                       className="cam-subsurface inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium text-[var(--fg-primary)] disabled:opacity-45"
                     >
-                      <Eye className="h-3.5 w-3.5 text-sky-500" /> Preview PDF
+                      <Eye className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> Preview PDF
                     </button>
                     <button
                       type="button"
@@ -1879,7 +1879,7 @@ export const Scanner: React.FC = () => {
                       onClick={() => exportDocument('download_pdf')}
                       className="cam-subsurface inline-flex items-center justify-center gap-1.5 rounded-xl py-2 text-xs font-medium text-[var(--fg-primary)] disabled:opacity-45"
                     >
-                      <Download className="h-3.5 w-3.5 text-emerald-500" /> Download PDF
+                      <Download className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> Download PDF
                     </button>
                   </div>
 
@@ -1914,7 +1914,7 @@ export const Scanner: React.FC = () => {
                     <button
                       type="button"
                       onClick={() => setToolMode('ocr')}
-                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/10 py-2 text-xs font-semibold text-emerald-600 dark:text-emerald-300"
+                      className="w-full inline-flex items-center justify-center gap-1.5 rounded-xl border border-[#8B5CF6]/45 bg-[#8B5CF6]/10 py-2 text-xs font-semibold text-[#6D28D9] dark:text-[#DDD6FE]"
                     >
                       <Sparkles className="h-3.5 w-3.5" /> Extract Text (OCR) from Active Page
                     </button>
@@ -1947,7 +1947,7 @@ export const Scanner: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => exportDocument('download_pdf')}
-                  className="rounded-xl bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-white inline-flex items-center gap-1"
+                  className="zv-btn-primary rounded-xl px-3.5 py-1.5 text-xs font-semibold inline-flex items-center gap-1"
                 >
                   <Download className="h-3.5 w-3.5" /> Download PDF
                 </button>
@@ -1966,7 +1966,7 @@ export const Scanner: React.FC = () => {
             <iframe
               src={pdfPreviewUrl}
               title="Generated PDF Preview"
-              className="h-[74dvh] w-full rounded-2xl bg-white"
+              className="h-[74dvh] w-full rounded-2xl bg-[#F4EFE6]"
             />
           </div>
         </div>
@@ -1985,7 +1985,7 @@ export const Scanner: React.FC = () => {
           >
             <div className="flex items-start justify-between gap-2">
               <div>
-                <p className="font-mono-tech text-[10px] tracking-[0.18em] text-cyan-400 uppercase">
+                <p className="font-mono-tech text-[10px] tracking-[0.18em] text-[#1F3D2B] dark:text-[#62AD80] uppercase">
                   Save to Vault Database
                 </p>
                 <h3 className="mt-0.5 font-display text-lg font-bold text-[var(--fg-primary)]">
@@ -1997,20 +1997,20 @@ export const Scanner: React.FC = () => {
                 disabled={savingToVault}
                 onClick={() => setSaveDialog(null)}
                 aria-label="Close save dialog"
-                className="rounded-xl border border-white/15 p-1.5 text-slate-300 hover:text-white"
+                className="rounded-xl border border-[var(--border-editorial)] p-1.5 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/10 px-3.5 py-2.5 text-[11px] text-emerald-700 dark:text-emerald-200">
+            <div className="rounded-xl border border-[#1F3D2B]/35 bg-[#1F3D2B]/10 dark:border-[#62AD80]/30 dark:bg-[#1F3D2B]/35 px-3.5 py-2.5 text-[11px] text-[var(--fg-body)]">
               {user?.auth_mode === 'supabase'
                 ? 'Stored directly in your Supabase Vault database & private bucket — zero bytes written to your device storage.'
                 : 'Zero bytes written to device disk storage. Sign in with your account to store permanently in the Supabase Vault database.'}
             </div>
 
             {saveError && (
-              <div className="rounded-xl border border-rose-500/45 bg-rose-500/15 px-3.5 py-2 text-xs text-rose-300">
+              <div className="rounded-xl border border-rose-500/45 bg-rose-500/15 px-3.5 py-2 text-xs text-rose-700 dark:text-rose-300">
                 {saveError}
               </div>
             )}
@@ -2031,7 +2031,7 @@ export const Scanner: React.FC = () => {
                   value={saveName}
                   onChange={(e) => setSaveName(e.target.value)}
                   placeholder="e.g. Semester Notes, Passport Copy, Receipt"
-                  className="w-full rounded-xl border border-[var(--cam-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--cam-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                 />
               </div>
 
@@ -2046,7 +2046,7 @@ export const Scanner: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setCreatingFolder((v) => !v)}
-                    className="text-[11px] font-semibold text-sky-500 dark:text-cyan-300 hover:underline"
+                    className="text-[11px] font-semibold text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
                   >
                     {creatingFolder ? 'Use Existing Folder' : '+ New Folder'}
                   </button>
@@ -2058,14 +2058,14 @@ export const Scanner: React.FC = () => {
                     value={newFolderName}
                     onChange={(e) => setNewFolderName(e.target.value)}
                     placeholder="Enter new folder name..."
-                    className="w-full rounded-xl border border-[var(--cam-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-cyan-400 focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--cam-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                   />
                 ) : (
                   <select
                     id="vault-save-folder"
                     value={saveFolderId}
                     onChange={(e) => setSaveFolderId(e.target.value)}
-                    className="w-full rounded-xl border border-[var(--cam-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-cyan-400 focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--cam-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                   >
                     {folders.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -2097,7 +2097,7 @@ export const Scanner: React.FC = () => {
               <button
                 type="submit"
                 disabled={savingToVault}
-                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 px-5 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                className="zv-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2 text-xs font-semibold disabled:opacity-50"
               >
                 {savingToVault && <UniversalStatusAnimation variant="button" messages={['Saving...']} />}
                 {savingToVault ? 'Saving to Vault...' : 'Save to Vault'}

@@ -24,21 +24,16 @@ export const Onboarding: React.FC = () => {
   };
 
   return (
-    <div className="relative min-h-dvh grid place-items-center bg-[#020617] px-4 py-10">
-      <img
-        src="/assets/neural-brain.jpg"
-        alt=""
-        className="pointer-events-none fixed inset-0 h-full w-full object-cover opacity-25 mix-blend-screen"
-      />
-      <div className="relative z-10 w-full max-w-2xl glass-panel-strong rounded-3xl p-7 sm:p-8 neon-border-cyan space-y-6">
+    <div className="relative min-h-dvh grid place-items-center bg-[var(--bg-base)] px-4 py-10">
+      <div className="relative z-10 w-full max-w-2xl zv-surface rounded-2xl p-7 sm:p-8 shadow-xl space-y-6">
         <div>
-          <span className="font-mono-tech text-[11px] tracking-[0.22em] text-cyan-300">
+          <span className="font-mono-tech text-[11px] font-semibold tracking-[0.22em] text-[#1F3D2B] dark:text-[#62AD80]">
             ONBOARDING · ALL INDIA EDITION
           </span>
-          <h1 className="mt-2 font-display text-3xl font-bold text-white">
+          <h1 className="mt-2 font-display text-3xl font-bold text-[var(--fg-primary)]">
             Select your Indian languages
           </h1>
-          <p className="mt-1 text-sm text-slate-300">
+          <p className="mt-1 text-sm text-[var(--fg-secondary)]">
             Pick any combination of the 22 official Eighth Schedule languages of India plus English.
           </p>
         </div>
@@ -46,7 +41,7 @@ export const Onboarding: React.FC = () => {
         <LanguagePicker selected={langs} onChange={setLangs} />
 
         <div>
-          <label htmlFor="onb-time" className="block text-xs font-medium text-slate-300 mb-1.5">
+          <label htmlFor="onb-time" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1.5">
             Daily reminder time
           </label>
           <input
@@ -54,16 +49,16 @@ export const Onboarding: React.FC = () => {
             type="time"
             value={reminderTime}
             onChange={(e) => setReminderTime(e.target.value)}
-            className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-4 py-2.5 text-sm text-white"
+            className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] px-4 py-2.5 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
           />
         </div>
 
         <button
           type="button"
           onClick={finish}
-          className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 py-3 text-sm font-semibold text-white"
+          className="zv-btn-primary w-full inline-flex items-center justify-center gap-2 rounded-xl py-3 text-sm font-semibold"
         >
-          <Sparkles className="h-4 w-4" /> Enter Interactive 3D Hub
+          <Sparkles className="h-4 w-4 text-[#E8DCC4]" /> Enter Zenvora Workspace
         </button>
       </div>
     </div>

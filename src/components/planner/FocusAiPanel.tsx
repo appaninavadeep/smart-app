@@ -138,22 +138,22 @@ export const FocusAiPanel: React.FC<{ onNotify: (msg: string) => void }> = ({ on
       {/* Pomodoro Focus Timer + Productivity Report */}
       <SoapBubbleSurface radius={20} className="p-5 space-y-4">
         <div className="relative z-10 flex items-center justify-between">
-          <h3 className="font-display text-base font-bold flex items-center gap-2">
-            <Timer className="h-4 w-4 text-cyan-300" /> Focus Session &amp; Pomodoro
+          <h3 className="font-display text-base font-bold text-[var(--fg-primary)] flex items-center gap-2">
+            <Timer className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" /> Focus Session &amp; Pomodoro
           </h3>
           <span className="font-mono-tech text-[11px] text-[var(--fg-secondary)]">
             {totalFocusMins}m total logged
           </span>
         </div>
 
-        <div className="relative z-10 text-center py-4 rounded-2xl border border-white/10 bg-black/25">
-          <p className="font-mono-tech text-5xl font-bold tracking-wider text-white">
+        <div className="relative z-10 text-center py-5 px-4 rounded-2xl border border-[#E8DCC4]/15 bg-[#0C0C0C] text-[#F4EFE6]">
+          <p className="font-mono-tech text-5xl font-bold tracking-wider text-[#F4EFE6]">
             {mm}:{ss}
           </p>
           <input
             value={sessionLabel}
             onChange={(e) => setSessionLabel(e.target.value)}
-            className="mt-2 w-60 max-w-full bg-transparent text-center text-xs text-cyan-200 focus:outline-none"
+            className="mt-2 w-60 max-w-full !bg-transparent text-center text-xs text-[#E8DCC4] focus:outline-none"
           />
           <div className="mt-4 flex flex-wrap justify-center gap-2">
             {[15, 25, 45, 60].map((m) => (
@@ -165,8 +165,10 @@ export const FocusAiPanel: React.FC<{ onNotify: (msg: string) => void }> = ({ on
                   setMinutes(m);
                   setSecondsLeft(m * 60);
                 }}
-                className={`rounded-full px-3 py-1 text-[11px] font-semibold border ${
-                  minutes === m ? 'border-cyan-400/50 bg-cyan-500/20 text-cyan-200' : 'border-white/10 text-[var(--fg-secondary)]'
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold border transition ${
+                  minutes === m
+                    ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6]'
+                    : 'border-[#E8DCC4]/20 text-[#B5AC9D] hover:text-[#F4EFE6]'
                 }`}
               >
                 {m}m
@@ -174,32 +176,37 @@ export const FocusAiPanel: React.FC<{ onNotify: (msg: string) => void }> = ({ on
             ))}
           </div>
           <div className="mt-4 flex justify-center gap-2">
-            <SoapBubbleButton onClick={() => setRunning((r) => !r)} className="h-9 px-5 text-xs font-semibold text-cyan-200">
+            <button
+              type="button"
+              onClick={() => setRunning((r) => !r)}
+              className="zv-btn-primary h-9 rounded-xl px-5 text-xs font-semibold"
+            >
               <span className="inline-flex items-center gap-1.5">
                 {running ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                 {running ? 'Pause' : 'Start Focus'}
               </span>
-            </SoapBubbleButton>
-            <SoapBubbleButton
+            </button>
+            <button
+              type="button"
               onClick={() => {
                 setRunning(false);
                 setSecondsLeft(minutes * 60);
               }}
-              className="h-9 px-4 text-xs"
+              className="h-9 rounded-xl border border-[#E8DCC4]/20 bg-[#141414] px-4 text-xs text-[#E8DCC4] hover:border-[#E8DCC4]/40"
             >
               <span className="inline-flex items-center gap-1"><RotateCcw className="h-3.5 w-3.5" /> Reset</span>
-            </SoapBubbleButton>
+            </button>
           </div>
         </div>
 
         {/* Overdue Alerts */}
         {overdueTasks.length > 0 && (
-          <div className="relative z-10 rounded-xl border border-rose-400/40 bg-rose-500/10 p-3 text-xs space-y-1">
-            <p className="font-semibold text-rose-200 flex items-center gap-1.5">
+          <div className="relative z-10 rounded-xl border border-rose-500/40 bg-rose-500/10 p-3 text-xs space-y-1">
+            <p className="font-semibold text-rose-700 dark:text-rose-200 flex items-center gap-1.5">
               <AlertTriangle className="h-3.5 w-3.5" /> {overdueTasks.length} Overdue Task(s)
             </p>
             {overdueTasks.slice(0, 3).map((t) => (
-              <p key={t.id} className="text-rose-100/80">• {t.title} (due {t.dueDate})</p>
+              <p key={t.id} className="text-rose-800/80 dark:text-rose-100/80">• {t.title} (due {t.dueDate})</p>
             ))}
           </div>
         )}
@@ -208,10 +215,10 @@ export const FocusAiPanel: React.FC<{ onNotify: (msg: string) => void }> = ({ on
       {/* AI Productivity Assistant */}
       <SoapBubbleSurface radius={20} className="p-5 space-y-4">
         <div className="relative z-10 flex items-center justify-between">
-          <h3 className="font-display text-base font-bold flex items-center gap-2">
-            <Sparkles className="h-4 w-4 text-purple-300" /> Workspace Assistant
+          <h3 className="font-display text-base font-bold text-[var(--fg-primary)] flex items-center gap-2">
+            <Sparkles className="h-4 w-4 text-[#8B5CF6]" /> Workspace Assistant
           </h3>
-          <span className="rounded-full border border-emerald-400/35 bg-emerald-500/10 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">
+          <span className="rounded-full border border-[#1F3D2B]/35 bg-[#1F3D2B]/12 dark:border-[#62AD80]/35 dark:bg-[#1F3D2B]/45 px-2 py-0.5 text-[10px] font-semibold text-[#1F3D2B] dark:text-[#E8DCC4]">
             Local Safe
           </span>
         </div>
@@ -220,16 +227,16 @@ export const FocusAiPanel: React.FC<{ onNotify: (msg: string) => void }> = ({ on
           <select
             value={selectedPageId}
             onChange={(e) => setSelectedPageId(e.target.value)}
-            className="flex-1 min-w-[160px] rounded-xl border border-white/15 bg-slate-900 px-3 py-2 text-xs"
+            className="flex-1 min-w-[160px] rounded-xl border border-[var(--border-editorial)] px-3 py-2 text-xs text-[var(--fg-primary)]"
           >
             {pages.map((p) => <option key={p.id} value={p.id}>{p.title}</option>)}
           </select>
           <SoapBubbleButton onClick={summarizeSelectedPage} className="h-9 px-3 text-xs font-semibold">
             <span className="inline-flex items-center gap-1"><Wand2 className="h-3.5 w-3.5" /> Summarize</span>
           </SoapBubbleButton>
-          <SoapBubbleButton onClick={extractTasksFromPage} className="h-9 px-3 text-xs font-semibold text-cyan-200">
+          <button type="button" onClick={extractTasksFromPage} className="zv-btn-primary h-9 rounded-xl px-3 text-xs font-semibold">
             <span className="inline-flex items-center gap-1"><ListChecks className="h-3.5 w-3.5" /> Extract Tasks</span>
-          </SoapBubbleButton>
+          </button>
         </div>
 
         <form onSubmit={runAssistant} className="relative z-10 flex gap-2">
@@ -237,12 +244,12 @@ export const FocusAiPanel: React.FC<{ onNotify: (msg: string) => void }> = ({ on
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder="Ask: suggest priorities, study plan, weekly report..."
-            className="flex-1 rounded-xl border border-white/15 bg-black/25 px-3 py-2 text-xs focus:border-cyan-400/50 focus:outline-none"
+            className="flex-1 rounded-xl border border-[var(--border-editorial)] px-3 py-2 text-xs text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
           />
           <SoapBubbleButton type="submit" className="h-9 px-4 text-xs font-semibold">Ask</SoapBubbleButton>
         </form>
 
-        <pre className="relative z-10 min-h-[120px] whitespace-pre-wrap rounded-xl border border-white/10 bg-black/25 p-3 font-sans text-xs leading-relaxed text-[var(--fg-body)]">
+        <pre className="relative z-10 min-h-[120px] whitespace-pre-wrap rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-3 font-sans text-xs leading-relaxed text-[var(--fg-body)]">
           {output || 'Pick a page to summarize or extract checklist tasks, or ask a workspace question above.'}
         </pre>
       </SoapBubbleSurface>

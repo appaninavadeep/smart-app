@@ -118,7 +118,7 @@ const SearchableLangSelect: React.FC<{
           setOpen((v) => !v);
           setFilter('');
         }}
-        className="w-full flex items-center justify-between gap-2 rounded-xl border border-[var(--lm-border)] bg-black/35 px-3 py-2.5 text-left text-xs font-semibold text-[var(--fg-primary)] hover:border-cyan-400/50 transition"
+        className="w-full flex items-center justify-between gap-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2.5 text-left text-xs font-semibold text-[var(--fg-primary)] hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6] transition"
       >
         <span className="truncate">
           {selected.name}
@@ -132,23 +132,23 @@ const SearchableLangSelect: React.FC<{
       </button>
 
       {open && (
-        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 rounded-2xl border border-white/15 bg-[#0c121e] shadow-2xl overflow-hidden">
-          <div className="p-2 border-b border-white/10">
+        <div className="absolute left-0 right-0 top-full z-40 mt-1.5 rounded-2xl border border-[var(--border-editorial)] bg-[var(--bg-card)] shadow-2xl overflow-hidden">
+          <div className="p-2 border-b border-[var(--border-editorial)]">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--fg-secondary)]" />
               <input
                 type="text"
                 autoFocus
                 value={filter}
                 onChange={(e) => setFilter(e.target.value)}
                 placeholder="Search language..."
-                className="w-full rounded-lg border border-white/10 bg-black/45 py-1.5 pl-8 pr-2.5 text-xs text-white placeholder:text-slate-400 focus:border-cyan-400 focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-subcard)] py-1.5 pl-8 pr-2.5 text-xs text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
               />
             </div>
           </div>
           <div className="max-h-60 overflow-y-auto p-1">
             {options.length === 0 ? (
-              <p className="px-3 py-4 text-center text-xs text-slate-400">No languages match.</p>
+              <p className="px-3 py-4 text-center text-xs text-[var(--fg-secondary)]">No languages match.</p>
             ) : (
               options.map((lang) => (
                 <button
@@ -160,18 +160,22 @@ const SearchableLangSelect: React.FC<{
                   }}
                   className={`w-full flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-xs transition ${
                     lang.code === value
-                      ? 'bg-cyan-500/20 text-cyan-200 font-semibold'
-                      : 'text-slate-200 hover:bg-white/10'
+                      ? 'bg-[#1F3D2B] text-[#F4EFE6] font-semibold'
+                      : 'text-[var(--fg-primary)] hover:bg-[var(--bg-subcard)]'
                   }`}
                 >
                   <span>
                     {lang.name}
                     {lang.nativeName !== lang.name && lang.code !== 'auto' && (
-                      <span className="ml-1.5 text-slate-400">{lang.nativeName}</span>
+                      <span className={`ml-1.5 ${lang.code === value ? 'text-[#E8DCC4]' : 'text-[var(--fg-secondary)]'}`}>
+                        {lang.nativeName}
+                      </span>
                     )}
                   </span>
                   {lang.ttsSupported && (
-                    <span className="text-[9px] uppercase tracking-wider text-emerald-300/90">HD Voice</span>
+                    <span className={`text-[9px] uppercase tracking-wider ${lang.code === value ? 'text-[#E8DCC4]' : 'text-[#1F3D2B] dark:text-[#62AD80]'}`}>
+                      HD Voice
+                    </span>
                   )}
                 </button>
               ))
@@ -616,7 +620,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       <SoapBubbleSurface radius={22} className="p-4 sm:p-5 space-y-4">
         <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <p className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-cyan-400">
+            <p className="font-mono-tech text-[10px] uppercase tracking-[0.22em] text-[#1F3D2B] dark:text-[#62AD80]">
               AI Multilingual Workspace
             </p>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[var(--fg-primary)]">
@@ -639,8 +643,8 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 onClick={() => setSubTab(id as MatrixSubTab)}
                 className={`slh-mobile-target inline-flex items-center justify-center sm:justify-start gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition ${
                   subTab === id
-                    ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
-                    : 'border-[var(--lm-border)] bg-black/25 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-white/10'
+                    ? 'border-[#1F3D2B] bg-[#1F3D2B] text-[#F4EFE6] ring-1 ring-[#8B5CF6]/50'
+                    : 'border-[var(--border-editorial)] bg-[var(--bg-subcard)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
@@ -652,13 +656,13 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       </SoapBubbleSurface>
 
       {notice && (
-        <div className="rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-semibold text-emerald-200">
+        <div className="rounded-xl border border-[#1F3D2B]/40 dark:border-[#62AD80]/40 bg-[#1F3D2B]/12 dark:bg-[#1F3D2B]/35 px-4 py-2 text-xs font-semibold text-[#1F3D2B] dark:text-[#E8DCC4]">
           {notice}
         </div>
       )}
 
       {error && (
-        <div className="flex items-start gap-2 rounded-xl border border-rose-400/45 bg-rose-500/15 px-4 py-2.5 text-xs text-rose-200">
+        <div className="flex items-start gap-2 rounded-xl border border-[#C85A68]/45 bg-[#C85A68]/12 px-4 py-2.5 text-xs text-[#8E2430] dark:text-[#FCA5A5]">
           <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
           <span>{error}</span>
         </div>
@@ -681,7 +685,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 onClick={handleSwap}
                 title="Swap languages"
                 aria-label="Swap languages"
-                className="self-center sm:mb-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[var(--lm-border)] bg-black/35 text-cyan-300 hover:border-cyan-400/60 hover:bg-cyan-500/15 transition"
+                className="zv-btn-secondary self-center sm:mb-0.5 grid h-10 w-10 shrink-0 place-items-center rounded-xl text-[#1F3D2B] dark:text-[#62AD80] transition"
               >
                 <ArrowLeftRight className="h-4 w-4" />
               </button>
@@ -697,7 +701,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 <select
                   value={tone}
                   onChange={(e) => setTone(e.target.value as MatrixTone)}
-                  className="w-full rounded-xl border border-[var(--lm-border)] bg-[#0c121e] px-3 py-2.5 text-xs font-semibold text-[var(--fg-primary)] focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2.5 text-xs font-semibold text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                 >
                   <option value="natural">Natural</option>
                   <option value="conversational">Conversational</option>
@@ -711,7 +715,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 <select
                   value={voiceGender}
                   onChange={(e) => setVoiceGender(e.target.value as 'f' | 'm')}
-                  className="w-full rounded-xl border border-[var(--lm-border)] bg-[#0c121e] px-3 py-2.5 text-xs font-semibold text-[var(--fg-primary)] focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2.5 text-xs font-semibold text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                 >
                   <option value="f">Female (HD)</option>
                   <option value="m">Male (HD)</option>
@@ -720,13 +724,13 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
             </div>
 
             {/* Auto-Speak & Speed Row */}
-            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--lm-border)] bg-black/25 px-3 py-2 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2 text-xs">
               <label className="inline-flex items-center gap-2 cursor-pointer select-none text-[var(--fg-primary)] font-semibold">
                 <input
                   type="checkbox"
                   checked={autoSpeak}
                   onChange={(e) => setAutoSpeak(e.target.checked)}
-                  className="h-4 w-4 accent-cyan-400 rounded"
+                  className="h-4 w-4 accent-[#8B5CF6] rounded"
                 />
                 <span>Auto-speak translation in selected voice</span>
               </label>
@@ -739,7 +743,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                   step={0.05}
                   value={playbackSpeed}
                   onChange={(e) => setPlaybackSpeed(Number(e.target.value))}
-                  className="w-24 accent-cyan-400"
+                  className="w-24 accent-[#8B5CF6]"
                 />
               </label>
             </div>
@@ -761,7 +765,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                   }
                 }}
                 placeholder="Type, paste paragraphs, upload a .txt/.md file, or click the microphone to speak... (Ctrl+Enter to translate)"
-                className="w-full resize-y rounded-2xl border border-[var(--lm-border)] bg-black/35 p-4 text-sm leading-relaxed text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-cyan-400 focus:outline-none"
+                className="w-full resize-y rounded-2xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-4 text-sm leading-relaxed text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
               />
 
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -778,27 +782,27 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                     onClick={toggleMicInput}
                     className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition ${
                       micActive
-                        ? 'border-rose-400 bg-rose-500/25 text-rose-200'
-                        : 'border-[var(--lm-border)] bg-white/5 text-[var(--fg-primary)] hover:border-cyan-400/50'
+                        ? 'border-[#C85A68] bg-[#C85A68]/15 text-[#8E2430] dark:text-[#FCA5A5]'
+                        : 'zv-btn-secondary'
                     }`}
                   >
-                    {micActive ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5 text-cyan-300" />}
+                    {micActive ? <MicOff className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" />}
                     {micActive ? 'Stop Listening' : 'Speak (STT)'}
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleSpeak(sourceText, sourceLang === 'auto' ? 'en' : sourceLang)}
                     disabled={!sourceText.trim()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--lm-border)] bg-white/5 px-3 py-2 text-xs font-semibold text-[var(--fg-primary)] hover:border-cyan-400/50 disabled:opacity-45"
+                    className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold disabled:opacity-45"
                   >
-                    <Volume2 className="h-3.5 w-3.5 text-cyan-300" /> Listen
+                    <Volume2 className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> Listen
                   </button>
                   <button
                     type="button"
                     onClick={() => fileInputRef.current?.click()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--lm-border)] bg-white/5 px-3 py-2 text-xs font-semibold text-[var(--fg-primary)] hover:border-cyan-400/50"
+                    className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
                   >
-                    <Upload className="h-3.5 w-3.5 text-cyan-300" /> Upload TXT
+                    <Upload className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> Upload TXT
                   </button>
                   {sourceText && (
                     <button
@@ -813,7 +817,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         setAudioNotice(null);
                         setShowPractice(false);
                       }}
-                      className="rounded-xl px-2.5 py-2 text-xs text-[var(--fg-secondary)] hover:text-rose-300"
+                      className="rounded-xl px-2.5 py-2 text-xs text-[var(--fg-secondary)] hover:text-[#C85A68]"
                     >
                       Clear
                     </button>
@@ -828,7 +832,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                     type="button"
                     onClick={() => void handleTranslate()}
                     disabled={loading || !sourceText.trim()}
-                    className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-lg hover:brightness-110 disabled:opacity-50 transition"
+                    className="zv-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-bold shadow-sm disabled:opacity-50"
                   >
                     {loading ? <UniversalStatusAnimation variant="button" messages={['Converting...']} /> : <Volume2 className="h-4 w-4" />}
                     {loading ? 'Converting...' : autoSpeak ? 'Translate & Speak' : 'Translate'}
@@ -852,17 +856,17 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
           {/* BOTTOM SECTION: Smart Translation Result Card */}
           {result && (
             <div className="space-y-4">
-              <div className="lm-card rounded-2xl border border-cyan-400/30 p-4 sm:p-5 space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--lm-border)] pb-3">
+              <div className="lm-card rounded-2xl border border-[var(--border-editorial)] p-4 sm:p-5 space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-editorial)] pb-3">
                   <div className="flex flex-wrap items-center gap-2 text-xs">
-                    <span className="rounded-full bg-white/10 px-2.5 py-0.5 font-semibold text-[var(--fg-primary)]">
+                    <span className="rounded-full bg-[var(--bg-subcard)] border border-[var(--border-editorial)] px-2.5 py-0.5 font-semibold text-[var(--fg-primary)]">
                       {detectedMeta?.name ?? result.detectedSourceLang}
                     </span>
                     <span className="text-[var(--fg-secondary)]">→</span>
-                    <span className="rounded-full bg-cyan-500/20 border border-cyan-400/40 px-2.5 py-0.5 font-semibold text-cyan-200">
+                    <span className="rounded-full bg-[#1F3D2B] px-2.5 py-0.5 font-semibold text-[#F4EFE6]">
                       {targetMeta?.name ?? result.targetLang}
                     </span>
-                    <span className="rounded-full bg-white/5 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">
+                    <span className="rounded-full bg-[var(--bg-subcard)] px-2 py-0.5 text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">
                       {result.tone} · {result.provider === 'ai' ? 'AI Context' : 'Live Translate'}
                     </span>
                   </div>
@@ -870,20 +874,20 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
 
                 {/* Translated Text */}
                 <div
-                  className="rounded-2xl border border-[var(--lm-border)] bg-black/30 p-4 text-base sm:text-lg leading-relaxed text-[var(--fg-primary)] whitespace-pre-wrap"
+                  className="rounded-2xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-4 text-base sm:text-lg leading-relaxed text-[var(--fg-primary)] whitespace-pre-wrap"
                   dir={targetMeta?.rtl ? 'rtl' : 'ltr'}
                 >
                   {result.translatedText}
                 </div>
 
                 {/* Audio Controls Bar */}
-                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--lm-border)] bg-black/25 px-3.5 py-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3.5 py-2.5">
                   <div className="flex flex-wrap items-center gap-1.5">
                     <button
                       type="button"
                       onClick={() => void handleSpeak(result.translatedText, result.targetLang)}
                       disabled={audioStatus === 'loading'}
-                      className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/45 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30 disabled:opacity-50"
+                      className="zv-btn-primary inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold disabled:opacity-50"
                     >
                       {audioStatus === 'loading' ? (
                         <UniversalStatusAnimation variant="button" messages={['Preparing audio...']} />
@@ -897,7 +901,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         <button
                           type="button"
                           onClick={handlePauseResume}
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs text-[var(--fg-primary)] hover:bg-white/10"
+                          className="zv-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-xs"
                         >
                           {audioStatus === 'playing' ? <Pause className="h-3.5 w-3.5" /> : <Play className="h-3.5 w-3.5" />}
                           {audioStatus === 'playing' ? 'Pause' : 'Resume'}
@@ -905,7 +909,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         <button
                           type="button"
                           onClick={stopAudio}
-                          className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-2.5 py-1.5 text-xs text-rose-300 hover:bg-rose-500/15"
+                          className="inline-flex items-center gap-1 rounded-lg border border-[#C85A68]/40 px-2.5 py-1.5 text-xs text-[#8E2430] dark:text-[#FCA5A5] hover:bg-[#C85A68]/15"
                         >
                           <Square className="h-3 w-3" /> Stop
                         </button>
@@ -919,7 +923,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                       <select
                         value={voiceGender}
                         onChange={(e) => setVoiceGender(e.target.value as 'f' | 'm')}
-                        className="rounded-lg border border-white/15 bg-[#0c121e] px-2 py-1 text-xs text-[var(--fg-primary)]"
+                        className="rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-card)] px-2 py-1 text-xs text-[var(--fg-primary)]"
                       >
                         <option value="f">Female</option>
                         <option value="m">Male</option>
@@ -934,12 +938,12 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         step={0.05}
                         value={playbackSpeed}
                         onChange={(e) => setPlaybackSpeed(Number(e.target.value))}
-                        className="w-20 accent-cyan-400"
+                        className="w-20 accent-[#8B5CF6]"
                       />
                     </label>
                   </div>
                 </div>
-                {audioNotice && <p className="text-[11px] text-amber-300">{audioNotice}</p>}
+                {audioNotice && <p className="text-[11px] text-[#8C6422] dark:text-[#C49B57]">{audioNotice}</p>}
 
                 {/* Live Synced Captions (Native Script + English Pronunciation) */}
                 <LiveCaptions
@@ -955,8 +959,8 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
 
                 {/* Pronunciation Assistant */}
                 {(result.pronunciation || result.difficultWords.length > 0) && (
-                  <div className="rounded-xl border border-[var(--lm-border)] bg-black/20 p-3.5 space-y-2">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+                  <div className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-3.5 space-y-2">
+                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#1F3D2B] dark:text-[#62AD80]">
                       Pronunciation Guidance
                     </p>
                     {result.pronunciation && (
@@ -970,9 +974,9 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                             key={w}
                             type="button"
                             onClick={() => void handleSpeak(w, result.targetLang, 0.85)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-amber-400/35 bg-amber-500/12 px-2 py-0.5 text-xs font-medium text-amber-200 hover:bg-amber-500/25"
+                            className="inline-flex items-center gap-1 rounded-lg border border-[#8B5CF6]/40 bg-[#8B5CF6]/10 px-2 py-0.5 text-xs font-medium text-[var(--fg-primary)] hover:bg-[#8B5CF6]/20"
                           >
-                            <Volume2 className="h-3 w-3" /> {w}
+                            <Volume2 className="h-3 w-3 text-[#8B5CF6]" /> {w}
                           </button>
                         ))}
                       </div>
@@ -985,9 +989,9 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                   <button
                     type="button"
                     onClick={() => void handleCopy()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--lm-border)] bg-white/5 px-3 py-2 text-xs font-semibold text-[var(--fg-primary)] hover:bg-white/10"
+                    className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
                   >
-                    {copied ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copied ? <Check className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> : <Copy className="h-3.5 w-3.5" />}
                     {copied ? 'Copied' : 'Copy Translation'}
                   </button>
                   <button
@@ -1001,7 +1005,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         pronunciation: result.pronunciation,
                       })
                     }
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--lm-border)] bg-white/5 px-3 py-2 text-xs font-semibold text-[var(--fg-primary)] hover:bg-white/10"
+                    className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
                   >
                     <Download className="h-3.5 w-3.5" /> Download TXT
                   </button>
@@ -1017,8 +1021,8 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         }}
                         className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                           activeHistoryEntry?.favorite
-                            ? 'border-rose-400 bg-rose-500/20 text-rose-200'
-                            : 'border-[var(--lm-border)] bg-white/5 text-[var(--fg-primary)] hover:bg-white/10'
+                            ? 'border-[#C85A68] bg-[#C85A68]/15 text-[#8E2430] dark:text-[#FCA5A5]'
+                            : 'zv-btn-secondary'
                         }`}
                       >
                         <Heart className="h-3.5 w-3.5" />
@@ -1036,8 +1040,8 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         }}
                         className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition ${
                           activeHistoryEntry?.savedForDaily
-                            ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                            : 'border-[var(--lm-border)] bg-white/5 text-[var(--fg-primary)] hover:bg-white/10'
+                            ? 'border-[#1F3D2B] bg-[#1F3D2B] text-[#F4EFE6]'
+                            : 'zv-btn-secondary'
                         }`}
                       >
                         <CalendarPlus className="h-3.5 w-3.5" />
@@ -1048,15 +1052,15 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowPractice((v) => !v)}
-                    className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/45 px-3 py-2 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
+                    className="zv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
                   >
-                    <Sparkles className="h-3.5 w-3.5" />
+                    <Sparkles className="h-3.5 w-3.5 text-[#E8DCC4]" />
                     {showPractice ? 'Hide Practice' : 'Practice This Sentence'}
                   </button>
                   <button
                     type="button"
                     onClick={() => void handleTranslate()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--lm-border)] bg-white/5 px-3 py-2 text-xs font-semibold text-[var(--fg-primary)] hover:bg-white/10"
+                    className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
                   >
                     <RefreshCw className="h-3.5 w-3.5" /> Translate Again
                   </button>
@@ -1082,7 +1086,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 {/* Vocabulary Builder */}
                 <div className="lm-card rounded-2xl border p-4 space-y-3">
                   <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[var(--fg-primary)]">
-                    <BookOpen className="h-4 w-4 text-cyan-300" /> Vocabulary Builder
+                    <BookOpen className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" /> Vocabulary Builder
                   </h3>
                   {result.vocabulary.length === 0 ? (
                     <p className="text-xs text-[var(--fg-secondary)]">
@@ -1099,12 +1103,12 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         return (
                           <div
                             key={`${item.word}-${item.translated}`}
-                            className="flex items-center justify-between gap-2 rounded-xl border border-[var(--lm-border)] bg-black/25 px-3 py-2"
+                            className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2"
                           >
                             <div className="min-w-0">
                               <p className="text-xs font-semibold text-[var(--fg-primary)] truncate">
                                 {item.word} <span className="text-[var(--fg-secondary)]">→</span>{' '}
-                                <span className="text-cyan-200">{item.translated}</span>
+                                <span className="text-[#1F3D2B] dark:text-[#62AD80]">{item.translated}</span>
                               </p>
                               {item.pronunciation && (
                                 <p className="text-[11px] text-[var(--fg-secondary)] truncate">{item.pronunciation}</p>
@@ -1115,7 +1119,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                                 type="button"
                                 aria-label={`Listen to ${item.translated}`}
                                 onClick={() => void handleSpeak(item.translated, result.targetLang)}
-                                className="rounded-lg p-1.5 text-cyan-300 hover:bg-white/10"
+                                className="rounded-lg p-1.5 text-[#1F3D2B] dark:text-[#62AD80] hover:bg-[var(--bg-card)]"
                               >
                                 <Volume2 className="h-3.5 w-3.5" />
                               </button>
@@ -1134,8 +1138,8 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                                 }}
                                 className={`inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[10px] font-bold border ${
                                   alreadySaved
-                                    ? 'border-emerald-400/40 bg-emerald-500/15 text-emerald-200'
-                                    : 'border-white/15 bg-white/5 text-[var(--fg-primary)] hover:border-cyan-400/50'
+                                    ? 'border-[#1F3D2B] bg-[#1F3D2B] text-[#F4EFE6]'
+                                    : 'zv-btn-secondary'
                                 }`}
                               >
                                 <Bookmark className="h-3 w-3" /> {alreadySaved ? 'Saved' : 'Save'}
@@ -1151,10 +1155,10 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 {/* Grammar Assistant */}
                 <div className="lm-card rounded-2xl border p-4 space-y-3">
                   <h3 className="flex items-center gap-2 font-display text-sm font-bold text-[var(--fg-primary)]">
-                    <Sparkles className="h-4 w-4 text-emerald-300" /> Grammar Assistant
+                    <Sparkles className="h-4 w-4 text-[#8B5CF6]" /> Grammar Assistant
                   </h3>
                   {!result.grammar.hasIssues ? (
-                    <p className="text-xs text-emerald-200/90">
+                    <p className="text-xs text-[#1F3D2B] dark:text-[#62AD80]">
                       No obvious grammar or spelling issues detected in the source text.
                       {result.provider === 'gtx' && (
                         <span className="block mt-1 text-[var(--fg-secondary)]">
@@ -1165,21 +1169,21 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                   ) : (
                     <div className="space-y-3">
                       <div className="grid sm:grid-cols-2 gap-2 text-xs">
-                        <div className="rounded-xl border border-rose-400/25 bg-rose-500/10 p-2.5">
-                          <span className="text-[10px] uppercase tracking-wider text-rose-300 font-bold">Original</span>
+                        <div className="rounded-xl border border-[#C85A68]/35 bg-[#C85A68]/10 p-2.5">
+                          <span className="text-[10px] uppercase tracking-wider text-[#8E2430] dark:text-[#FCA5A5] font-bold">Original</span>
                           <p className="mt-1 text-[var(--fg-primary)]">{sourceText}</p>
                         </div>
-                        <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/10 p-2.5">
-                          <span className="text-[10px] uppercase tracking-wider text-emerald-300 font-bold">Corrected</span>
+                        <div className="rounded-xl border border-[#1F3D2B]/35 dark:border-[#62AD80]/35 bg-[#1F3D2B]/12 dark:bg-[#1F3D2B]/30 p-2.5">
+                          <span className="text-[10px] uppercase tracking-wider text-[#1F3D2B] dark:text-[#62AD80] font-bold">Corrected</span>
                           <p className="mt-1 text-[var(--fg-primary)]">{result.grammar.correctedText}</p>
                         </div>
                       </div>
                       <ul className="space-y-1.5 text-xs">
                         {result.grammar.issues.map((issue, idx) => (
-                          <li key={idx} className="rounded-lg bg-black/25 px-3 py-2 border border-white/10">
-                            <span className="text-rose-300 line-through">{issue.original}</span>{' '}
+                          <li key={idx} className="rounded-lg bg-[var(--bg-subcard)] px-3 py-2 border border-[var(--border-editorial)]">
+                            <span className="text-[#8E2430] dark:text-[#FCA5A5] line-through">{issue.original}</span>{' '}
                             <span className="text-[var(--fg-secondary)]">→</span>{' '}
-                            <span className="text-emerald-300 font-semibold">{issue.suggestion}</span>
+                            <span className="text-[#1F3D2B] dark:text-[#62AD80] font-semibold">{issue.suggestion}</span>
                             <p className="text-[11px] text-[var(--fg-secondary)] mt-0.5">{issue.explanation}</p>
                           </li>
                         ))}
@@ -1190,7 +1194,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                           setSourceText(result.grammar.correctedText);
                           flashNotice('Applied grammar correction to input!');
                         }}
-                        className="rounded-xl bg-emerald-500/20 border border-emerald-400/45 px-3 py-1.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/30"
+                        className="zv-btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold"
                       >
                         Apply Correction
                       </button>
@@ -1212,19 +1216,19 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap items-center gap-2 flex-1 min-w-[220px]">
               <div className="relative flex-1 min-w-[180px]">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--fg-secondary)]" />
                 <input
                   type="search"
                   value={historySearch}
                   onChange={(e) => setHistorySearch(e.target.value)}
                   placeholder="Search translation history..."
-                  className="w-full rounded-xl border border-[var(--lm-border)] bg-black/35 py-2 pl-9 pr-3 text-xs text-[var(--fg-primary)] focus:border-cyan-400 focus:outline-none"
+                  className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] py-2 pl-9 pr-3 text-xs text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                 />
               </div>
               <select
                 value={historyLangFilter}
                 onChange={(e) => setHistoryLangFilter(e.target.value)}
-                className="rounded-xl border border-[var(--lm-border)] bg-[#0c121e] px-3 py-2 text-xs text-[var(--fg-primary)]"
+                className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2 text-xs text-[var(--fg-primary)]"
               >
                 <option value="all">All languages</option>
                 {MATRIX_LANGUAGES.filter((l) => l.code !== 'auto').map((l) => (
@@ -1236,8 +1240,8 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 onClick={() => setFavoritesOnly((v) => !v)}
                 className={`inline-flex items-center gap-1 rounded-xl border px-3 py-2 text-xs font-semibold ${
                   favoritesOnly
-                    ? 'border-rose-400 bg-rose-500/20 text-rose-200'
-                    : 'border-[var(--lm-border)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
+                    ? 'border-[#C85A68] bg-[#C85A68]/15 text-[#8E2430] dark:text-[#FCA5A5]'
+                    : 'zv-btn-secondary'
                 }`}
               >
                 <Heart className="h-3.5 w-3.5" /> Favorites
@@ -1247,7 +1251,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
               <button
                 type="button"
                 onClick={clearHistory}
-                className="text-xs text-rose-300 hover:underline"
+                className="text-xs font-semibold text-[#8E2430] dark:text-[#FCA5A5] hover:underline"
               >
                 Clear All
               </button>
@@ -1263,10 +1267,10 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
               {filteredHistory.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-[var(--lm-border)] bg-black/25 p-3.5 space-y-2"
+                  className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-3.5 space-y-2"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--fg-secondary)]">
-                    <span className="font-semibold text-cyan-200">
+                    <span className="font-semibold text-[#1F3D2B] dark:text-[#62AD80]">
                       {MATRIX_LANG_MAP[item.sourceLang]?.name ?? item.sourceLang} →{' '}
                       {MATRIX_LANG_MAP[item.targetLang]?.name ?? item.targetLang}
                     </span>
@@ -1276,7 +1280,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         type="button"
                         aria-label="Toggle favorite"
                         onClick={() => toggleFavorite(item.id)}
-                        className={`p-1 rounded-lg hover:bg-white/10 ${item.favorite ? 'text-rose-400' : 'text-slate-400'}`}
+                        className={`p-1 rounded-lg hover:bg-[var(--bg-card)] ${item.favorite ? 'text-[#C85A68]' : 'text-[var(--fg-secondary)]'}`}
                       >
                         <Heart className="h-3.5 w-3.5" />
                       </button>
@@ -1284,7 +1288,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         type="button"
                         aria-label="Listen"
                         onClick={() => void handleSpeak(item.translatedText, item.targetLang)}
-                        className="p-1 rounded-lg text-cyan-300 hover:bg-white/10"
+                        className="p-1 rounded-lg text-[#1F3D2B] dark:text-[#62AD80] hover:bg-[var(--bg-card)]"
                       >
                         <Volume2 className="h-3.5 w-3.5" />
                       </button>
@@ -1292,7 +1296,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         type="button"
                         aria-label="Delete history item"
                         onClick={() => deleteHistory(item.id)}
-                        className="p-1 rounded-lg text-rose-300 hover:bg-white/10"
+                        className="p-1 rounded-lg text-[#8E2430] dark:text-[#FCA5A5] hover:bg-[var(--bg-card)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1323,7 +1327,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                       setActiveHistoryId(item.id);
                       setSubTab('translator');
                     }}
-                    className="text-[11px] font-semibold text-cyan-300 hover:underline"
+                    className="text-[11px] font-semibold text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
                   >
                     Open in Translator
                   </button>
@@ -1350,11 +1354,11 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 {savedVocab.map((v) => (
                   <div
                     key={v.id}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--lm-border)] bg-black/25 px-3 py-2.5"
+                    className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2.5"
                   >
                     <div className="min-w-0">
                       <p className="text-xs font-semibold text-[var(--fg-primary)] truncate">
-                        {v.word} → <span className="text-cyan-200">{v.translated}</span>
+                        {v.word} → <span className="text-[#1F3D2B] dark:text-[#62AD80]">{v.translated}</span>
                       </p>
                       <p className="text-[10px] text-[var(--fg-secondary)]">
                         {MATRIX_LANG_MAP[v.sourceLang]?.name ?? v.sourceLang} →{' '}
@@ -1367,7 +1371,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         type="button"
                         aria-label={`Listen to ${v.translated}`}
                         onClick={() => void handleSpeak(v.translated, v.targetLang)}
-                        className="rounded-lg p-1.5 text-cyan-300 hover:bg-white/10"
+                        className="rounded-lg p-1.5 text-[#1F3D2B] dark:text-[#62AD80] hover:bg-[var(--bg-card)]"
                       >
                         <Volume2 className="h-3.5 w-3.5" />
                       </button>
@@ -1375,7 +1379,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                         type="button"
                         aria-label="Remove saved word"
                         onClick={() => removeVocabWord(v.id)}
-                        className="rounded-lg p-1.5 text-rose-300 hover:bg-white/10"
+                        className="rounded-lg p-1.5 text-[#8E2430] dark:text-[#FCA5A5] hover:bg-[var(--bg-card)]"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1399,17 +1403,17 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                 {dailyQueue.map((item) => (
                   <div
                     key={item.id}
-                    className="rounded-xl border border-[var(--lm-border)] bg-black/25 p-3 space-y-1.5"
+                    className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-3 space-y-1.5"
                   >
                     <p className="text-xs text-[var(--fg-secondary)]">{item.sourceText}</p>
-                    <p className="text-sm font-semibold text-cyan-200">{item.translatedText}</p>
+                    <p className="text-sm font-semibold text-[#1F3D2B] dark:text-[#62AD80]">{item.translatedText}</p>
                     <div className="flex flex-wrap gap-2 pt-1">
                       <button
                         type="button"
                         onClick={() => void handleSpeak(item.translatedText, item.targetLang)}
-                        className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 px-2.5 py-1 text-[11px] font-semibold text-cyan-200"
+                        className="zv-btn-secondary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold"
                       >
-                        <Volume2 className="h-3 w-3" /> Listen
+                        <Volume2 className="h-3 w-3 text-[#1F3D2B] dark:text-[#62AD80]" /> Listen
                       </button>
                       <button
                         type="button"
@@ -1435,14 +1439,14 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                           setShowPractice(true);
                           setSubTab('translator');
                         }}
-                        className="inline-flex items-center gap-1 rounded-lg bg-emerald-500/20 px-2.5 py-1 text-[11px] font-semibold text-emerald-200"
+                        className="zv-btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold"
                       >
                         <Sparkles className="h-3 w-3" /> Practice
                       </button>
                       <button
                         type="button"
                         onClick={() => toggleDailyPractice(item.id)}
-                        className="text-[11px] text-rose-300 hover:underline ml-auto"
+                        className="text-[11px] text-[#8E2430] dark:text-[#FCA5A5] hover:underline ml-auto"
                       >
                         Remove
                       </button>

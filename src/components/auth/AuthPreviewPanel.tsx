@@ -111,26 +111,21 @@ export const AuthPreviewPanel: React.FC<AuthPreviewPanelProps> = ({
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
       aria-hidden="true"
-      className="relative hidden md:flex flex-col items-center justify-center min-h-[520px] lg:min-h-[620px] rounded-3xl border border-[rgba(83,93,125,0.32)] bg-[#0b1428]/78 p-6 lg:p-10 overflow-hidden select-none shadow-[0_24px_60px_-24px_rgba(0,0,0,0.75)]"
+      className="relative hidden md:flex flex-col items-center justify-center min-h-[520px] lg:min-h-[620px] rounded-2xl border border-[#242424] bg-[#0C0C0C] p-6 lg:p-10 overflow-hidden select-none shadow-2xl"
     >
-      {/* Subtle website-matched ambient radial glows (Emerald + Cyan + Navy — no pink/purple) */}
+      {/* Subtle botanical Forest highlight in top corner (no blurry pink/cyan blobs) */}
       <div
-        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full blur-3xl opacity-35"
-        style={{ background: 'radial-gradient(circle, rgba(97,220,163,0.38), transparent 70%)' }}
+        className="pointer-events-none absolute -top-24 -right-24 h-72 w-72 rounded-full opacity-35"
+        style={{ background: 'radial-gradient(circle, rgba(31,61,43,0.65), transparent 72%)' }}
       />
-      <div
-        className="pointer-events-none absolute -bottom-24 -left-20 h-80 w-80 rounded-full blur-3xl opacity-30"
-        style={{ background: 'radial-gradient(circle, rgba(34,211,238,0.35), transparent 70%)' }}
-      />
-      <div className="topo-dot-grid opacity-25" />
 
       {/* Top Status Row */}
       <div className="relative z-20 mb-6 flex w-full items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-2 rounded-full border border-[#61dca3]/35 bg-[#0f1b31]/90 px-3 py-1 text-[11px] font-semibold text-[#e6ebf2]">
-          <span className="h-2 w-2 rounded-full bg-[#61dca3] animate-pulse" />
+        <span className="inline-flex items-center gap-2 rounded-full border border-[#E8DCC4]/20 bg-[#141414] px-3 py-1 text-[11px] font-semibold text-[#F4EFE6]">
+          <span className="h-2 w-2 rounded-full bg-[#8B5CF6]" />
           Live preview
         </span>
-        <span className="rounded-full border border-[rgba(83,93,125,0.38)] bg-[#0f1b31]/90 px-3 py-1 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#b3b8d4]">
+        <span className="rounded-full border border-[rgba(232,220,196,0.16)] bg-[#141414] px-3 py-1 font-mono-tech text-[10px] uppercase tracking-[0.14em] text-[#B5AC9D]">
           {subMode === 'email-otp'
             ? 'Passwordless OTP'
             : mode === 'signup'
@@ -141,38 +136,38 @@ export const AuthPreviewPanel: React.FC<AuthPreviewPanelProps> = ({
 
       {/* Interactive Stage: Floating Peripheral Cards + Central Profile Card */}
       <div className="relative z-10 flex w-full max-w-lg flex-1 items-center justify-center py-6">
-        {/* Top-Left Floating Card — Language Matrix */}
+        {/* Top-Left Floating Card — Language Matrix (Warm Sand Beige Specimen) */}
         <motion.div
           style={prefersReduced ? undefined : { x: badgeShiftX, y: badgeShiftY }}
           animate={floatAnim(0.2, 6)}
           whileHover={prefersReduced ? undefined : { y: -4, scale: 1.03 }}
-          className="hidden lg:flex absolute -left-2 top-3 z-20 w-48 flex-col gap-1.5 rounded-2xl border border-[rgba(83,93,125,0.4)] bg-[#0f1b31]/95 p-3.5 shadow-xl transition-colors hover:border-[#61dca3]/55"
+          className="hidden lg:flex absolute -left-2 top-3 z-20 w-48 flex-col gap-1.5 rounded-xl border border-[#1F3D2B]/25 bg-[#E8DCC4] p-3.5 shadow-xl"
         >
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#61dca3]">
+            <span className="inline-flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#1F3D2B]">
               <Globe2 className="h-3.5 w-3.5" /> Language Matrix
             </span>
           </div>
-          <p className="text-xs font-semibold text-white">తెలుగు · हिन्दी · ಕನ್ನಡ</p>
-          <p className="text-[10px] text-[#b3b8d4]">20+ languages &amp; HD voice</p>
+          <p className="text-xs font-semibold text-[#0C0C0C]">తెలుగు · हिन्दी · ಕನ್ನಡ</p>
+          <p className="text-[10px] text-[#3C423B]">20+ languages &amp; natural voice</p>
         </motion.div>
 
-        {/* Top-Right Floating Card — Adaptive Planner */}
+        {/* Top-Right Floating Card — Adaptive Planner (Forest Green Specimen) */}
         <motion.div
           style={prefersReduced ? undefined : { x: badgeShiftX, y: badgeShiftY }}
           animate={floatAnim(1.1, 7)}
           whileHover={prefersReduced ? undefined : { y: -4, scale: 1.03 }}
-          className="hidden lg:flex absolute -right-2 top-6 z-20 w-48 flex-col gap-1.5 rounded-2xl border border-[rgba(83,93,125,0.4)] bg-[#0f1b31]/95 p-3.5 shadow-xl transition-colors hover:border-cyan-400/55"
+          className="hidden lg:flex absolute -right-2 top-6 z-20 w-48 flex-col gap-1.5 rounded-xl border border-[#295039] bg-[#1F3D2B] p-3.5 shadow-xl"
         >
-          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+          <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-[#E8DCC4]">
             <span className="inline-flex items-center gap-1.5">
               <CalendarCheck2 className="h-3.5 w-3.5" /> Smart Planner
             </span>
             <span>85%</span>
           </div>
-          <p className="text-xs font-semibold text-white">Daily Focus Goal</p>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
-            <div className="h-full w-[85%] rounded-full bg-gradient-to-r from-[#61dca3] to-cyan-400" />
+          <p className="text-xs font-semibold text-[#F4EFE6]">Daily Focus Goal</p>
+          <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#0C0C0C]/40">
+            <div className="h-full w-[85%] rounded-full bg-[#8B5CF6]" />
           </div>
         </motion.div>
 
@@ -182,59 +177,59 @@ export const AuthPreviewPanel: React.FC<AuthPreviewPanelProps> = ({
           animate={floatAnim(0.6, 5)}
           whileHover={prefersReduced ? undefined : { scale: 1.015 }}
           transition={{ duration: 0.25 }}
-          className="relative z-10 w-full max-w-[330px] rounded-3xl border border-[rgba(122,162,212,0.35)] bg-gradient-to-b from-[#132340]/95 to-[#0b1428]/98 p-6 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.8)]"
+          className="relative z-10 w-full max-w-[330px] rounded-2xl border border-[rgba(232,220,196,0.2)] bg-[#141414] p-6 shadow-[0_24px_64px_-16px_rgba(0,0,0,0.85)]"
         >
           <div className="flex items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#61dca3]/15 border border-[#61dca3]/35 px-2.5 py-0.5 text-[10px] font-semibold text-[#61dca3]">
-              <Sparkles className="h-3 w-3" />
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#1F3D2B] border border-[#E8DCC4]/20 px-2.5 py-0.5 text-[10px] font-semibold text-[#E8DCC4]">
+              <Sparkles className="h-3 w-3 text-[#8B5CF6]" />
               {mode === 'signup' ? 'Profile Draft' : 'Member Card'}
             </span>
-            <span className="text-[10px] font-mono-tech text-[#b3b8d4]">v2.0 Cloud</span>
+            <span className="text-[10px] font-mono-tech text-[#A39A8B]">v2.0 Cloud</span>
           </div>
 
           {/* Live Avatar + Name + Handle */}
           <div className="mt-5 flex items-center gap-3.5">
-            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#61dca3] to-[#22d3ee] text-lg font-display font-bold text-[#070c14] shadow-[0_8px_24px_-6px_rgba(97,220,163,0.6)]">
+            <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#1F3D2B] border border-[#E8DCC4]/25 text-lg font-display font-bold text-[#E8DCC4]">
               {initials}
             </div>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-1.5">
-                <p className="truncate font-display text-base font-bold text-white">
+                <p className="truncate font-display text-base font-semibold text-[#F4EFE6]">
                   {displayName}
                 </p>
-                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#61dca3]" />
+                <CheckCircle2 className="h-4 w-4 shrink-0 text-[#62AD80]" />
               </div>
-              <p className="truncate font-mono-tech text-xs text-cyan-300/90">
+              <p className="truncate font-mono-tech text-xs text-[#E8DCC4]/80">
                 {displayHandle}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#b3b8d4]">
+              <p className="mt-0.5 truncate text-[11px] text-[#A39A8B]">
                 {email.trim() || 'your.email@zenvora.app'}
               </p>
             </div>
           </div>
 
           {/* 3 Live Workspace Metrics */}
-          <div className="mt-5 grid grid-cols-3 gap-2 rounded-2xl border border-[rgba(83,93,125,0.3)] bg-[#070c14]/55 p-3 text-center">
+          <div className="mt-5 grid grid-cols-3 gap-2 rounded-xl border border-[rgba(232,220,196,0.14)] bg-[#0C0C0C] p-3 text-center">
             <div>
-              <p className="font-display text-base font-bold text-white">
+              <p className="font-display text-base font-bold text-[#F4EFE6]">
                 {selectedLangCount}/6
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-[#b3b8d4]">Langs</p>
+              <p className="text-[10px] uppercase tracking-wider text-[#A39A8B]">Langs</p>
             </div>
-            <div className="border-x border-[rgba(83,93,125,0.28)]">
-              <p className="font-display text-base font-bold text-[#61dca3]">4</p>
-              <p className="text-[10px] uppercase tracking-wider text-[#b3b8d4]">Modules</p>
+            <div className="border-x border-[rgba(232,220,196,0.14)]">
+              <p className="font-display text-base font-bold text-[#62AD80]">4</p>
+              <p className="text-[10px] uppercase tracking-wider text-[#A39A8B]">Modules</p>
             </div>
             <div>
-              <p className="font-display text-base font-bold text-cyan-300">∞</p>
-              <p className="text-[10px] uppercase tracking-wider text-[#b3b8d4]">Levels</p>
+              <p className="font-display text-base font-bold text-[#8B5CF6]">∞</p>
+              <p className="text-[10px] uppercase tracking-wider text-[#A39A8B]">Levels</p>
             </div>
           </div>
 
           {/* Live Status Bar */}
-          <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[rgba(83,93,125,0.25)] bg-white/[0.03] px-3 py-2 text-[11px] text-[#b3b8d4]">
-            <span className="inline-flex items-center gap-1.5 text-white font-medium">
-              <ShieldCheck className="h-3.5 w-3.5 text-[#61dca3]" />
+          <div className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-[rgba(232,220,196,0.12)] bg-[#1A1A1A] px-3 py-2 text-[11px] text-[#B5AC9D]">
+            <span className="inline-flex items-center gap-1.5 text-[#F4EFE6] font-medium">
+              <ShieldCheck className="h-3.5 w-3.5 text-[#62AD80]" />
               {mode === 'signup' ? 'Builds live as you type' : 'Session synced via Supabase'}
             </span>
           </div>
@@ -245,14 +240,14 @@ export const AuthPreviewPanel: React.FC<AuthPreviewPanelProps> = ({
           style={prefersReduced ? undefined : { x: badgeShiftX, y: badgeShiftY }}
           animate={floatAnim(1.7, 6)}
           whileHover={prefersReduced ? undefined : { y: -4, scale: 1.03 }}
-          className="hidden lg:flex absolute -left-2 bottom-4 z-20 w-44 items-center gap-2.5 rounded-2xl border border-[rgba(83,93,125,0.4)] bg-[#0f1b31]/95 p-3 shadow-xl transition-colors hover:border-[#61dca3]/55"
+          className="hidden lg:flex absolute -left-2 bottom-4 z-20 w-44 items-center gap-2.5 rounded-xl border border-[rgba(232,220,196,0.18)] bg-[#141414] p-3 shadow-xl transition-colors hover:border-[#8B5CF6]/55"
         >
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-cyan-500/15 text-cyan-300">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#1F3D2B] text-[#E8DCC4]">
             <Camera className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-white">Camera Studio</p>
-            <p className="truncate text-[10px] text-[#b3b8d4]">Crisp A4 PDF Export</p>
+            <p className="truncate text-xs font-semibold text-[#F4EFE6]">Camera Studio</p>
+            <p className="truncate text-[10px] text-[#A39A8B]">Crisp A4 PDF Export</p>
           </div>
         </motion.div>
 
@@ -261,21 +256,21 @@ export const AuthPreviewPanel: React.FC<AuthPreviewPanelProps> = ({
           style={prefersReduced ? undefined : { x: badgeShiftX, y: badgeShiftY }}
           animate={floatAnim(2.2, 6)}
           whileHover={prefersReduced ? undefined : { y: -4, scale: 1.03 }}
-          className="hidden lg:flex absolute -right-2 bottom-3 z-20 w-44 items-center gap-2.5 rounded-2xl border border-[rgba(83,93,125,0.4)] bg-[#0f1b31]/95 p-3 shadow-xl transition-colors hover:border-cyan-400/55"
+          className="hidden lg:flex absolute -right-2 bottom-3 z-20 w-44 items-center gap-2.5 rounded-xl border border-[rgba(232,220,196,0.18)] bg-[#141414] p-3 shadow-xl transition-colors hover:border-[#1F3D2B]"
         >
-          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-[#61dca3]/15 text-[#61dca3]">
+          <div className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#E8DCC4]/12 text-[#E8DCC4]">
             <FolderLock className="h-4 w-4" />
           </div>
           <div className="min-w-0">
-            <p className="truncate text-xs font-semibold text-white">Document Vault</p>
-            <p className="truncate text-[10px] text-[#b3b8d4]">Private Cloud Folders</p>
+            <p className="truncate text-xs font-semibold text-[#F4EFE6]">Document Vault</p>
+            <p className="truncate text-[10px] text-[#A39A8B]">Private Cloud Folders</p>
           </div>
         </motion.div>
       </div>
 
       {/* Bottom Tagline */}
-      <p className="relative z-20 mt-4 text-center text-xs text-[#b3b8d4] max-w-sm">
-        Organise daily goals, learn 20+ languages with HD voices, scan A4 PDFs, and store private files in one workspace.
+      <p className="relative z-20 mt-4 text-center text-xs text-[#A39A8B] max-w-sm">
+        Organise daily goals, learn 20+ languages with natural voices, scan A4 PDFs, and store private files in one workspace.
       </p>
     </div>
   );

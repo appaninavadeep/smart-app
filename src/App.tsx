@@ -72,14 +72,14 @@ class AppErrorBoundary extends Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="grid min-h-dvh place-items-center bg-[#070c14] px-4 text-white">
-          <div className="max-w-md rounded-3xl border border-white/15 bg-[#0f1b31] p-6 text-center space-y-4">
+        <div className="grid min-h-dvh place-items-center bg-[var(--bg-base)] px-4 text-[var(--fg-primary)]">
+          <div className="zv-surface max-w-md rounded-2xl p-6 text-center space-y-4">
             <h1 className="font-display text-xl font-bold">Something went wrong</h1>
-            <p className="text-xs text-slate-300">{this.state.message}</p>
+            <p className="text-xs text-[var(--fg-secondary)]">{this.state.message}</p>
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="rounded-xl bg-[#61dca3] px-5 py-2.5 text-xs font-bold text-[#070c14]"
+              className="zv-btn-primary rounded-lg px-5 py-2.5 text-xs font-semibold"
             >
               Reload App
             </button>
@@ -120,7 +120,7 @@ const RootLandingOrLanguage: React.FC<{ introReady: boolean }> = ({ introReady }
 
   // Keep Landing Page hidden while intro animation plays or when logged in
   if (!authInitialized || !introReady) {
-    return <div className="min-h-dvh bg-[#070c14]" />;
+    return <div className="min-h-dvh bg-[var(--bg-base)]" />;
   }
 
   if (isAuthenticated) {

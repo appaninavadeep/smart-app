@@ -247,7 +247,7 @@ export const FooterNavBar: React.FC<FooterNavBarProps> = ({ items, onItemNavigat
                   onItemNavigate(to);
                 }}
                 style={{ WebkitTapHighlightColor: 'transparent' }}
-                className={`group relative flex flex-1 min-w-0 flex-col items-center justify-end gap-0.5 rounded-2xl px-0.5 py-1.5 min-h-[48px] text-[10px] sm:text-[11px] font-semibold tracking-wide transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 active:scale-95 touch-manipulation ${
+                className={`group relative flex flex-1 min-w-0 flex-col items-center justify-end gap-0.5 rounded-2xl px-0.5 py-1.5 min-h-[48px] text-[10px] sm:text-[11px] font-semibold tracking-wide transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6] active:scale-95 touch-manipulation ${
                   isActive
                     ? 'zv-footer-item-active'
                     : 'zv-footer-item-idle'

@@ -60,38 +60,38 @@ export const LanguagePicker: React.FC<LanguagePickerProps> = ({
   return (
     <div className="space-y-2.5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-[11px] font-medium text-slate-300">
-          <strong className={atLimit ? 'text-amber-300' : 'text-cyan-300'}>
+        <span className="text-[11px] font-medium text-[var(--fg-secondary)]">
+          <strong className={atLimit ? 'text-amber-600 dark:text-amber-300' : 'text-[#8B5CF6]'}>
             {selected.length} / {maxSelected}
           </strong>{' '}
           languages selected (learn up to {maxSelected} together from {SUPPORTED_LANGUAGES.length} Indian languages)
         </span>
-        <div className="flex gap-1.5 text-[11px]">
+        <div className="flex flex-wrap gap-1.5 text-[11px]">
           <button
             type="button"
             onClick={() => onChange((['en', 'hi', 'kn', 'ml', 'ta', 'te'] as LanguageCode[]).slice(0, maxSelected))}
-            className="rounded-lg bg-white/5 border border-white/10 px-2 py-0.5 text-cyan-300 hover:bg-white/10"
+            className="rounded-lg bg-[var(--bg-card)] border border-[var(--border-editorial)] px-2 py-0.5 font-medium text-[#1F3D2B] dark:text-[#62AD80] hover:border-[#1F3D2B]"
           >
             Popular 6
           </button>
           <button
             type="button"
             onClick={() => onChange((['en', 'kn', 'ml', 'ta', 'te'] as LanguageCode[]).slice(0, maxSelected))}
-            className="rounded-lg bg-white/5 border border-white/10 px-2 py-0.5 text-purple-300 hover:bg-white/10"
+            className="rounded-lg bg-[var(--bg-card)] border border-[var(--border-editorial)] px-2 py-0.5 font-medium text-[#8B5CF6] hover:border-[#8B5CF6]"
           >
             South 5
           </button>
           <button
             type="button"
             onClick={() => onChange((['en', 'hi', 'bn', 'mr', 'gu', 'pa'] as LanguageCode[]).slice(0, maxSelected))}
-            className="rounded-lg bg-white/5 border border-white/10 px-2 py-0.5 text-amber-300 hover:bg-white/10"
+            className="rounded-lg bg-[var(--bg-card)] border border-[var(--border-editorial)] px-2 py-0.5 font-medium text-[var(--fg-primary)] hover:border-[#1F3D2B]"
           >
             North/West 6
           </button>
           <button
             type="button"
             onClick={() => onChange(['en', 'hi', 'kn', 'ml'])}
-            className="rounded-lg bg-white/5 border border-white/10 px-2 py-0.5 text-slate-300 hover:bg-white/10"
+            className="rounded-lg bg-[var(--bg-card)] border border-[var(--border-editorial)] px-2 py-0.5 font-medium text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
           >
             Reset 4
           </button>
@@ -99,20 +99,20 @@ export const LanguagePicker: React.FC<LanguagePickerProps> = ({
       </div>
 
       {atLimit && (
-        <div className="flex items-center gap-2 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-200">
+        <div className="flex items-center gap-2 rounded-xl border border-amber-600/35 bg-amber-500/10 px-3 py-1.5 text-[11px] text-amber-800 dark:text-amber-200">
           <Info className="h-3.5 w-3.5 shrink-0" />
           <span>Maximum of {maxSelected} languages selected. Unselect one to swap in another language.</span>
         </div>
       )}
 
       <div className="relative">
-        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+        <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[var(--fg-secondary)]" />
         <input
           type="search"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
           placeholder="Search 23 Indian languages (Tamil, Telugu, Urdu, Santali, Meitei...)"
-          className="w-full rounded-xl border border-white/15 bg-slate-950/60 py-1.5 pl-9 pr-3 text-xs text-white placeholder:text-slate-500 focus:border-cyan-400 focus:outline-none"
+          className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-1.5 pl-9 pr-3 text-xs text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
         />
       </div>
 
@@ -124,8 +124,8 @@ export const LanguagePicker: React.FC<LanguagePickerProps> = ({
             onClick={() => setRegion(r)}
             className={`rounded-full px-2.5 py-0.5 text-[10px] font-medium border transition ${
               region === r
-                ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                : 'border-white/10 bg-white/5 text-slate-400 hover:text-slate-200'
+                ? 'border-[#1F3D2B] bg-[#1F3D2B] text-[#F4EFE6]'
+                : 'border-[var(--border-editorial)] bg-[var(--bg-card)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
             }`}
           >
             {r}
@@ -150,20 +150,19 @@ export const LanguagePicker: React.FC<LanguagePickerProps> = ({
               aria-pressed={active}
               className={`rounded-xl border px-2.5 py-2 text-left transition ${
                 active
-                  ? 'border-cyan-400/60 bg-cyan-500/15 text-white'
+                  ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6]'
                   : disabled
-                  ? 'border-white/5 bg-white/[0.015] text-slate-600 cursor-not-allowed opacity-55'
-                  : 'border-white/10 bg-white/[0.03] text-slate-400 hover:text-slate-200 hover:bg-white/10'
+                  ? 'border-[var(--border-editorial)] bg-[var(--bg-card)]/40 text-[var(--fg-placeholder)] cursor-not-allowed opacity-55'
+                  : 'border-[var(--border-editorial)] bg-[var(--bg-card)] text-[var(--fg-secondary)] hover:border-[#1F3D2B] hover:text-[var(--fg-primary)]'
               }`}
             >
               <div className="flex items-center justify-between gap-1">
                 <span className="text-[11px] font-semibold truncate">{lang.name}</span>
-                {active && <Check className="h-3 w-3 shrink-0 text-cyan-300" />}
+                {active && <Check className="h-3 w-3 shrink-0 text-[#8B5CF6]" />}
               </div>
               <span
                 dir={lang.dir ?? 'ltr'}
-                className="block text-xs opacity-90 truncate mt-0.5"
-                style={{ color: active ? lang.accent : undefined }}
+                className={`block text-xs truncate mt-0.5 ${active ? 'text-[#E8DCC4]' : 'opacity-90'}`}
               >
                 {lang.nativeName}
               </span>

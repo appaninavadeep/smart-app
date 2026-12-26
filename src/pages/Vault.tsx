@@ -160,14 +160,14 @@ export const Vault: React.FC = () => {
         )}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <p className="font-mono-tech text-[11px] tracking-[0.22em] text-emerald-300">
+            <p className="font-mono-tech text-[11px] tracking-[0.22em] text-[#1F3D2B] dark:text-[#62AD80]">
               ENCRYPTED DOCUMENT VAULT
             </p>
-            <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-white">
+            <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[var(--fg-primary)]">
               Private Cloud Vault
             </h1>
-            <p className="mt-1 text-sm text-slate-400 flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-400" />
+            <p className="mt-1 text-sm text-[var(--fg-secondary)] flex items-center gap-1.5">
+              <ShieldCheck className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" />
               {user?.auth_mode === 'supabase'
                 ? 'Protected by Supabase private bucket RLS & signed URLs'
                 : 'Stored privately in local IndexedDB (add Supabase keys for cloud sync)'}
@@ -184,14 +184,14 @@ export const Vault: React.FC = () => {
             />
             <Link
               to="/scanner"
-              className="glass-panel inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium text-cyan-200 hover:border-cyan-400/50"
+              className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium"
             >
-              <Camera className="h-4 w-4" /> Scan New
+              <Camera className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" /> Scan New
             </Link>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-2.5 text-xs font-semibold text-slate-950"
+              className="zv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
             >
               <Upload className="h-4 w-4" /> Upload File
             </button>
@@ -199,7 +199,7 @@ export const Vault: React.FC = () => {
         </div>
 
         {toast && (
-          <div className="glass-panel-strong rounded-xl border border-emerald-400/40 px-4 py-2.5 text-xs text-emerald-200">
+          <div className="glass-panel-strong rounded-xl border border-[#8B5CF6]/45 px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)]">
             {toast}
           </div>
         )}
@@ -240,11 +240,11 @@ export const Vault: React.FC = () => {
                     value={newFolderName}
                     onChange={(e) => setNewFolderName(e.target.value)}
                     placeholder="Folder name"
-                    className="flex-1 min-w-0 rounded-lg border border-slate-900/15 dark:border-white/15 bg-white/80 dark:bg-slate-950/70 px-2.5 py-1.5 text-xs text-slate-900 dark:text-white"
+                    className="flex-1 min-w-0 rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
                   />
                   <button
                     type="submit"
-                    className="rounded-lg bg-cyan-500 px-2.5 py-1.5 text-xs font-semibold text-slate-950"
+                    className="zv-btn-primary rounded-lg px-2.5 py-1.5 text-xs font-semibold"
                   >
                     Add
                   </button>
@@ -291,21 +291,21 @@ export const Vault: React.FC = () => {
           {/* Documents Grid */}
           <div className="space-y-4">
             <div className="relative">
-              <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
               <input
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search vault documents by title..."
-                className="glass-panel w-full rounded-2xl py-3 pl-11 pr-4 text-sm text-white placeholder:text-slate-500 focus:border-emerald-400 focus:outline-none"
+                className="glass-panel w-full rounded-2xl py-3 pl-11 pr-4 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
               />
             </div>
 
             {filteredDocs.length === 0 ? (
               <div className="glass-panel rounded-3xl p-12 text-center space-y-3">
-                <FileText className="mx-auto h-10 w-10 text-emerald-400/60" />
-                <h2 className="font-display text-lg font-semibold text-white">No documents here yet</h2>
-                <p className="text-xs text-slate-400 max-w-sm mx-auto">
+                <FileText className="mx-auto h-10 w-10 text-[#1F3D2B]/60 dark:text-[#62AD80]/70" />
+                <h2 className="font-display text-lg font-semibold text-[var(--fg-primary)]">No documents here yet</h2>
+                <p className="text-xs text-[var(--fg-secondary)] max-w-sm mx-auto">
                   Scan a multi-page PDF with your camera or upload existing PDFs and images to store them safely.
                 </p>
               </div>
@@ -316,31 +316,31 @@ export const Vault: React.FC = () => {
                   return (
                     <div
                       key={doc.id}
-                      className="glass-panel-strong rounded-2xl p-4 flex flex-col gap-3 hover:border-emerald-400/45 transition"
+                      className="glass-panel-strong rounded-2xl p-4 flex flex-col gap-3 hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6]/50 transition"
                     >
                       <div className="flex items-start gap-3">
-                        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-500/15 text-emerald-300">
+                        <div className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#1F3D2B]/12 dark:bg-[#1F3D2B]/45 text-[#1F3D2B] dark:text-[#E8DCC4]">
                           <FileText className="h-5 w-5" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <h3 className="font-display text-sm font-bold text-white truncate">
+                          <h3 className="font-display text-sm font-bold text-[var(--fg-primary)] truncate">
                             {doc.title}
                           </h3>
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[11px] text-[var(--fg-secondary)]">
                             {folderName} · {doc.page_count}p · {formatBytes(doc.file_size_bytes)}
                           </p>
-                          <p className="font-mono-tech text-[10px] text-emerald-300/80 uppercase mt-0.5">
+                          <p className="font-mono-tech text-[10px] text-[#8B5CF6] uppercase mt-0.5">
                             {doc.source === 'scanner' ? 'Scanned PDF' : 'Uploaded'}
                           </p>
                         </div>
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-white/10">
+                      <div className="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border-editorial)]">
                         <select
                           aria-label="Move folder"
                           value={doc.folder_id ?? ''}
                           onChange={(e) => moveDocument(doc.id, e.target.value || null)}
-                          className="max-w-[130px] rounded-lg border border-white/10 bg-slate-950/70 px-2 py-1 text-[11px] text-slate-300"
+                          className="max-w-[130px] rounded-lg border border-[var(--border-editorial)] px-2 py-1 text-[11px] text-[var(--fg-body)]"
                         >
                           {folders.map((f) => (
                             <option key={f.id} value={f.id}>
@@ -353,7 +353,7 @@ export const Vault: React.FC = () => {
                             type="button"
                             title="Preview"
                             onClick={() => handlePreview(doc)}
-                            className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-cyan-300"
+                            className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-[#1F3D2B]/10 hover:text-[#1F3D2B] dark:hover:text-[#E8DCC4]"
                           >
                             <Eye className="h-4 w-4" />
                           </button>
@@ -364,7 +364,7 @@ export const Vault: React.FC = () => {
                               setRenameTarget(doc);
                               setRenameVal(doc.title);
                             }}
-                            className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-white"
+                            className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-[#1F3D2B]/10 hover:text-[var(--fg-primary)]"
                           >
                             <Edit2 className="h-4 w-4" />
                           </button>
@@ -372,7 +372,7 @@ export const Vault: React.FC = () => {
                             type="button"
                             title="Download"
                             onClick={() => handleDownload(doc)}
-                            className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10 hover:text-emerald-300"
+                            className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-[#1F3D2B]/10 hover:text-[#1F3D2B] dark:hover:text-[#62AD80]"
                           >
                             <Download className="h-4 w-4" />
                           </button>
@@ -380,7 +380,7 @@ export const Vault: React.FC = () => {
                             type="button"
                             title="Delete"
                             onClick={() => setDeleteTarget(doc)}
-                            className="rounded-lg p-1.5 text-slate-300 hover:bg-rose-500/20 hover:text-rose-300"
+                            className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-rose-500/20 hover:text-rose-500"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
@@ -399,8 +399,8 @@ export const Vault: React.FC = () => {
       {previewDoc && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/80 backdrop-blur-sm p-4">
           <div className="glass-panel-strong w-full max-w-4xl h-[86dvh] flex flex-col rounded-3xl overflow-hidden">
-            <div className="flex items-center justify-between border-b border-white/10 px-5 py-3">
-              <h2 className="font-display text-sm font-bold text-white truncate">
+            <div className="flex items-center justify-between border-b border-[var(--border-editorial)] px-5 py-3">
+              <h2 className="font-display text-sm font-bold text-[var(--fg-primary)] truncate">
                 {previewDoc.doc.title}
               </h2>
               <button
@@ -410,12 +410,12 @@ export const Vault: React.FC = () => {
                   if (previewDoc.url.startsWith('blob:')) URL.revokeObjectURL(previewDoc.url);
                   setPreviewDoc(null);
                 }}
-                className="rounded-lg p-1.5 text-slate-300 hover:bg-white/10"
+                className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-[var(--bg-subcard)] hover:text-[var(--fg-primary)]"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <div className="flex-1 bg-slate-950 overflow-auto grid place-items-center p-2">
+            <div className="flex-1 bg-[#0C0C0C] text-[#F4EFE6] overflow-auto grid place-items-center p-2">
               {previewDoc.doc.mime_type.includes('pdf') ? (
                 <iframe src={previewDoc.url} title={previewDoc.doc.title} className="h-full w-full rounded-xl" />
               ) : (
@@ -430,18 +430,18 @@ export const Vault: React.FC = () => {
       {renameTarget && (
         <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 backdrop-blur-sm p-4">
           <div className="glass-panel-strong w-full max-w-sm rounded-3xl p-6 space-y-4">
-            <h2 className="font-display text-lg font-bold text-white">Rename Document</h2>
+            <h2 className="font-display text-lg font-bold text-[var(--fg-primary)]">Rename Document</h2>
             <input
               type="text"
               value={renameVal}
               onChange={(e) => setRenameVal(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3 py-2 text-sm text-white"
+              className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2 text-sm text-[var(--fg-primary)]"
             />
             <div className="flex justify-end gap-2">
               <button
                 type="button"
                 onClick={() => setRenameTarget(null)}
-                className="rounded-xl border border-white/15 px-4 py-2 text-xs text-slate-200"
+                className="zv-btn-secondary rounded-xl px-4 py-2 text-xs font-medium"
               >
                 Cancel
               </button>
@@ -452,7 +452,7 @@ export const Vault: React.FC = () => {
                   setRenameTarget(null);
                   showToast('Document renamed.');
                 }}
-                className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950"
+                className="zv-btn-primary rounded-xl px-4 py-2 text-xs font-semibold"
               >
                 Save
               </button>

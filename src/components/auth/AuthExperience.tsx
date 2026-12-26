@@ -19,8 +19,10 @@ import {
   KeyRound,
   Lock,
   Mail,
+  Moon,
   ShieldCheck,
   Sparkles,
+  Sun,
   User,
 } from 'lucide-react';
 import { FullscreenMenu } from '@/components/navigation/FullscreenMenu';
@@ -28,7 +30,6 @@ import { useAppStore } from '@/stores/useAppStore';
 import { useStatusStore } from '@/stores/useStatusStore';
 import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { extractOAuthErrorFromUrl, isSupabaseConfigured } from '@/services/supabase';
-import { SoapBubbleButton, SoapBubbleSurface } from '@/components/soap-bubble';
 import { LanguagePicker } from '@/components/common/LanguagePicker';
 import { requestBrowserNotificationPermission } from '@/utils/notifications';
 import { type LanguageCode } from '@/types';
@@ -84,6 +85,13 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
   const navigate = useNavigate();
   const location = useLocation();
   const user = useAppStore((s) => s.user);
+  const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
+  const resolvedLight =
+    theme === 'light' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: light)').matches);
   const authInitialized = useAppStore((s) => s.authInitialized);
   const loginUser = useAppStore((s) => s.loginUser);
   const registerUser = useAppStore((s) => s.registerUser);
@@ -354,21 +362,21 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       : registerForm.watch('email') ?? '';
 
   return (
-    <div className="relative min-h-dvh w-full bg-[#070c14]/72 overflow-x-clip flex flex-col">
-      {/* Persistent Top Navigation Bar on Login / Sign Up */}
-      <header className="sticky top-0 z-30 border-b border-[rgba(83,93,125,0.28)] bg-[#070c14]/88 backdrop-blur-md pt-safe">
+    <div className="relative min-h-dvh w-full bg-[var(--bg-base)]/88 text-[var(--fg-primary)] overflow-x-clip flex flex-col">
+      {/* Persistent Top Editorial Navigation Bar on Login / Sign Up */}
+      <header className="sticky top-0 z-30 border-b border-[var(--border-editorial)] bg-[var(--bg-base)]/95 backdrop-blur-md pt-safe">
         <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
           <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px]">
             <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-md" />
-            <span className="font-display text-xs sm:text-sm font-bold tracking-[0.14em] text-white">
-              ZEN<span className="text-[#61dca3]">VORA</span>
+            <span className="font-display text-xs sm:text-sm font-semibold tracking-[0.14em] text-[var(--fg-primary)]">
+              ZEN<span className="text-[#1F3D2B] dark:text-[#E8DCC4]">VORA</span>
             </span>
           </Link>
 
           <nav aria-label="Authentication navigation" className="hidden md:flex items-center gap-1.5">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-[#b3b8d4] transition hover:bg-white/[0.06] hover:text-white"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-[var(--fg-secondary)] transition hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--fg-primary)]"
             >
               <Home className="h-3.5 w-3.5" /> Home
             </Link>
@@ -382,7 +390,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                 key={to}
                 type="button"
                 onClick={() => openModuleRoute(to)}
-                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-[#b3b8d4] transition hover:bg-white/[0.06] hover:text-white"
+                className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-[var(--fg-secondary)] transition hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--fg-primary)]"
               >
                 <Icon className="h-3.5 w-3.5" /> {label}
               </button>
@@ -392,8 +400,16 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
+              onClick={() => setTheme(resolvedLight ? 'dark' : 'light')}
+              aria-label={resolvedLight ? 'Switch to Obsidian Dark theme' : 'Switch to Sand Beige Light theme'}
+              className="slh-mobile-target inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-card)] text-[var(--fg-secondary)] transition hover:border-[#1F3D2B] hover:text-[var(--fg-primary)] touch-manipulation"
+            >
+              {resolvedLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
+            </button>
+            <button
+              type="button"
               onClick={() => switchMode(authMode === 'login' ? 'signup' : 'login')}
-              className="slh-mobile-target inline-flex items-center rounded-lg border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/75 px-3 sm:px-3.5 py-2 text-xs font-semibold text-white transition hover:border-[#61dca3]/60 hover:text-[#61dca3] touch-manipulation"
+              className="slh-mobile-target inline-flex items-center rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-card)] px-3 sm:px-3.5 py-2 text-xs font-semibold text-[var(--fg-primary)] transition hover:border-[#1F3D2B] hover:bg-[#1F3D2B] hover:text-[#F4EFE6] touch-manipulation"
             >
               {authMode === 'login' ? 'Sign up' : 'Log in'}
             </button>
@@ -411,19 +427,19 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
           transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
           className="flex flex-col justify-center"
         >
-          <SoapBubbleSurface radius={24} className="w-full p-5 sm:p-8 shadow-2xl">
-            <div className="relative z-20">
+          <div className="zv-surface w-full rounded-2xl p-5 sm:p-8 shadow-xl">
+            <div>
               {/* Top Brand Row */}
               <div className="flex items-center justify-between gap-2">
                 <Link to="/" className="inline-flex items-center gap-2.5 min-h-[36px]">
                   <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-md" />
-                  <span className="font-display text-sm sm:text-base font-bold tracking-[0.12em] text-white">
-                    ZEN<span className="text-[#61dca3]">VORA</span>
+                  <span className="font-display text-sm sm:text-base font-semibold tracking-[0.12em] text-[var(--fg-primary)]">
+                    ZEN<span className="text-[#1F3D2B] dark:text-[#E8DCC4]">VORA</span>
                   </span>
                 </Link>
                 <Link
                   to="/"
-                  className="inline-flex items-center gap-1 text-xs font-medium text-[#b3b8d4] hover:text-white transition"
+                  className="inline-flex items-center gap-1 text-xs font-medium text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] transition"
                 >
                   <ArrowLeft className="h-3.5 w-3.5" /> Home
                 </Link>
@@ -431,10 +447,10 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
 
               {/* Heading */}
               <div className="mt-5">
-                <h1 className="font-display text-2xl sm:text-[26px] font-bold text-white">
+                <h1 className="font-display text-2xl sm:text-[26px] font-bold text-[var(--fg-primary)]">
                   {authMode === 'login' ? 'Welcome back' : 'Create your account'}
                 </h1>
-                <p className="mt-1 text-xs sm:text-sm text-[#b3b8d4]">
+                <p className="mt-1 text-xs sm:text-sm text-[var(--fg-secondary)]">
                   {authMode === 'login'
                     ? 'Sign in with Email Password, Email OTP, or Google.'
                     : 'Set up your profile, Indian languages, and daily goals.'}
@@ -445,7 +461,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
               <div
                 role="tablist"
                 aria-label="Authentication mode"
-                className="mt-5 grid grid-cols-2 rounded-xl border border-[rgba(83,93,125,0.35)] bg-[#070c14]/70 p-1"
+                className="mt-5 grid grid-cols-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-1"
               >
                 {(['login', 'signup'] as const).map((tabKey) => {
                   const active = authMode === tabKey;
@@ -457,14 +473,14 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                       aria-selected={active}
                       onClick={() => switchMode(tabKey)}
                       className={`slh-mobile-target relative rounded-lg py-2 text-xs font-semibold transition-colors ${
-                        active ? 'text-[#070c14]' : 'text-[#b3b8d4] hover:text-white'
+                        active ? 'text-[#F4EFE6]' : 'text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="auth-tab-indicator"
                           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-lg bg-gradient-to-r from-[#61dca3] to-[#22d3ee]"
+                          className="absolute inset-0 rounded-lg bg-[#1F3D2B] shadow-[inset_0_-2px_0_#8B5CF6]"
                         />
                       )}
                       <span className="relative z-10">
@@ -476,33 +492,34 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
               </div>
 
               {/* Google OAuth Button */}
-              <SoapBubbleButton
+              <button
+                type="button"
                 disabled={googleLoading}
                 onClick={handleGoogleAuth}
-                className="mt-4 w-full h-11 text-xs font-semibold text-white"
+                className="zv-btn-secondary mt-4 w-full h-11 rounded-xl text-xs font-semibold flex items-center justify-center gap-2.5 disabled:opacity-60"
               >
-                <span className="inline-flex items-center justify-center gap-2.5">
-                  {googleLoading ? (
-                    <UniversalStatusAnimation variant="button" messages={['Connecting...']} />
-                  ) : (
-                    <AuthGoogleIcon />
-                  )}
+                {googleLoading ? (
+                  <UniversalStatusAnimation variant="button" messages={['Connecting...']} />
+                ) : (
+                  <AuthGoogleIcon />
+                )}
+                <span>
                   {googleLoading
                     ? 'Connecting to Google...'
                     : authMode === 'login'
                     ? 'Continue with Google'
                     : 'Sign up with Google'}
                 </span>
-              </SoapBubbleButton>
+              </button>
 
-              <div className="my-4 flex items-center gap-3 text-[10px] uppercase tracking-[0.14em] text-[#b3b8d4]/75">
-                <div className="h-px flex-1 bg-[rgba(83,93,125,0.35)]" />
+              <div className="my-4 flex items-center gap-3 text-[10px] uppercase tracking-[0.14em] text-[var(--fg-secondary)]">
+                <div className="h-px flex-1 bg-[var(--border-editorial)]" />
                 <span>or use email</span>
-                <div className="h-px flex-1 bg-[rgba(83,93,125,0.35)]" />
+                <div className="h-px flex-1 bg-[var(--border-editorial)]" />
               </div>
 
               {/* Password vs Email OTP Sub-Mode Toggle */}
-              <div className="grid grid-cols-2 gap-1 rounded-xl border border-[rgba(83,93,125,0.32)] bg-[#070c14]/55 p-1">
+              <div className="grid grid-cols-2 gap-1 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-1">
                 <button
                   type="button"
                   onClick={() => {
@@ -512,8 +529,8 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                   }}
                   className={`slh-mobile-target flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
                     subMode === 'email'
-                      ? 'bg-[#162848] text-white border border-[rgba(122,162,212,0.4)]'
-                      : 'text-[#b3b8d4] hover:text-white'
+                      ? 'bg-[var(--bg-card)] text-[var(--fg-primary)] border border-[var(--border-editorial)] shadow-xs'
+                      : 'text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
                   }`}
                 >
                   <Mail className="h-3.5 w-3.5" /> Password
@@ -527,8 +544,8 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                   }}
                   className={`slh-mobile-target flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
                     subMode === 'email-otp'
-                      ? 'bg-[#162848] text-white border border-[rgba(122,162,212,0.4)]'
-                      : 'text-[#b3b8d4] hover:text-white'
+                      ? 'bg-[var(--bg-card)] text-[var(--fg-primary)] border border-[var(--border-editorial)] shadow-xs'
+                      : 'text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
                   }`}
                 >
                   <KeyRound className="h-3.5 w-3.5" /> Email OTP
@@ -536,7 +553,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
               </div>
 
               {!isSupabaseConfigured && (
-                <div className="mt-3.5 rounded-xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-200">
+                <div className="mt-3.5 rounded-xl border border-amber-600/35 bg-amber-500/10 px-3.5 py-2.5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-200">
                   <strong>Local Mode Active:</strong> Configure Supabase in <code>.env</code> for cloud sync, Google &amp; Email OTP.
                 </div>
               )}
@@ -545,9 +562,9 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                 <div
                   role="status"
                   aria-live="polite"
-                  className="mt-3.5 flex items-start gap-2 rounded-xl border border-[#61dca3]/40 bg-[#61dca3]/12 px-3.5 py-2.5 text-xs text-emerald-100"
+                  className="mt-3.5 flex items-start gap-2 rounded-xl border border-[#1F3D2B]/40 bg-[#1F3D2B]/15 px-3.5 py-2.5 text-xs text-[#1F3D2B] dark:text-[#E8DCC4]"
                 >
-                  <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#61dca3]" />
+                  <ShieldCheck className="h-4 w-4 shrink-0 mt-0.5 text-[#1F3D2B] dark:text-[#62AD80]" />
                   <span>{infoMsg}</span>
                 </div>
               )}
@@ -556,9 +573,9 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                 <div
                   role="alert"
                   aria-live="assertive"
-                  className="mt-3.5 flex items-start gap-2 rounded-xl border border-rose-500/45 bg-rose-500/15 px-3.5 py-2.5 text-xs text-rose-100"
+                  className="mt-3.5 flex items-start gap-2 rounded-xl border border-rose-500/45 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-700 dark:text-rose-200"
                 >
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-500 dark:text-rose-400" />
                   <span>{authError}</span>
                 </div>
               )}
@@ -578,11 +595,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                     >
                       {authMode === 'signup' && (
                         <div>
-                          <label htmlFor="otp-auth-name" className="block text-xs font-medium text-[#b3b8d4] mb-1.5">
+                          <label htmlFor="otp-auth-name" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1.5">
                             Full name
                           </label>
                           <div className="relative">
-                            <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b3b8d4]/75" />
+                            <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
                             <input
                               id="otp-auth-name"
                               name="fullName"
@@ -592,18 +609,18 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                               value={otpName}
                               onChange={(e) => setOtpName(e.target.value)}
                               placeholder="Aarav Nair"
-                              className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-[#b3b8d4]/50 focus:border-[#61dca3] focus:outline-none"
+                              className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 pl-10 pr-3.5 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                             />
                           </div>
                         </div>
                       )}
 
                       <div>
-                        <label htmlFor="otp-auth-email" className="block text-xs font-medium text-[#b3b8d4] mb-1.5">
+                        <label htmlFor="otp-auth-email" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1.5">
                           Email address
                         </label>
                         <div className="relative">
-                          <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b3b8d4]/75" />
+                          <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
                           <input
                             id="otp-auth-email"
                             name="email"
@@ -616,14 +633,14 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                             value={otpEmail}
                             onChange={(e) => setOtpEmail(e.target.value)}
                             placeholder="you@example.com"
-                            className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-[#b3b8d4]/50 focus:border-[#61dca3] focus:outline-none"
+                            className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 pl-10 pr-3.5 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                           />
                         </div>
                       </div>
 
                       {authMode === 'signup' && (
-                        <div className="rounded-2xl border border-[rgba(83,93,125,0.3)] bg-[#070c14]/45 p-3">
-                          <span className="block text-xs font-semibold text-white mb-2">
+                        <div className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-3">
+                          <span className="block text-xs font-semibold text-[var(--fg-primary)] mb-2">
                             Preferred Indian Languages (max 6)
                           </span>
                           <LanguagePicker selected={selectedLangs} onChange={setSelectedLangs} compact />
@@ -633,7 +650,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                       <button
                         type="submit"
                         disabled={otpLoading}
-                        className="slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-3 text-xs sm:text-sm font-bold text-[#070c14] shadow-[0_10px_28px_-10px_rgba(97,220,163,0.75)] transition hover:brightness-110 disabled:opacity-60"
+                        className="zv-btn-primary slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl py-3 text-xs sm:text-sm font-semibold disabled:opacity-60"
                       >
                         {otpLoading && <UniversalStatusAnimation variant="button" messages={['Sending...']} />}
                         {otpLoading ? 'Sending Email OTP...' : 'Send Email OTP'}
@@ -650,7 +667,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                       className="mt-4 space-y-3.5"
                     >
                       <div>
-                        <label htmlFor="otp-auth-code" className="block text-xs font-medium text-[#b3b8d4] mb-1.5">
+                        <label htmlFor="otp-auth-code" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1.5">
                           Enter verification code sent to {otpEmail}
                         </label>
                         <input
@@ -664,13 +681,13 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                           value={otpCode}
                           onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, ''))}
                           placeholder="123456"
-                          className="w-full rounded-xl border border-[rgba(83,93,125,0.45)] bg-[#070c14]/75 px-3.5 py-3 text-center font-mono-tech text-lg tracking-[0.35em] text-white focus:border-[#61dca3] focus:outline-none"
+                          className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] px-3.5 py-3 text-center font-mono-tech text-lg tracking-[0.35em] text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                         />
                       </div>
                       <button
                         type="submit"
                         disabled={otpLoading}
-                        className="slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-3 text-xs sm:text-sm font-bold text-[#070c14] disabled:opacity-60"
+                        className="zv-btn-primary slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl py-3 text-xs sm:text-sm font-semibold disabled:opacity-60"
                       >
                         {otpLoading && <UniversalStatusAnimation variant="button" messages={['Verifying...']} />}
                         {otpLoading ? 'Verifying...' : authMode === 'login' ? 'Verify & Sign In' : 'Verify & Create Account'}
@@ -680,7 +697,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                           type="button"
                           disabled={otpLoading}
                           onClick={() => void handleSendOtp()}
-                          className="text-cyan-300 hover:underline disabled:opacity-50"
+                          className="text-[#1F3D2B] dark:text-[#8B5CF6] font-medium hover:underline disabled:opacity-50"
                         >
                           Resend code
                         </button>
@@ -692,7 +709,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                             setAuthError(null);
                             setInfoMsg(null);
                           }}
-                          className="text-[#b3b8d4] hover:text-white"
+                          className="text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
                         >
                           Change email address
                         </button>
@@ -711,11 +728,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                     noValidate
                   >
                     <div>
-                      <label htmlFor="login-email" className="block text-xs font-medium text-[#b3b8d4] mb-1.5">
+                      <label htmlFor="login-email" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1.5">
                         Email address
                       </label>
                       <div className="relative">
-                        <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b3b8d4]/75" />
+                        <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
                         <input
                           id="login-email"
                           type="email"
@@ -726,20 +743,20 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                           placeholder="you@example.com"
                           aria-invalid={Boolean(loginForm.formState.errors.email)}
                           {...loginForm.register('email')}
-                          className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 pl-10 pr-3.5 text-sm text-white placeholder:text-[#b3b8d4]/50 focus:border-[#61dca3] focus:outline-none"
+                          className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 pl-10 pr-3.5 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                         />
                       </div>
                       {loginForm.formState.errors.email && (
-                        <p className="mt-1 text-xs text-rose-400">{loginForm.formState.errors.email.message}</p>
+                        <p className="mt-1 text-xs text-rose-500">{loginForm.formState.errors.email.message}</p>
                       )}
                     </div>
 
                     <div>
-                      <label htmlFor="login-password" className="block text-xs font-medium text-[#b3b8d4] mb-1.5">
+                      <label htmlFor="login-password" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1.5">
                         Password
                       </label>
                       <div className="relative">
-                        <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b3b8d4]/75" />
+                        <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
                         <input
                           id="login-password"
                           type={showPwd ? 'text' : 'password'}
@@ -747,34 +764,34 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                           placeholder="••••••••"
                           aria-invalid={Boolean(loginForm.formState.errors.password)}
                           {...loginForm.register('password')}
-                          className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 pl-10 pr-11 text-sm text-white placeholder:text-[#b3b8d4]/50 focus:border-[#61dca3] focus:outline-none"
+                          className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 pl-10 pr-11 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                         />
                         <button
                           type="button"
                           onClick={() => setShowPwd((v) => !v)}
                           aria-pressed={showPwd}
                           aria-label={showPwd ? 'Hide password' : 'Show password'}
-                          className="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-[#b3b8d4] hover:text-white"
+                          className="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
                         >
                           {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                         </button>
                       </div>
                       {loginForm.formState.errors.password && (
-                        <p className="mt-1 text-xs text-rose-400">{loginForm.formState.errors.password.message}</p>
+                        <p className="mt-1 text-xs text-rose-500">{loginForm.formState.errors.password.message}</p>
                       )}
                     </div>
 
                     <div className="flex items-center justify-between gap-2 text-xs">
-                      <label className="inline-flex items-center gap-2 cursor-pointer text-[#b3b8d4] hover:text-white">
+                      <label className="inline-flex items-center gap-2 cursor-pointer text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]">
                         <input
                           type="checkbox"
                           checked={rememberMe}
                           onChange={(e) => setRememberMe(e.target.checked)}
-                          className="h-4 w-4 rounded accent-[#61dca3]"
+                          className="h-4 w-4 rounded accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                         />
                         <span>Remember me</span>
                       </label>
-                      <Link to="/forgot-password" className="text-cyan-300 hover:underline font-medium">
+                      <Link to="/forgot-password" className="text-[#1F3D2B] dark:text-[#E8DCC4] hover:underline font-medium">
                         Forgot password?
                       </Link>
                     </div>
@@ -782,12 +799,12 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                     <button
                       type="submit"
                       disabled={loginForm.formState.isSubmitting}
-                      className="slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-3 text-xs sm:text-sm font-bold text-[#070c14] shadow-[0_10px_28px_-10px_rgba(97,220,163,0.75)] transition hover:brightness-110 disabled:opacity-60"
+                      className="zv-btn-primary slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl py-3 text-xs sm:text-sm font-semibold disabled:opacity-60"
                     >
                       {loginForm.formState.isSubmitting ? (
                         <UniversalStatusAnimation variant="button" messages={['Signing in...']} />
                       ) : (
-                        <Sparkles className="h-4 w-4" />
+                        <Sparkles className="h-4 w-4 text-[#E8DCC4]" />
                       )}
                       {loginForm.formState.isSubmitting ? 'Signing in...' : 'Sign In with Email'}
                     </button>
@@ -805,11 +822,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                   >
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="reg-name" className="block text-xs font-medium text-[#b3b8d4] mb-1">
+                        <label htmlFor="reg-name" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1">
                           Full name
                         </label>
                         <div className="relative">
-                          <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b3b8d4]/75" />
+                          <User className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
                           <input
                             id="reg-name"
                             type="text"
@@ -817,22 +834,22 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                             placeholder="Aarav Nair"
                             aria-invalid={Boolean(registerForm.formState.errors.fullName)}
                             {...registerForm.register('fullName')}
-                            className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-[#b3b8d4]/50 focus:border-[#61dca3] focus:outline-none"
+                            className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 pl-10 pr-3 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                           />
                         </div>
                         {registerForm.formState.errors.fullName && (
-                          <p className="mt-1 text-xs text-rose-400">
+                          <p className="mt-1 text-xs text-rose-500">
                             {registerForm.formState.errors.fullName.message}
                           </p>
                         )}
                       </div>
 
                       <div>
-                        <label htmlFor="reg-email" className="block text-xs font-medium text-[#b3b8d4] mb-1">
+                        <label htmlFor="reg-email" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1">
                           Email address
                         </label>
                         <div className="relative">
-                          <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b3b8d4]/75" />
+                          <Mail className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
                           <input
                             id="reg-email"
                             type="email"
@@ -843,11 +860,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                             placeholder="you@example.com"
                             aria-invalid={Boolean(registerForm.formState.errors.email)}
                             {...registerForm.register('email')}
-                            className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 pl-10 pr-3 text-sm text-white placeholder:text-[#b3b8d4]/50 focus:border-[#61dca3] focus:outline-none"
+                            className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 pl-10 pr-3 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                           />
                         </div>
                         {registerForm.formState.errors.email && (
-                          <p className="mt-1 text-xs text-rose-400">
+                          <p className="mt-1 text-xs text-rose-500">
                             {registerForm.formState.errors.email.message}
                           </p>
                         )}
@@ -856,11 +873,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
 
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="reg-password" className="block text-xs font-medium text-[#b3b8d4] mb-1">
+                        <label htmlFor="reg-password" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1">
                           Password
                         </label>
                         <div className="relative">
-                          <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b3b8d4]/75" />
+                          <Lock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
                           <input
                             id="reg-password"
                             type={showPwd ? 'text' : 'password'}
@@ -868,27 +885,27 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                             placeholder="Min 6 chars"
                             aria-invalid={Boolean(registerForm.formState.errors.password)}
                             {...registerForm.register('password')}
-                            className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 pl-10 pr-10 text-sm text-white placeholder:text-[#b3b8d4]/50 focus:border-[#61dca3] focus:outline-none"
+                            className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 pl-10 pr-10 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                           />
                           <button
                             type="button"
                             onClick={() => setShowPwd((v) => !v)}
                             aria-pressed={showPwd}
                             aria-label={showPwd ? 'Hide password' : 'Show password'}
-                            className="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-[#b3b8d4] hover:text-white"
+                            className="absolute right-2 top-1/2 -translate-y-1/2 grid h-8 w-8 place-items-center rounded-lg text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
                           >
                             {showPwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                           </button>
                         </div>
                         {registerForm.formState.errors.password && (
-                          <p className="mt-1 text-xs text-rose-400">
+                          <p className="mt-1 text-xs text-rose-500">
                             {registerForm.formState.errors.password.message}
                           </p>
                         )}
                       </div>
 
                       <div>
-                        <label htmlFor="reg-confirm" className="block text-xs font-medium text-[#b3b8d4] mb-1">
+                        <label htmlFor="reg-confirm" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1">
                           Confirm password
                         </label>
                         <input
@@ -898,18 +915,18 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                           placeholder="Repeat password"
                           aria-invalid={Boolean(registerForm.formState.errors.confirmPassword)}
                           {...registerForm.register('confirmPassword')}
-                          className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 px-3.5 text-sm text-white placeholder:text-[#b3b8d4]/50 focus:border-[#61dca3] focus:outline-none"
+                          className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 px-3.5 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
                         />
                         {registerForm.formState.errors.confirmPassword && (
-                          <p className="mt-1 text-xs text-rose-400">
+                          <p className="mt-1 text-xs text-rose-500">
                             {registerForm.formState.errors.confirmPassword.message}
                           </p>
                         )}
                       </div>
                     </div>
 
-                    <div className="rounded-2xl border border-[rgba(83,93,125,0.3)] bg-[#070c14]/45 p-3">
-                      <span className="block text-xs font-semibold text-white mb-2">
+                    <div className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-3">
+                      <span className="block text-xs font-semibold text-[var(--fg-primary)] mb-2">
                         Preferred Indian Languages (max 6)
                       </span>
                       <LanguagePicker selected={selectedLangs} onChange={setSelectedLangs} compact />
@@ -917,30 +934,30 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
 
                     <div className="grid gap-3 sm:grid-cols-2">
                       <div>
-                        <label htmlFor="reg-reminder" className="block text-xs font-medium text-[#b3b8d4] mb-1">
+                        <label htmlFor="reg-reminder" className="block text-xs font-medium text-[var(--fg-secondary)] mb-1">
                           Daily reminder time
                         </label>
                         <div className="relative">
-                          <Clock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[#b3b8d4]/75" />
+                          <Clock className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--fg-secondary)]" />
                           <input
                             id="reg-reminder"
                             type="time"
                             {...registerForm.register('dailyReminderTime')}
-                            className="w-full rounded-xl border border-[rgba(83,93,125,0.4)] bg-[#070c14]/70 py-2.5 pl-10 pr-3 text-sm text-white focus:border-[#61dca3] focus:outline-none"
+                            className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-base)] py-2.5 pl-10 pr-3 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                           />
                         </div>
                       </div>
 
                       <div className="flex items-end">
-                        <label className="w-full flex items-center gap-2.5 rounded-xl border border-[rgba(83,93,125,0.35)] bg-white/[0.04] px-3.5 py-2.5 cursor-pointer hover:bg-white/[0.08] transition">
+                        <label className="w-full flex items-center gap-2.5 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3.5 py-2.5 cursor-pointer hover:border-[#1F3D2B] transition">
                           <input
                             type="checkbox"
                             checked={notifPref}
                             onChange={(e) => setNotifPref(e.target.checked)}
-                            className="h-4 w-4 accent-[#61dca3]"
+                            className="h-4 w-4 accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                           />
-                          <Bell className="h-4 w-4 text-cyan-300 shrink-0" />
-                          <span className="text-xs text-white">Daily reminders</span>
+                          <Bell className="h-4 w-4 text-[#1F3D2B] dark:text-[#8B5CF6] shrink-0" />
+                          <span className="text-xs text-[var(--fg-primary)]">Daily reminders</span>
                         </label>
                       </div>
                     </div>
@@ -948,7 +965,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                     <button
                       type="submit"
                       disabled={registerForm.formState.isSubmitting}
-                      className="slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-3 text-xs sm:text-sm font-bold text-[#070c14] shadow-[0_10px_28px_-10px_rgba(97,220,163,0.75)] transition hover:brightness-110 disabled:opacity-60"
+                      className="zv-btn-primary slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl py-3 text-xs sm:text-sm font-semibold disabled:opacity-60"
                     >
                       {registerForm.formState.isSubmitting && (
                         <UniversalStatusAnimation variant="button" messages={['Creating...']} />
@@ -959,15 +976,15 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                 )}
               </AnimatePresence>
 
-              {/* Mode Switch Link + Guest Mode */}
-              <p className="mt-5 text-center text-xs text-[#b3b8d4]">
+              {/* Mode Switch Link */}
+              <p className="mt-5 text-center text-xs text-[var(--fg-secondary)]">
                 {authMode === 'login' ? (
                   <>
                     New to Zenvora?{' '}
                     <button
                       type="button"
                       onClick={() => switchMode('signup')}
-                      className="font-semibold text-cyan-300 hover:underline"
+                      className="font-semibold text-[#1F3D2B] dark:text-[#E8DCC4] hover:underline"
                     >
                       Create an account
                     </button>
@@ -978,7 +995,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                     <button
                       type="button"
                       onClick={() => switchMode('login')}
-                      className="font-semibold text-cyan-300 hover:underline"
+                      className="font-semibold text-[#1F3D2B] dark:text-[#E8DCC4] hover:underline"
                     >
                       Log in
                     </button>
@@ -986,7 +1003,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                 )}
               </p>
             </div>
-          </SoapBubbleSurface>
+          </div>
         </motion.div>
 
         {/* ==================== RIGHT SECTION: INTERACTIVE FLOATING PREVIEW ==================== */}

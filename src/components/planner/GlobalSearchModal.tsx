@@ -121,7 +121,7 @@ export const GlobalSearchModal: React.FC<{
               aria-label="Global workspace search"
               className="flex-1"
             />
-            <button type="button" onClick={onClose} className="p-2 text-slate-400 hover:text-white">
+            <button type="button" onClick={onClose} className="p-2 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]">
               <X className="h-4 w-4" />
             </button>
           </div>
@@ -132,8 +132,10 @@ export const GlobalSearchModal: React.FC<{
                 key={f}
                 type="button"
                 onClick={() => setFilter(f)}
-                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider ${
-                  filter === f ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40' : 'text-[var(--fg-secondary)] border border-white/10'
+                className={`rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider transition ${
+                  filter === f
+                    ? 'bg-[#1F3D2B] text-[#F4EFE6] border border-[#8B5CF6]/60'
+                    : 'text-[var(--fg-secondary)] border border-[var(--border-editorial)] hover:border-[#1F3D2B]'
                 }`}
               >
                 {f}
@@ -144,14 +146,14 @@ export const GlobalSearchModal: React.FC<{
           {!query && recentSearches.length > 0 && (
             <div className="relative z-10 flex flex-wrap gap-1.5">
               {recentSearches.map((r) => (
-                <button key={r} type="button" onClick={() => setQuery(r)} className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px]">
+                <button key={r} type="button" onClick={() => setQuery(r)} className="rounded-full bg-[var(--bg-subcard)] border border-[var(--border-editorial)] px-2.5 py-0.5 text-[10px] text-[var(--fg-body)]">
                   {r}
                 </button>
               ))}
             </div>
           )}
 
-          <div className="relative z-10 max-h-80 overflow-y-auto divide-y divide-white/5">
+          <div className="relative z-10 max-h-80 overflow-y-auto divide-y divide-[var(--border-editorial)]">
             {results.map((item) => {
               const Icon = iconFor(item.kind);
               return (
@@ -162,11 +164,11 @@ export const GlobalSearchModal: React.FC<{
                     if (query.trim()) addRecentSearch(query);
                     item.action();
                   }}
-                  className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-white/10 rounded-lg transition"
+                  className="w-full flex items-center gap-3 px-3 py-2.5 text-left hover:bg-[#1F3D2B]/10 rounded-lg transition"
                 >
-                  <Icon className="h-4 w-4 text-cyan-300 shrink-0" />
+                  <Icon className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80] shrink-0" />
                   <div className="min-w-0 flex-1">
-                    <p className="text-xs font-semibold text-white truncate">{item.title}</p>
+                    <p className="text-xs font-semibold text-[var(--fg-primary)] truncate">{item.title}</p>
                     <p className="text-[10px] text-[var(--fg-secondary)] truncate">{item.subtitle}</p>
                   </div>
                 </button>

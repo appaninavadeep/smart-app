@@ -64,14 +64,14 @@ export const PerspectiveCornerEditor: React.FC<PerspectiveCornerEditorProps> = (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
         <span className="text-[var(--fg-secondary)] flex items-center gap-1.5">
-          <ScanLine className="h-3.5 w-3.5 text-sky-500 dark:text-cyan-300" />
+          <ScanLine className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" />
           {detectStatus}
         </span>
         <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={handleAutoDetect}
-            className="cam-subsurface inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-sky-600 dark:text-cyan-300 hover:border-sky-400/50"
+            className="cam-subsurface inline-flex items-center gap-1 rounded-xl px-2.5 py-1.5 text-[11px] font-medium text-[#1F3D2B] dark:text-[#62AD80] hover:border-[#1F3D2B]"
           >
             <Sparkles className="h-3 w-3" /> Auto-Detect
           </button>
@@ -85,7 +85,7 @@ export const PerspectiveCornerEditor: React.FC<PerspectiveCornerEditorProps> = (
         </div>
       </div>
 
-      <div className="relative flex justify-center rounded-2xl bg-slate-950/90 p-2">
+      <div className="relative flex justify-center rounded-2xl bg-[#0C0C0C] text-[#F4EFE6] p-2">
         <div
           ref={containerRef}
           className="relative inline-block touch-none select-none"
@@ -112,8 +112,8 @@ export const PerspectiveCornerEditor: React.FC<PerspectiveCornerEditorProps> = (
           >
             <polygon
               points={polyPoints}
-              fill="rgba(34, 211, 238, 0.14)"
-              stroke="#22d3ee"
+              fill="rgba(139, 92, 246, 0.16)"
+              stroke="#8B5CF6"
               strokeWidth="0.65"
               strokeDasharray="2 1"
             />
@@ -134,7 +134,7 @@ export const PerspectiveCornerEditor: React.FC<PerspectiveCornerEditorProps> = (
                 top: `${c.y * 100}%`,
                 transform: 'translate(-50%, -50%)',
               }}
-              className="absolute z-20 grid h-7 w-7 cursor-grab active:cursor-grabbing place-items-center rounded-full border-2 border-white bg-cyan-500 text-[9px] font-bold text-slate-950 shadow-lg touch-none"
+              className="absolute z-20 grid h-7 w-7 cursor-grab active:cursor-grabbing place-items-center rounded-full border-2 border-[#F4EFE6] bg-[#1F3D2B] text-[9px] font-bold text-[#F4EFE6] shadow-lg touch-none"
             >
               {LABELS[idx]}
             </button>
@@ -153,7 +153,7 @@ export const PerspectiveCornerEditor: React.FC<PerspectiveCornerEditorProps> = (
         <button
           type="button"
           onClick={() => onApply(corners)}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950 hover:brightness-110"
+          className="zv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold"
         >
           <Check className="h-3.5 w-3.5" /> Straighten &amp; Flatten Perspective
         </button>

@@ -68,7 +68,7 @@ export const Profile: React.FC = () => {
     <AppShell>
       <div className="max-w-4xl mx-auto space-y-6">
         {avatarMsg && (
-          <div className="glass-panel rounded-xl border border-cyan-400/40 px-4 py-2 text-xs text-cyan-200">
+          <div className="glass-panel rounded-xl border border-[#8B5CF6]/45 px-4 py-2 text-xs font-medium text-[var(--fg-primary)]">
             {avatarMsg}
           </div>
         )}
@@ -78,10 +78,10 @@ export const Profile: React.FC = () => {
               <img
                 src={user.avatar_url}
                 alt={user.full_name}
-                className="h-24 w-24 rounded-2xl object-cover border border-cyan-400/50"
+                className="h-24 w-24 rounded-2xl object-cover border border-[#8B5CF6]/45"
               />
             ) : (
-              <div className="grid h-24 w-24 place-items-center rounded-2xl bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 font-display text-3xl font-bold text-white">
+              <div className="grid h-24 w-24 place-items-center rounded-2xl bg-[#1F3D2B] border border-[#E8DCC4]/20 font-display text-3xl font-bold text-[#E8DCC4]">
                 {user?.full_name.slice(0, 1).toUpperCase() ?? 'U'}
               </div>
             )}
@@ -90,18 +90,18 @@ export const Profile: React.FC = () => {
               type="button"
               onClick={() => fileRef.current?.click()}
               aria-label="Change profile picture"
-              className="absolute -bottom-2 -right-2 rounded-xl border border-cyan-400/50 bg-slate-900 p-2 text-cyan-300 hover:bg-slate-800"
+              className="zv-btn-primary absolute -bottom-2 -right-2 rounded-xl p-2 shadow-md"
             >
               <Camera className="h-4 w-4" />
             </button>
           </div>
 
           <div className="text-center sm:text-left flex-1">
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-white">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[var(--fg-primary)]">
               {user?.full_name}
             </h1>
-            <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-slate-300">
-              <Mail className="h-3.5 w-3.5 text-cyan-300" /> {user?.email}
+            <p className="mt-1 inline-flex items-center gap-1.5 text-sm text-[var(--fg-body)]">
+              <Mail className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> {user?.email}
             </p>
             <div className="mt-3 flex flex-wrap justify-center sm:justify-start gap-2">
               {user?.selected_languages.slice(0, 8).map((code) => {
@@ -111,23 +111,24 @@ export const Profile: React.FC = () => {
                   <span
                     key={code}
                     dir={meta.dir ?? 'ltr'}
-                    className="rounded-full border border-purple-400/35 bg-purple-500/15 px-3 py-0.5 text-xs text-purple-200"
+                    className="inline-flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/35 bg-[#8B5CF6]/10 px-3 py-0.5 text-xs font-medium text-[#5B21B6] dark:text-[#DDD6FE]"
                   >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" aria-hidden="true" />
                     {meta.name} ({meta.nativeName})
                   </span>
                 );
               })}
               {user && user.selected_languages.length > 8 && (
-                <span className="rounded-full border border-cyan-400/35 bg-cyan-500/15 px-3 py-0.5 text-xs text-cyan-200">
+                <span className="rounded-full border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-0.5 text-xs text-[var(--fg-body)]">
                   +{user.selected_languages.length - 8} more Indian languages
                 </span>
               )}
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-3 py-0.5 text-xs text-emerald-200">
+              <span className="inline-flex items-center gap-1 rounded-full border border-[#1F3D2B]/35 bg-[#1F3D2B]/12 dark:border-[#62AD80]/35 dark:bg-[#1F3D2B]/45 px-3 py-0.5 text-xs font-medium text-[#1F3D2B] dark:text-[#E8DCC4]">
                 <ShieldCheck className="h-3 w-3" />
                 {user?.auth_mode === 'supabase' ? 'Cloud Synced' : 'Local Mode'}
               </span>
             </div>
-            <p className="mt-3 text-xs text-slate-400">
+            <p className="mt-3 text-xs text-[var(--fg-secondary)]">
               Member since {user ? new Date(user.created_at).toLocaleDateString() : '—'}
             </p>
           </div>
@@ -136,28 +137,28 @@ export const Profile: React.FC = () => {
         {/* Statistics */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="glass-panel rounded-2xl p-5">
-            <CalendarCheck2 className="h-5 w-5 text-cyan-400" />
-            <p className="mt-3 font-display text-2xl font-bold text-white">
+            <CalendarCheck2 className="h-5 w-5 text-[#1F3D2B] dark:text-[#62AD80]" />
+            <p className="mt-3 font-display text-2xl font-bold text-[var(--fg-primary)]">
               {completedGoals}/{goals.length}
             </p>
-            <p className="text-xs text-slate-400">Goals Completed</p>
+            <p className="text-xs text-[var(--fg-secondary)]">Goals Completed</p>
           </div>
           <div className="glass-panel rounded-2xl p-5">
-            <Globe2 className="h-5 w-5 text-purple-400" />
-            <p className="mt-3 font-display text-2xl font-bold text-white">{learnedWords.length}</p>
-            <p className="text-xs text-slate-400">Words Learned</p>
+            <Globe2 className="h-5 w-5 text-[#8B5CF6]" />
+            <p className="mt-3 font-display text-2xl font-bold text-[var(--fg-primary)]">{learnedWords.length}</p>
+            <p className="text-xs text-[var(--fg-secondary)]">Words Learned</p>
           </div>
           <div className="glass-panel rounded-2xl p-5">
-            <Award className="h-5 w-5 text-amber-400" />
-            <p className="mt-3 font-display text-2xl font-bold text-white">
+            <Award className="h-5 w-5 text-[#C49B57]" />
+            <p className="mt-3 font-display text-2xl font-bold text-[var(--fg-primary)]">
               {avgQuiz}%
             </p>
-            <p className="text-xs text-slate-400">Quiz Accuracy ({streak}d streak)</p>
+            <p className="text-xs text-[var(--fg-secondary)]">Quiz Accuracy ({streak}d streak)</p>
           </div>
           <div className="glass-panel rounded-2xl p-5">
-            <FolderLock className="h-5 w-5 text-emerald-400" />
-            <p className="mt-3 font-display text-2xl font-bold text-white">{documents.length}</p>
-            <p className="text-xs text-slate-400">Documents Stored</p>
+            <FolderLock className="h-5 w-5 text-[#1F3D2B] dark:text-[#62AD80]" />
+            <p className="mt-3 font-display text-2xl font-bold text-[var(--fg-primary)]">{documents.length}</p>
+            <p className="text-xs text-[var(--fg-secondary)]">Documents Stored</p>
           </div>
         </div>
       </div>

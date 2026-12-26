@@ -85,18 +85,18 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
                 setShowNewWs(false);
                 onNotify('Workspace created!');
               }}
-              className="relative z-10 space-y-2 rounded-xl border border-white/10 bg-black/25 p-2.5"
+              className="relative z-10 space-y-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-2.5"
             >
               <input
                 value={newWsName}
                 onChange={(e) => setNewWsName(e.target.value)}
                 placeholder="Workspace name..."
-                className="w-full rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-xs focus:outline-none"
+                className="w-full rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
               />
               <select
                 value={newWsKind}
                 onChange={(e) => setNewWsKind(e.target.value as Workspace['kind'])}
-                className="w-full rounded-lg border border-white/10 bg-slate-900 px-2.5 py-1.5 text-xs"
+                className="w-full rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
               >
                 <option value="personal">Personal</option>
                 <option value="academic">Academic</option>
@@ -115,8 +115,8 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
                 key={w.id}
                 className={`flex items-center justify-between gap-1 rounded-xl px-2.5 py-2 text-xs transition ${
                   w.id === activeWs?.id
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/35'
-                    : 'hover:bg-white/5 text-[var(--fg-body)] border border-transparent'
+                    ? 'bg-[#1F3D2B] text-[#F4EFE6] border border-[#8B5CF6]/55'
+                    : 'hover:bg-[#1F3D2B]/10 text-[var(--fg-body)] border border-transparent'
                 }`}
               >
                 <button
@@ -126,13 +126,13 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
                 >
                   {w.name}
                 </button>
-                <span className="text-[9px] uppercase tracking-wider text-[var(--fg-secondary)]">{w.kind}</span>
+                <span className={`text-[9px] uppercase tracking-wider ${w.id === activeWs?.id ? 'text-[#E8DCC4]/80' : 'text-[var(--fg-secondary)]'}`}>{w.kind}</span>
               </div>
             ))}
           </div>
 
           {activeWs && (
-            <div className="relative z-10 flex flex-wrap gap-1 border-t border-white/10 pt-2.5">
+            <div className="relative z-10 flex flex-wrap gap-1 border-t border-[var(--border-editorial)] pt-2.5">
               <button
                 type="button"
                 onClick={() => {
@@ -140,7 +140,7 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
                   onNotify('Workspace duplicated.');
                 }}
                 title="Duplicate workspace"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] hover:border-cyan-400/40"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-editorial)] px-2 py-1 text-[10px] text-[var(--fg-body)] hover:border-[#1F3D2B]"
               >
                 <Copy className="h-3 w-3" /> Copy
               </button>
@@ -151,14 +151,14 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
                   onNotify('Workspace archived.');
                 }}
                 title="Archive workspace"
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] hover:border-amber-400/40"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-editorial)] px-2 py-1 text-[10px] text-[var(--fg-body)] hover:border-[#C49B57]"
               >
                 <Archive className="h-3 w-3" /> Archive
               </button>
               <button
                 type="button"
                 onClick={() => setShowShare((v) => !v)}
-                className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] hover:border-cyan-400/40"
+                className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-editorial)] px-2 py-1 text-[10px] text-[var(--fg-body)] hover:border-[#8B5CF6]"
               >
                 <Users className="h-3 w-3" /> Share ({activeWs.members.length})
               </button>
@@ -170,7 +170,7 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
                     onNotify('Workspace deleted.');
                   }}
                   title="Delete workspace"
-                  className="inline-flex items-center gap-1 rounded-lg border border-white/10 px-2 py-1 text-[10px] text-rose-300 hover:border-rose-400/40"
+                  className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-editorial)] px-2 py-1 text-[10px] text-rose-500 hover:border-rose-400/50"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>
@@ -179,16 +179,16 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
           )}
 
           {showShare && activeWs && (
-            <div className="relative z-10 rounded-xl border border-cyan-400/30 bg-black/30 p-2.5 space-y-2">
-              <p className="text-[11px] font-semibold">Members &amp; Permissions</p>
+            <div className="relative z-10 rounded-xl border border-[#8B5CF6]/35 bg-[var(--bg-subcard)] p-2.5 space-y-2">
+              <p className="text-[11px] font-semibold text-[var(--fg-primary)]">Members &amp; Permissions</p>
               <div className="space-y-1 max-h-28 overflow-y-auto">
                 {activeWs.members.map((m) => (
-                  <div key={m.id} className="flex items-center justify-between text-[11px]">
+                  <div key={m.id} className="flex items-center justify-between text-[11px] text-[var(--fg-body)]">
                     <span className="truncate">{m.email}</span>
                     <div className="flex items-center gap-1">
-                      <span className="rounded bg-white/10 px-1.5 py-0.5 text-[9px] uppercase">{m.role}</span>
+                      <span className="rounded bg-[var(--bg-card)] border border-[var(--border-editorial)] px-1.5 py-0.5 text-[9px] uppercase">{m.role}</span>
                       {m.role !== 'owner' && (
-                        <button type="button" onClick={() => removeMember(activeWs.id, m.id)} className="text-rose-400">×</button>
+                        <button type="button" onClick={() => removeMember(activeWs.id, m.id)} className="text-rose-500">×</button>
                       )}
                     </div>
                   </div>
@@ -213,20 +213,20 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
                   placeholder="teammate@email.com"
-                  className="w-full rounded-lg border border-white/10 bg-black/30 px-2 py-1 text-[11px]"
+                  className="w-full rounded-lg border border-[var(--border-editorial)] px-2 py-1 text-[11px] text-[var(--fg-primary)]"
                 />
                 <div className="flex gap-1.5">
                   <select
                     value={inviteRole}
                     onChange={(e) => setInviteRole(e.target.value as WorkspaceMember['role'])}
-                    className="flex-1 rounded-lg border border-white/10 bg-slate-900 px-2 py-1 text-[11px]"
+                    className="flex-1 rounded-lg border border-[var(--border-editorial)] px-2 py-1 text-[11px] text-[var(--fg-primary)]"
                   >
                     <option value="editor">Editor</option>
                     <option value="viewer">Read-only</option>
                   </select>
                   <button
                     type="submit"
-                    className="inline-flex items-center gap-1 rounded-lg bg-cyan-500/20 px-2.5 py-1 text-[11px] font-semibold text-cyan-200"
+                    className="zv-btn-primary inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold"
                   >
                     <UserPlus className="h-3 w-3" /> Invite
                   </button>
@@ -264,15 +264,15 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
 
           {favPages.length > 0 && (
             <div className="relative z-10 space-y-1">
-              <p className="text-[10px] uppercase tracking-wider text-amber-300/90">Favorites</p>
+              <p className="text-[10px] uppercase tracking-wider text-[#C49B57]">Favorites</p>
               {favPages.map((p) => (
                 <button
                   key={p.id}
                   type="button"
                   onClick={() => setActivePage(p.id)}
-                  className="w-full flex items-center gap-1.5 rounded-lg px-2 py-1 text-left text-xs hover:bg-white/5 truncate"
+                  className="w-full flex items-center gap-1.5 rounded-lg px-2 py-1 text-left text-xs text-[var(--fg-body)] hover:bg-[#1F3D2B]/10 truncate"
                 >
-                  <Star className="h-3 w-3 fill-amber-400 text-amber-400 shrink-0" />
+                  <Star className="h-3 w-3 fill-[#C49B57] text-[#C49B57] shrink-0" />
                   <span className="truncate">{p.title}</span>
                 </button>
               ))}
@@ -284,7 +284,9 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
               <div
                 key={p.id}
                 className={`group flex items-center justify-between gap-1 rounded-lg px-2 py-1.5 text-xs ${
-                  p.id === activePage?.id ? 'bg-white/10 text-cyan-200 font-semibold' : 'hover:bg-white/5'
+                  p.id === activePage?.id
+                    ? 'bg-[#1F3D2B] text-[#F4EFE6] font-semibold border-l-2 border-[#8B5CF6]'
+                    : 'text-[var(--fg-body)] hover:bg-[#1F3D2B]/10'
                 }`}
               >
                 <button
@@ -292,14 +294,14 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
                   onClick={() => !p.isFolder && setActivePage(p.id)}
                   className="flex items-center gap-1.5 truncate flex-1 text-left"
                 >
-                  {p.isFolder ? <Folder className="h-3.5 w-3.5 text-amber-300 shrink-0" /> : null}
+                  {p.isFolder ? <Folder className="h-3.5 w-3.5 text-[#C49B57] shrink-0" /> : null}
                   <span className="truncate">{p.title}</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => deletePage(p.id)}
                   title="Delete page"
-                  className="opacity-0 group-hover:opacity-100 text-slate-400 hover:text-rose-400"
+                  className="opacity-0 group-hover:opacity-100 text-[var(--fg-secondary)] hover:text-rose-400"
                 >
                   <Trash2 className="h-3 w-3" />
                 </button>
@@ -308,14 +310,14 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
           </div>
 
           {recentPages.length > 0 && (
-            <div className="relative z-10 border-t border-white/10 pt-2 space-y-1">
+            <div className="relative z-10 border-t border-[var(--border-editorial)] pt-2 space-y-1">
               <p className="text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">Recently Opened</p>
               {recentPages.map((p) => (
                 <button
                   key={`rec-${p.id}`}
                   type="button"
                   onClick={() => setActivePage(p.id)}
-                  className="block w-full truncate text-left text-[11px] text-[var(--fg-secondary)] hover:text-cyan-300"
+                  className="block w-full truncate text-left text-[11px] text-[var(--fg-secondary)] hover:text-[#1F3D2B] dark:hover:text-[#62AD80]"
                 >
                   {p.title}
                 </button>
@@ -324,7 +326,7 @@ export const WorkspaceStudio: React.FC<{ onNotify: (msg: string) => void }> = ({
           )}
 
           {wsActivity.length > 0 && (
-            <div className="relative z-10 border-t border-white/10 pt-2 space-y-1">
+            <div className="relative z-10 border-t border-[var(--border-editorial)] pt-2 space-y-1">
               <p className="text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">Activity Log</p>
               {wsActivity.map((a) => (
                 <p key={a.id} className="text-[10px] text-[var(--fg-secondary)] leading-snug">

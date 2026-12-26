@@ -359,14 +359,14 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-emerald-400">
+            <span className="inline-flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-widest text-[#1F3D2B] dark:text-[#62AD80]">
               <Volume2 className="h-4 w-4" /> Verba-Style Voice Studio
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-400/35 bg-amber-500/12 px-2.5 py-0.5 text-[10px] font-bold text-amber-300">
-              <Sparkles className="h-3 w-3" /> Research / preview voice
+            <span className="inline-flex items-center gap-1 rounded-full border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--fg-secondary)]">
+              <Sparkles className="h-3 w-3 text-[#8B5CF6]" /> Research / preview voice
             </span>
           </div>
-          <h1 className="mt-1 font-display text-2xl font-extrabold">
+          <h1 className="mt-1 font-display text-2xl font-extrabold text-[var(--fg-primary)]">
             Multilingual Speech Studio
           </h1>
           <p className="mt-0.5 text-xs lm-muted">
@@ -391,7 +391,7 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
           <select
             value={language}
             onChange={(e) => handleLanguageChange(e.target.value as TtsLanguageCode)}
-            className="w-full rounded-2xl border lm-card-alt px-3.5 py-2.5 text-sm focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-2xl border lm-card-alt px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
           >
             {TTS_LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>
@@ -408,7 +408,7 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
           <select
             value={activeVoice.id}
             onChange={(e) => setVoiceId(e.target.value)}
-            className="w-full rounded-2xl border lm-card-alt px-3.5 py-2.5 text-sm focus:border-sky-400 focus:outline-none"
+            className="w-full rounded-2xl border lm-card-alt px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
           >
             {voices.map((v) => (
               <option key={v.id} value={v.id}>
@@ -434,8 +434,8 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
                 step={0.05}
                 value={speed}
                 onValueChange={(val) => setSpeed(val)}
-                from="#22d3ee"
-                to="#a855f7"
+                from="#1F3D2B"
+                to="#8B5CF6"
                 aria-label="Playback speed"
               />
             </div>
@@ -454,13 +454,13 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
             <button
               type="button"
               onClick={() => setText(langMeta.sampleText)}
-              className="text-[11px] font-bold text-sky-400 hover:underline"
+              className="text-[11px] font-bold text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
             >
               Load {langMeta.name} sample
             </button>
             <span
               className={`font-mono-tech text-[11px] font-bold ${
-                overLimit ? 'text-rose-400' : charCount > 850 ? 'text-amber-300' : 'lm-muted'
+                overLimit ? 'text-[#C85A68]' : charCount > 850 ? 'text-[#8C6422] dark:text-[#C49B57]' : 'lm-muted'
               }`}
             >
               {charCount} / {MAX_TTS_CHARS}
@@ -473,20 +473,20 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
           value={text}
           onChange={(e) => setText(e.target.value)}
           placeholder={`Type or paste text in any language — it will auto-translate into ${langMeta.name}…`}
-          className="w-full rounded-2xl border lm-card-alt px-4 py-3 text-base leading-relaxed focus:border-sky-400 focus:outline-none"
+          className="w-full rounded-2xl border lm-card-alt px-4 py-3 text-base leading-relaxed text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
         />
         <label className="inline-flex items-center gap-2 pt-1 text-xs font-semibold lm-muted cursor-pointer select-none">
           <input
             type="checkbox"
             checked={autoTranslate}
             onChange={(e) => setAutoTranslate(e.target.checked)}
-            className="h-4 w-4 accent-cyan-400 rounded"
+            className="h-4 w-4 accent-[#8B5CF6] rounded"
           />
           <span>Auto-translate input into {langMeta.name} before speaking</span>
         </label>
         {translatedPreview && (
-          <div className="mt-2 rounded-2xl border border-cyan-400/35 bg-cyan-500/10 px-4 py-3 space-y-1">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-cyan-300">
+          <div className="mt-2 rounded-2xl border border-[#1F3D2B]/35 dark:border-[#62AD80]/35 bg-[var(--bg-subcard)] px-4 py-3 space-y-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[#1F3D2B] dark:text-[#62AD80]">
               Converted to {langMeta.name} ({translatedPreview.from.toUpperCase()} → {language.toUpperCase()})
             </span>
             <p className="text-base leading-relaxed text-[var(--fg-primary)]">{translatedPreview.text}</p>
@@ -509,7 +509,7 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
           type="button"
           onClick={() => void handleGenerate()}
           disabled={isBusy || overLimit || !text.trim()}
-          className="inline-flex items-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/30 disabled:opacity-45"
+          className="zv-btn-primary inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider disabled:opacity-45"
         >
           {isBusy ? (
             <UniversalStatusAnimation variant="button" messages={['Synthesizing...']} />
@@ -527,7 +527,7 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
           type="button"
           onClick={() => void handlePlayPause()}
           disabled={!canPlayPause}
-          className="inline-flex items-center gap-1.5 rounded-full border lm-pill px-4 py-2.5 text-xs font-bold disabled:opacity-40"
+          className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold disabled:opacity-40"
         >
           {status === 'playing' ? (
             <>
@@ -544,7 +544,7 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
           type="button"
           onClick={handleStop}
           disabled={!isBusy && !canPlayPause && status !== 'playing'}
-          className="inline-flex items-center gap-1.5 rounded-full border lm-pill px-4 py-2.5 text-xs font-bold disabled:opacity-40"
+          className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold disabled:opacity-40"
         >
           <Square className="h-3.5 w-3.5" /> Stop
         </button>
@@ -558,9 +558,9 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
               ? 'WAV export is disabled in browser fallback mode. Configure a server TTS provider in /api/tts to export WAV files.'
               : 'Download synthesized WAV audio'
           }
-          className="inline-flex items-center gap-1.5 rounded-full border lm-pill px-4 py-2.5 text-xs font-bold disabled:opacity-40"
+          className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-full px-4 py-2.5 text-xs font-bold disabled:opacity-40"
         >
-          <Download className="h-4 w-4 text-sky-400" /> Download WAV
+          <Download className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" /> Download WAV
         </button>
       </div>
 
@@ -573,8 +573,8 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
         <p className="lm-muted">{statusMessage}</p>
 
         {warning && (
-          <div className="flex items-start gap-2 rounded-2xl border border-amber-400/35 bg-amber-500/10 px-3.5 py-2.5 text-amber-200">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-300" />
+          <div className="flex items-start gap-2 rounded-2xl border border-[#C49B57]/45 bg-[#C49B57]/12 px-3.5 py-2.5 text-[#6B4A14] dark:text-[#E8DCC4]">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#8C6422] dark:text-[#C49B57]" />
             <span>{warning}</span>
           </div>
         )}
@@ -582,9 +582,9 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
         {error && (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-2xl border border-rose-500/40 bg-rose-500/12 px-3.5 py-2.5 text-rose-200"
+            className="flex items-start gap-2 rounded-2xl border border-[#C85A68]/45 bg-[#C85A68]/12 px-3.5 py-2.5 text-[#8E2430] dark:text-[#FCA5A5]"
           >
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-rose-400" />
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#C85A68]" />
             <span>{error}</span>
           </div>
         )}

@@ -141,7 +141,7 @@ export const QrScannerPanel: React.FC<QrScannerPanelProps> = ({ onClose }) => {
     <div className="cam-surface rounded-3xl p-5 sm:p-6 space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="grid h-10 w-10 place-items-center rounded-xl bg-sky-500/15 text-sky-500 dark:text-cyan-300">
+          <div className="grid h-10 w-10 place-items-center rounded-xl bg-[#1F3D2B]/15 dark:bg-[#1F3D2B]/45 text-[#1F3D2B] dark:text-[#62AD80]">
             <QrCode className="h-5 w-5" />
           </div>
           <div>
@@ -175,7 +175,7 @@ export const QrScannerPanel: React.FC<QrScannerPanelProps> = ({ onClose }) => {
           className={`inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-semibold transition ${
             cameraActive
               ? 'bg-rose-500/15 border border-rose-500/50 text-rose-500 dark:text-rose-200'
-              : 'bg-gradient-to-r from-sky-500 to-cyan-500 text-white'
+              : 'zv-btn-primary'
           }`}
         >
           <Camera className="h-4 w-4" /> {cameraActive ? 'Stop QR Camera' : 'Start Live QR Camera'}
@@ -184,17 +184,17 @@ export const QrScannerPanel: React.FC<QrScannerPanelProps> = ({ onClose }) => {
           type="button"
           disabled={scanning}
           onClick={() => fileRef.current?.click()}
-          className="cam-subsurface inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-sky-400/50"
+          className="cam-subsurface inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-[#1F3D2B]"
         >
-          <Upload className="h-4 w-4 text-sky-500 dark:text-cyan-300" />
+          <Upload className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" />
           {scanning ? 'Decoding...' : 'Import QR Image'}
         </button>
       </div>
 
       {cameraActive && (
-        <div className="relative mx-auto max-w-md overflow-hidden rounded-2xl bg-black aspect-square">
+        <div className="relative mx-auto max-w-md overflow-hidden rounded-2xl bg-[#0C0C0C] text-[#F4EFE6] aspect-square">
           <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
-          <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-cyan-400/80 shadow-[inset_0_0_24px_rgba(34,211,238,0.2)]" />
+          <div className="pointer-events-none absolute inset-10 rounded-2xl border-2 border-[#8B5CF6]/80" />
           <button
             type="button"
             aria-label="Switch QR camera"
@@ -203,7 +203,7 @@ export const QrScannerPanel: React.FC<QrScannerPanelProps> = ({ onClose }) => {
               setFacingMode(next);
               void startQrCamera(next);
             }}
-            className="absolute top-3 right-3 rounded-full bg-black/60 p-2 text-white"
+            className="absolute top-3 right-3 rounded-full bg-[#0C0C0C]/70 p-2 text-[#F4EFE6]"
           >
             <SwitchCamera className="h-4 w-4" />
           </button>
@@ -220,27 +220,27 @@ export const QrScannerPanel: React.FC<QrScannerPanelProps> = ({ onClose }) => {
       )}
 
       {decodedText && (
-        <div className="cam-subsurface rounded-2xl p-4 space-y-3 border border-emerald-400/45">
-          <p className="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-300">
+        <div className="cam-subsurface rounded-2xl p-4 space-y-3 border border-[#1F3D2B]/40 dark:border-[#62AD80]/40">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#1F3D2B] dark:text-[#62AD80]">
             Decoded QR Content
           </p>
-          <p className="break-all rounded-xl border border-[var(--cam-border)] bg-black/20 p-3 font-mono-tech text-xs text-[var(--fg-primary)]">
+          <p className="break-all rounded-xl border border-[var(--cam-border)] bg-[var(--bg-card)] p-3 font-mono-tech text-xs text-[var(--fg-primary)]">
             {decodedText}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={copyPayload}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-3.5 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-200"
+              className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
             >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+              {copied ? <Check className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> : <Copy className="h-3.5 w-3.5" />}
               {copied ? 'Copied!' : 'Copy Text'}
             </button>
             {detectedHttpUrl && (
               <button
                 type="button"
                 onClick={() => setConfirmUrl(detectedHttpUrl)}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-sky-500 px-3.5 py-2 text-xs font-semibold text-white"
+                className="zv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold"
               >
                 <ExternalLink className="h-3.5 w-3.5" /> Open URL
               </button>
@@ -250,11 +250,11 @@ export const QrScannerPanel: React.FC<QrScannerPanelProps> = ({ onClose }) => {
       )}
 
       {confirmUrl && (
-        <div className="rounded-2xl border border-sky-400/50 bg-sky-500/10 p-4 space-y-3">
+        <div className="rounded-2xl border border-[#8B5CF6]/50 bg-[#8B5CF6]/10 p-4 space-y-3">
           <p className="text-xs font-semibold text-[var(--fg-primary)]">
             Confirm opening external URL?
           </p>
-          <p className="break-all text-[11px] font-mono-tech text-sky-600 dark:text-cyan-300">
+          <p className="break-all text-[11px] font-mono-tech text-[#6D28D9] dark:text-[#DDD6FE]">
             {confirmUrl}
           </p>
           <div className="flex gap-2">
@@ -264,7 +264,7 @@ export const QrScannerPanel: React.FC<QrScannerPanelProps> = ({ onClose }) => {
                 window.open(confirmUrl, '_blank', 'noopener,noreferrer');
                 setConfirmUrl(null);
               }}
-              className="rounded-xl bg-sky-500 px-3.5 py-1.5 text-xs font-semibold text-white"
+              className="zv-btn-primary rounded-xl px-3.5 py-1.5 text-xs font-semibold"
             >
               Yes, Open Link
             </button>

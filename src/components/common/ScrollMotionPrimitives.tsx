@@ -115,35 +115,35 @@ export const ScrollTypographyBand: React.FC = () => {
     <div
       ref={bandRef}
       aria-hidden="true"
-      className="relative overflow-hidden border-b border-[#e6ebf2]/10 bg-[#070c14] py-6 sm:py-9 select-none"
+      className="relative overflow-hidden border-y border-[#E8DCC4]/15 bg-[#1F3D2B] py-6 sm:py-8 select-none"
     >
       <div className="space-y-1.5 sm:space-y-2">
         <motion.div
           style={prefersReduced ? undefined : { x: shiftLeft }}
-          className="flex whitespace-nowrap font-display text-2xl sm:text-4xl lg:text-5xl font-bold tracking-[0.14em] text-[#e6ebf2]/[0.14] will-change-transform"
+          className="flex whitespace-nowrap font-display text-2xl sm:text-4xl lg:text-5xl font-semibold tracking-[0.06em] text-[#E8DCC4]/85 will-change-transform"
         >
           <span className="pr-8">
-            LANGUAGE MATRIX <span className="text-[#61dca3]/55">·</span> SMART PLANNER{' '}
-            <span className="text-[#61dca3]/55">·</span> CAMERA SCANNER{' '}
-            <span className="text-[#61dca3]/55">·</span> DOCUMENT VAULT{' '}
-            <span className="text-[#61dca3]/55">·</span>
+            LANGUAGE MATRIX <span className="text-[#8B5CF6]">·</span> SMART PLANNER{' '}
+            <span className="text-[#8B5CF6]">·</span> CAMERA SCANNER{' '}
+            <span className="text-[#8B5CF6]">·</span> DOCUMENT VAULT{' '}
+            <span className="text-[#8B5CF6]">·</span>
           </span>
           <span className="pr-8">
-            LANGUAGE MATRIX <span className="text-[#61dca3]/55">·</span> SMART PLANNER{' '}
-            <span className="text-[#61dca3]/55">·</span> CAMERA SCANNER{' '}
-            <span className="text-[#61dca3]/55">·</span> DOCUMENT VAULT
+            LANGUAGE MATRIX <span className="text-[#8B5CF6]">·</span> SMART PLANNER{' '}
+            <span className="text-[#8B5CF6]">·</span> CAMERA SCANNER{' '}
+            <span className="text-[#8B5CF6]">·</span> DOCUMENT VAULT
           </span>
         </motion.div>
 
         <motion.div
           style={prefersReduced ? undefined : { x: shiftRight }}
-          className="flex whitespace-nowrap font-mono-tech text-[11px] sm:text-xs tracking-[0.28em] uppercase text-[#61dca3]/60 will-change-transform"
+          className="flex whitespace-nowrap font-mono-tech text-[11px] sm:text-xs tracking-[0.26em] uppercase text-[#E8DCC4]/65 will-change-transform"
         >
           <span className="pr-8">
-            LEARN · ORGANIZE · GROW · PRIVATE CLOUD VAULT · 23 LANGUAGES · HD VOICE ·{' '}
+            LEARN · ORGANIZE · GROW · PRIVATE VAULT · 23 LANGUAGES · NATURAL VOICES ·{' '}
           </span>
           <span className="pr-8">
-            LEARN · ORGANIZE · GROW · PRIVATE CLOUD VAULT · 23 LANGUAGES · HD VOICE
+            LEARN · ORGANIZE · GROW · PRIVATE VAULT · 23 LANGUAGES · NATURAL VOICES
           </span>
         </motion.div>
       </div>

@@ -214,10 +214,10 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
   };
 
   return (
-    <div className="lm-card rounded-2xl border border-cyan-400/35 p-4 sm:p-5 space-y-4">
+    <div className="lm-card rounded-2xl border border-[var(--border-editorial)] p-4 sm:p-5 space-y-4">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-cyan-400">
+          <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[#1F3D2B] dark:text-[#62AD80]">
             Interactive Practice
           </p>
           <h3 className="font-display text-lg font-bold text-[var(--fg-primary)]">
@@ -228,7 +228,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
           type="button"
           onClick={onClose}
           aria-label="Close practice panel"
-          className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-white/10 hover:text-[var(--fg-primary)]"
+          className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-[var(--bg-subcard)] hover:text-[var(--fg-primary)]"
         >
           <X className="h-4 w-4" />
         </button>
@@ -248,8 +248,8 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
             onClick={() => setMode(id as PracticeMode)}
             className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition border ${
               mode === id
-                ? 'border-cyan-400/60 bg-cyan-500/20 text-cyan-200'
-                : 'border-[var(--lm-border)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)] hover:bg-white/5'
+                ? 'border-[#1F3D2B] bg-[#1F3D2B] text-[#F4EFE6] ring-1 ring-[#8B5CF6]/45'
+                : 'border-[var(--border-editorial)] bg-[var(--bg-subcard)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
             }`}
           >
             <Icon className="h-3.5 w-3.5" />
@@ -260,25 +260,25 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
 
       {/* LISTEN & REPEAT */}
       {mode === 'repeat' && (
-        <div className="space-y-3 rounded-xl border border-[var(--lm-border)] bg-black/25 p-4">
+        <div className="space-y-3 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-4">
           <p className="text-base font-semibold text-[var(--fg-primary)]" dir={langMeta?.rtl ? 'rtl' : 'ltr'}>
             {translatedText}
           </p>
           {pronunciation && (
-            <p className="text-xs text-cyan-300">{pronunciation}</p>
+            <p className="text-xs font-medium text-[#1F3D2B] dark:text-[#62AD80]">{pronunciation}</p>
           )}
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => onSpeak(translatedText, targetLang, 1)}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-cyan-500/20 border border-cyan-400/40 px-3 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30"
+              className="zv-btn-primary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
             >
               <Volume2 className="h-4 w-4" /> Listen Normal
             </button>
             <button
               type="button"
               onClick={() => onSpeak(translatedText, targetLang, 0.75)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--lm-border)] px-3 py-2 text-xs font-semibold text-[var(--fg-primary)] hover:bg-white/10"
+              className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold"
             >
               <Volume2 className="h-4 w-4" /> Slow (0.75×)
             </button>
@@ -287,8 +287,8 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
               onClick={toggleMic}
               className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-2 text-xs font-semibold border transition ${
                 listening
-                  ? 'border-rose-400 bg-rose-500/25 text-rose-200'
-                  : 'border-emerald-400/45 bg-emerald-500/20 text-emerald-200 hover:bg-emerald-500/30'
+                  ? 'border-[#C85A68] bg-[#C85A68]/15 text-[#8E2430] dark:text-[#FCA5A5]'
+                  : 'border-[#1F3D2B]/40 dark:border-[#62AD80]/40 bg-[#1F3D2B]/10 dark:bg-[#1F3D2B]/35 text-[#1F3D2B] dark:text-[#62AD80] hover:bg-[#1F3D2B]/20'
               }`}
             >
               {listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
@@ -296,13 +296,13 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
             </button>
           </div>
           {micError && (
-            <p className="text-xs text-rose-300">{micError}</p>
+            <p className="text-xs text-[#8E2430] dark:text-[#FCA5A5]">{micError}</p>
           )}
           {spoken && (
-            <div className="rounded-lg border border-white/10 bg-black/30 p-3 text-xs space-y-1">
+            <div className="rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-card)] p-3 text-xs space-y-1">
               <p className="text-[var(--fg-secondary)]">You said: <strong className="text-[var(--fg-primary)]">{spoken}</strong></p>
               {repeatScore !== null && (
-                <p className={`font-semibold ${repeatScore >= 70 ? 'text-emerald-300' : 'text-amber-300'}`}>
+                <p className={`font-semibold ${repeatScore >= 70 ? 'text-[#1F3D2B] dark:text-[#62AD80]' : 'text-[#8C6422] dark:text-[#C49B57]'}`}>
                   Match score: {repeatScore}% {repeatScore >= 70 ? '— Great pronunciation!' : '— Listen slowly and try again.'}
                 </p>
               )}
@@ -313,7 +313,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
 
       {/* FILL IN THE BLANKS */}
       {mode === 'fill' && (
-        <div className="space-y-3 rounded-xl border border-[var(--lm-border)] bg-black/25 p-4">
+        <div className="space-y-3 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-4">
           <p className="text-xs text-[var(--fg-secondary)]">
             {words.length <= 1
               ? `Type the ${langMeta?.name ?? ''} translation for “${sourceText.slice(0, 40)}”:`
@@ -334,23 +334,23 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
                 if (e.key === 'Enter') checkFill();
               }}
               placeholder="Type missing word..."
-              className="flex-1 min-w-[180px] rounded-xl border border-white/15 bg-black/40 px-3 py-2 text-sm text-[var(--fg-primary)] focus:border-cyan-400 focus:outline-none"
+              className="flex-1 min-w-[180px] rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-card)] px-3 py-2 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
             />
             <button
               type="button"
               onClick={checkFill}
-              className="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110"
+              className="zv-btn-primary rounded-xl px-4 py-2 text-xs font-bold"
             >
               Check
             </button>
           </div>
           {fillResult === 'correct' && (
-            <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-[#1F3D2B] dark:text-[#62AD80]">
               <CheckCircle2 className="h-4 w-4" /> Correct! The word is “{targetBlankWord}” (+10 XP).
             </p>
           )}
           {fillResult === 'wrong' && (
-            <p className="text-xs text-amber-300">
+            <p className="text-xs text-[#8C6422] dark:text-[#C49B57]">
               Not quite. Hint: starts with “{targetBlankWord.slice(0, 2)}”. Try again or listen!
             </p>
           )}
@@ -359,7 +359,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
 
       {/* SENTENCE BUILDER */}
       {mode === 'build' && (
-        <div className="space-y-3 rounded-xl border border-[var(--lm-border)] bg-black/25 p-4">
+        <div className="space-y-3 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-4">
           {words.length < 2 ? (
             <p className="text-xs text-[var(--fg-secondary)]">
               Sentence Builder needs at least 2 words. Try Listen &amp; Repeat or Quick Quiz, or translate a full sentence.
@@ -367,7 +367,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
           ) : (
             <>
               <p className="text-xs text-[var(--fg-secondary)]">Tap the words in order to rebuild the translation:</p>
-              <div className="min-h-[48px] flex flex-wrap gap-1.5 rounded-xl border border-dashed border-white/20 bg-black/30 p-2.5">
+              <div className="min-h-[48px] flex flex-wrap gap-1.5 rounded-xl border border-dashed border-[var(--border-editorial)] bg-[var(--bg-card)] p-2.5">
                 {pickedIds.length === 0 ? (
                   <span className="text-xs text-[var(--fg-secondary)]">Tap word chips below...</span>
                 ) : (
@@ -382,7 +382,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
                           setPickedIds((prev) => prev.filter((x) => x !== id));
                           setBuildResult('idle');
                         }}
-                        className="rounded-lg bg-cyan-500/25 border border-cyan-400/45 px-2.5 py-1 text-xs font-semibold text-cyan-100"
+                        className="rounded-lg bg-[#1F3D2B] border border-[#8B5CF6]/50 px-2.5 py-1 text-xs font-semibold text-[#F4EFE6]"
                       >
                         {item.word}
                       </button>
@@ -401,7 +401,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
                         setPickedIds((prev) => [...prev, w.id]);
                         setBuildResult('idle');
                       }}
-                      className="rounded-lg border border-white/15 bg-white/5 px-2.5 py-1 text-xs font-medium text-[var(--fg-primary)] hover:bg-white/15"
+                      className="rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-card)] px-2.5 py-1 text-xs font-medium text-[var(--fg-primary)] hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6]"
                     >
                       {w.word}
                     </button>
@@ -411,7 +411,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
                 <button
                   type="button"
                   onClick={checkBuild}
-                  className="rounded-xl bg-cyan-500 px-4 py-2 text-xs font-bold text-slate-950 hover:brightness-110"
+                  className="zv-btn-primary rounded-xl px-4 py-2 text-xs font-bold"
                 >
                   Verify Order
                 </button>
@@ -421,16 +421,16 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
                     setPickedIds([]);
                     setBuildResult('idle');
                   }}
-                  className="inline-flex items-center gap-1 rounded-xl border border-white/15 px-3 py-2 text-xs text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
+                  className="zv-btn-secondary inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs"
                 >
                   <RotateCcw className="h-3.5 w-3.5" /> Reset
                 </button>
               </div>
               {buildResult === 'correct' && (
-                <p className="text-xs font-semibold text-emerald-300">Exact match! (+15 XP)</p>
+                <p className="text-xs font-semibold text-[#1F3D2B] dark:text-[#62AD80]">Exact match! (+15 XP)</p>
               )}
               {buildResult === 'wrong' && (
-                <p className="text-xs text-amber-300">Almost there! Double-check the word order or listen again.</p>
+                <p className="text-xs text-[#8C6422] dark:text-[#C49B57]">Almost there! Double-check the word order or listen again.</p>
               )}
             </>
           )}
@@ -439,7 +439,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
 
       {/* QUICK QUIZ */}
       {mode === 'quiz' && (
-        <div className="space-y-3 rounded-xl border border-[var(--lm-border)] bg-black/25 p-4">
+        <div className="space-y-3 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-4">
           <p className="text-xs text-[var(--fg-secondary)]">
             Choose the correct {langMeta?.name} translation for:
           </p>
@@ -449,12 +449,12 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
               const isSelected = quizChoice === opt;
               const isCorrect = opt === quizItem.translated;
               const cls = !quizChoice
-                ? 'border-white/15 bg-white/5 hover:border-cyan-400/50 text-[var(--fg-primary)]'
+                ? 'border-[var(--border-editorial)] bg-[var(--bg-card)] hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6] text-[var(--fg-primary)]'
                 : isCorrect
-                ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
+                ? 'border-[#1F3D2B] dark:border-[#62AD80] bg-[#1F3D2B]/15 dark:bg-[#1F3D2B]/40 text-[#1F3D2B] dark:text-[#62AD80]'
                 : isSelected
-                ? 'border-rose-400 bg-rose-500/20 text-rose-200'
-                : 'border-white/10 bg-white/5 opacity-60 text-[var(--fg-secondary)]';
+                ? 'border-[#C85A68] bg-[#C85A68]/15 text-[#8E2430] dark:text-[#FCA5A5]'
+                : 'border-[var(--border-editorial)] bg-[var(--bg-card)] opacity-60 text-[var(--fg-secondary)]';
               return (
                 <button
                   key={opt}
@@ -475,7 +475,7 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
             <button
               type="button"
               onClick={() => setQuizChoice(null)}
-              className="text-xs text-cyan-300 hover:underline"
+              className="text-xs font-semibold text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
             >
               Try again
             </button>

@@ -15,9 +15,11 @@ import {
   LogIn,
   LogOut,
   Menu,
+  Moon,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
+  Sun,
   Trash2,
   User,
   X,
@@ -54,7 +56,14 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const user = useAppStore((s) => s.user);
+  const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
   const notifications = useAppStore((s) => s.notifications);
+  const resolvedLight =
+    theme === 'light' ||
+    (theme === 'system' &&
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-color-scheme: light)').matches);
   const markNotificationRead = useAppStore((s) => s.markNotificationRead);
   const markAllNotificationsRead = useAppStore((s) => s.markAllNotificationsRead);
   const clearNotifications = useAppStore((s) => s.clearNotifications);
@@ -243,15 +252,13 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                 onClick={(e) => {
                   if (e.target === e.currentTarget) closeMenu(true);
                 }}
-                className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain bg-[#070c14]/[0.97] text-[#e6ebf2] touch-manipulation"
+                className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain bg-[#0C0C0C]/[0.98] text-[#F4EFE6] touch-manipulation"
               >
-                {/* Lightweight gradient aura (zero mobile blur filter repaints) */}
-                <div className="topo-dot-grid opacity-20" />
                 <div
                   className="pointer-events-none fixed inset-0 opacity-75"
                   style={{
                     background:
-                      'radial-gradient(circle at 88% 10%, rgba(97,220,163,0.16), transparent 45%), radial-gradient(circle at 12% 90%, rgba(34,211,238,0.14), transparent 45%)',
+                      'radial-gradient(circle at 86% 12%, rgba(31,61,43,0.34), transparent 46%), radial-gradient(circle at 12% 88%, rgba(139,92,246,0.12), transparent 44%)',
                   }}
                 />
 
@@ -270,8 +277,8 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                   >
                     <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-md" />
                     {location.pathname === '/' && (
-                      <span className="font-display text-sm font-bold tracking-[0.16em] text-white">
-                        ZEN<span className="text-[#61dca3]">VORA</span>
+                      <span className="font-display text-sm font-bold tracking-[0.14em] text-[#F4EFE6]">
+                        ZEN<span className="text-[#E8DCC4]">VORA</span>
                       </span>
                     )}
                   </button>
@@ -280,7 +287,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                     type="button"
                     onClick={() => closeMenu(true)}
                     aria-label="Close navigation menu"
-                    className="slh-mobile-target inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/90 text-white transition active:scale-95 hover:border-[#61dca3]/70 hover:text-[#61dca3] touch-manipulation"
+                    className="slh-mobile-target inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[rgba(232,220,196,0.22)] bg-[#141414] text-[#F4EFE6] transition active:scale-95 hover:border-[#8B5CF6] hover:text-[#E8DCC4] touch-manipulation"
                   >
                     <X className="h-5 w-5" />
                   </button>
@@ -329,7 +336,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                               ? subPanel === item.key
                               : undefined
                           }
-                          className="group slh-mobile-target flex w-full items-center justify-between gap-3 sm:gap-4 rounded-2xl px-2.5 sm:px-5 py-2.5 sm:py-3.5 text-left transition-transform duration-150 active:scale-[0.98] [@media(hover:hover)]:hover:translate-x-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#61dca3] touch-manipulation"
+                          className="group slh-mobile-target flex w-full items-center justify-between gap-3 sm:gap-4 rounded-xl px-2.5 sm:px-5 py-2.5 sm:py-3.5 text-left transition-transform duration-150 active:scale-[0.98] [@media(hover:hover)]:hover:translate-x-1.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] touch-manipulation"
                         >
                           <div className="flex items-center gap-3.5 sm:gap-4 min-w-0">
                             <span
@@ -337,8 +344,8 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                                 isDanger
                                   ? 'border-rose-400/35 bg-rose-500/12 text-rose-300 group-hover:border-rose-400/70'
                                   : isHighlighted
-                                  ? 'border-[#61dca3]/60 bg-[#61dca3]/15 text-[#61dca3]'
-                                  : 'border-[rgba(83,93,125,0.38)] bg-[#0f1b31]/75 text-[#b3b8d4] group-hover:border-[#61dca3]/50 group-hover:text-white'
+                                  ? 'border-[#E8DCC4]/35 bg-[#1F3D2B] text-[#E8DCC4]'
+                                  : 'border-[rgba(232,220,196,0.16)] bg-[#141414] text-[#B5AC9D] group-hover:border-[#1F3D2B] group-hover:text-[#F4EFE6]'
                               }`}
                             >
                               <Icon className="h-5 w-5" />
@@ -347,31 +354,31 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                             <div className="min-w-0">
                               <div className="flex items-center gap-2.5">
                                 <span
-                                  className={`font-display text-xl sm:text-3xl font-bold tracking-tight transition-colors ${
+                                  className={`font-display text-xl sm:text-3xl font-semibold tracking-tight transition-colors ${
                                     isDanger
                                       ? 'text-rose-200 group-hover:text-rose-100'
                                       : isHighlighted
-                                      ? 'text-white'
-                                      : 'text-[#e6ebf2] group-hover:text-white'
+                                      ? 'text-[#F4EFE6]'
+                                      : 'text-[#DCD3C2] group-hover:text-[#F4EFE6]'
                                   }`}
                                 >
                                   {item.label}
                                 </span>
                                 {item.badge > 0 && (
-                                  <span className="inline-flex h-5 sm:h-6 min-w-5 sm:min-w-6 items-center justify-center rounded-full bg-[#61dca3] px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold text-[#070c14]">
+                                  <span className="inline-flex h-5 sm:h-6 min-w-5 sm:min-w-6 items-center justify-center rounded-full bg-[#8B5CF6] px-1.5 sm:px-2 text-[11px] sm:text-xs font-bold text-white">
                                     {item.badge > 9 ? '9+' : item.badge}
                                   </span>
                                 )}
                               </div>
-                              <p className="mt-0.5 truncate text-xs text-[#b3b8d4]">{item.hint}</p>
+                              <p className="mt-0.5 truncate text-xs text-[#A39A8B]">{item.hint}</p>
                             </div>
                           </div>
 
                           <ArrowRight
                             className={`h-4 w-4 sm:h-5 sm:w-5 shrink-0 transition-all duration-200 ${
                               isHighlighted
-                                ? 'translate-x-0 opacity-100 text-[#61dca3]'
-                                : '-translate-x-2 opacity-45 sm:opacity-0 group-hover:translate-x-0 group-hover:opacity-100 text-cyan-300'
+                                ? 'translate-x-0 opacity-100 text-[#8B5CF6]'
+                                : '-translate-x-2 opacity-45 sm:opacity-0 group-hover:translate-x-0 group-hover:opacity-100 text-[#E8DCC4]'
                             }`}
                           />
                         </motion.button>
@@ -379,8 +386,8 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                     })}
 
                     {/* Quick Section Shortcuts for Mobile & Desktop */}
-                    <div className="pt-3 mt-2 border-t border-[rgba(83,93,125,0.28)]">
-                      <p className="px-2.5 sm:px-5 mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#b3b8d4]/75">
+                    <div className="pt-3 mt-2 border-t border-[rgba(232,220,196,0.14)]">
+                      <p className="px-2.5 sm:px-5 mb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A39A8B]">
                         Workspaces
                       </p>
                       <div className="flex flex-wrap gap-2 px-2.5 sm:px-5">
@@ -394,9 +401,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                             key={to}
                             type="button"
                             onClick={() => handleNavigateSubRoute(to, true)}
-                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[rgba(83,93,125,0.38)] bg-[#0f1b31]/75 px-3 py-1.5 text-xs font-semibold text-[#e6ebf2] transition hover:border-[#61dca3]/60 hover:text-[#61dca3] touch-manipulation"
+                            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[rgba(232,220,196,0.16)] bg-[#141414] px-3 py-1.5 text-xs font-semibold text-[#F4EFE6] transition hover:border-[#1F3D2B] hover:bg-[#1F3D2B] touch-manipulation"
                           >
-                            <NavIcon className="h-3.5 w-3.5 text-[#61dca3]" />
+                            <NavIcon className="h-3.5 w-3.5 text-[#E8DCC4]" />
                             {itemLabel}
                           </button>
                         ))}
@@ -413,9 +420,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                           setSubPanel(null);
                           setHoveredKey(null);
                         }}
-                        className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/85 px-3.5 py-2 text-xs font-semibold text-white active:scale-95 hover:border-[#61dca3]/60 touch-manipulation"
+                        className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[rgba(232,220,196,0.2)] bg-[#141414] px-3.5 py-2 text-xs font-semibold text-[#F4EFE6] active:scale-95 hover:border-[#1F3D2B] touch-manipulation"
                       >
-                        <ArrowLeft className="h-4 w-4 text-[#61dca3]" /> Back to Menu
+                        <ArrowLeft className="h-4 w-4 text-[#E8DCC4]" /> Back to Menu
                       </button>
 
                       <AnimatePresence mode="wait">
@@ -426,14 +433,14 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.2 }}
-                        className="rounded-3xl border border-[rgba(83,93,125,0.4)] bg-[#0f1b31]/90 p-5 sm:p-6 shadow-2xl"
+                        className="rounded-2xl border border-[rgba(232,220,196,0.16)] bg-[#141414] p-5 sm:p-6 shadow-2xl"
                       >
-                        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[rgba(83,93,125,0.3)]">
+                        <div className="flex items-center justify-between gap-2 pb-3 border-b border-[rgba(232,220,196,0.14)]">
                           <div>
-                            <h2 className="font-display text-base font-bold text-white">
+                            <h2 className="font-display text-base font-semibold text-[#F4EFE6]">
                               Notifications
                             </h2>
-                            <p className="text-xs text-[#b3b8d4]">{unreadCount} unread updates</p>
+                            <p className="text-xs text-[#A39A8B]">{unreadCount} unread updates</p>
                           </div>
                           <div className="flex items-center gap-1.5">
                             <button
@@ -441,9 +448,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                               onClick={markAllNotificationsRead}
                               disabled={unreadCount === 0}
                               title="Mark all as read"
-                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(83,93,125,0.45)] px-2.5 py-1.5 text-[11px] font-semibold text-white hover:border-[#61dca3]/60 disabled:opacity-45"
+                              className="inline-flex items-center gap-1 rounded-lg border border-[rgba(232,220,196,0.2)] px-2.5 py-1.5 text-[11px] font-semibold text-[#F4EFE6] hover:bg-[#1F3D2B] disabled:opacity-45"
                             >
-                              <CheckCheck className="h-3.5 w-3.5 text-[#61dca3]" /> Mark all
+                              <CheckCheck className="h-3.5 w-3.5 text-[#8B5CF6]" /> Mark all
                             </button>
                             <button
                               type="button"
@@ -451,7 +458,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                               disabled={notifications.length === 0}
                               title="Clear notifications"
                               aria-label="Clear notifications"
-                              className="inline-flex items-center justify-center rounded-lg border border-[rgba(83,93,125,0.45)] p-1.5 text-rose-300 hover:bg-rose-500/15 disabled:opacity-45"
+                              className="inline-flex items-center justify-center rounded-lg border border-[rgba(232,220,196,0.2)] p-1.5 text-rose-300 hover:bg-rose-500/15 disabled:opacity-45"
                             >
                               <Trash2 className="h-3.5 w-3.5" />
                             </button>
@@ -460,7 +467,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
 
                         <div className="mt-3 max-h-72 overflow-y-auto space-y-2 pr-1">
                           {notifications.length === 0 ? (
-                            <p className="py-8 text-center text-xs text-[#b3b8d4]">
+                            <p className="py-8 text-center text-xs text-[#A39A8B]">
                               All caught up! Goal reminders and activity alerts appear here.
                             </p>
                           ) : (
@@ -476,17 +483,17 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                                 }}
                                 className={`w-full rounded-xl border px-3.5 py-2.5 text-left transition ${
                                   n.read
-                                    ? 'border-[rgba(83,93,125,0.25)] bg-[#070c14]/40 opacity-70'
-                                    : 'border-[#61dca3]/40 bg-[#61dca3]/10'
-                                } hover:border-cyan-400/60`}
+                                    ? 'border-[rgba(232,220,196,0.12)] bg-[#0C0C0C]/60 opacity-70'
+                                    : 'border-[#8B5CF6]/45 bg-[#1F3D2B]/45'
+                                } hover:border-[#E8DCC4]/45`}
                               >
                                 <div className="flex items-center justify-between gap-2">
-                                  <span className="text-xs font-semibold text-white">{n.title}</span>
+                                  <span className="text-xs font-semibold text-[#F4EFE6]">{n.title}</span>
                                   {!n.read && (
-                                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#61dca3]" />
+                                    <span className="h-2 w-2 shrink-0 rounded-full bg-[#8B5CF6]" />
                                   )}
                                 </div>
-                                <p className="mt-1 text-xs leading-relaxed text-[#b3b8d4]">
+                                <p className="mt-1 text-xs leading-relaxed text-[#B5AC9D]">
                                   {n.body}
                                 </p>
                               </button>
@@ -503,9 +510,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.2 }}
-                        className="rounded-3xl border border-[rgba(83,93,125,0.4)] bg-[#0f1b31]/90 p-5 sm:p-6 shadow-2xl"
+                        className="rounded-2xl border border-[rgba(232,220,196,0.16)] bg-[#141414] p-5 sm:p-6 shadow-2xl"
                       >
-                        <h2 className="font-display text-base font-bold text-white">Profile</h2>
+                        <h2 className="font-display text-base font-semibold text-[#F4EFE6]">Profile</h2>
                         {user ? (
                           <div className="mt-4 space-y-4">
                             <div className="flex items-center gap-3.5">
@@ -513,21 +520,21 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                                 <img
                                   src={user.avatar_url}
                                   alt={user.full_name}
-                                  className="h-14 w-14 rounded-2xl object-cover border border-[#61dca3]/50"
+                                  className="h-14 w-14 rounded-xl object-cover border border-[#E8DCC4]/35"
                                 />
                               ) : (
-                                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#61dca3] to-[#22d3ee] font-display text-xl font-bold text-[#070c14]">
+                                <div className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#1F3D2B] border border-[#E8DCC4]/25 font-display text-xl font-bold text-[#E8DCC4]">
                                   {user.full_name.slice(0, 1).toUpperCase()}
                                 </div>
                               )}
                               <div className="min-w-0">
-                                <p className="truncate font-display text-base font-bold text-white">
+                                <p className="truncate font-display text-base font-semibold text-[#F4EFE6]">
                                   {user.full_name}
                                 </p>
-                                <p className="truncate text-xs text-[#b3b8d4]">
+                                <p className="truncate text-xs text-[#A39A8B]">
                                   {user.auth_mode === 'local' ? user.email || 'Local Account Session' : user.email}
                                 </p>
-                                <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#61dca3]">
+                                <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#62AD80]">
                                   <ShieldCheck className="h-3.5 w-3.5" />
                                   {user.auth_mode === 'local' ? 'Local account session' : 'Authenticated account'}
                                 </span>
@@ -535,15 +542,15 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                             </div>
 
                             {selectedLanguageLabels.length > 0 && (
-                              <div className="rounded-xl border border-[rgba(83,93,125,0.3)] bg-[#070c14]/50 p-3">
-                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#b3b8d4] mb-1.5">
+                              <div className="rounded-xl border border-[rgba(232,220,196,0.14)] bg-[#0C0C0C]/70 p-3">
+                                <p className="text-[11px] font-semibold uppercase tracking-wider text-[#A39A8B] mb-1.5">
                                   Active Languages
                                 </p>
                                 <div className="flex flex-wrap gap-1.5">
                                   {selectedLanguageLabels.map((langName) => (
                                     <span
                                       key={langName}
-                                      className="rounded-full border border-[rgba(83,93,125,0.4)] bg-[#0f1b31] px-2.5 py-0.5 text-[11px] text-white"
+                                      className="rounded-md border border-[rgba(232,220,196,0.18)] bg-[#1B1B1B] px-2.5 py-0.5 text-[11px] text-[#E8DCC4]"
                                     >
                                       {langName}
                                     </span>
@@ -555,21 +562,21 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                             <button
                               type="button"
                               onClick={() => handleNavigateSubRoute('/profile')}
-                              className="slh-mobile-target flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-2.5 text-xs font-bold text-[#070c14] transition hover:brightness-110"
+                              className="slh-mobile-target flex w-full items-center justify-center gap-2 rounded-lg bg-[#1F3D2B] border border-[#E8DCC4]/20 py-2.5 text-xs font-semibold text-[#F4EFE6] transition hover:bg-[#295039]"
                             >
                               Open Profile &amp; Edit <ArrowRight className="h-3.5 w-3.5" />
                             </button>
                           </div>
                         ) : (
                           <div className="mt-4 space-y-4">
-                            <p className="text-xs leading-relaxed text-[#b3b8d4]">
+                            <p className="text-xs leading-relaxed text-[#A39A8B]">
                               Sign in to view your profile details, upload an avatar, and sync your
                               progress across devices.
                             </p>
                             <button
                               type="button"
                               onClick={() => handleNavigateSubRoute('/login')}
-                              className="slh-mobile-target flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-2.5 text-xs font-bold text-[#070c14] transition hover:brightness-110"
+                              className="slh-mobile-target flex w-full items-center justify-center gap-2 rounded-lg bg-[#1F3D2B] border border-[#E8DCC4]/20 py-2.5 text-xs font-semibold text-[#F4EFE6] transition hover:bg-[#295039]"
                             >
                               <LogIn className="h-4 w-4" /> Sign In to Profile
                             </button>
@@ -585,26 +592,52 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                         animate={{ opacity: 1, y: 0 }}
                         exit={{ opacity: 0, y: -8 }}
                         transition={{ duration: 0.2 }}
-                        className="rounded-3xl border border-[rgba(83,93,125,0.4)] bg-[#0f1b31]/90 p-5 sm:p-6 shadow-2xl space-y-4"
+                        className="rounded-2xl border border-[rgba(232,220,196,0.16)] bg-[#141414] p-5 sm:p-6 shadow-2xl space-y-4"
                       >
                         <div className="flex items-center justify-between">
-                          <h2 className="font-display text-base font-bold text-white">Settings</h2>
-                          <SlidersHorizontal className="h-4 w-4 text-[#61dca3]" />
+                          <h2 className="font-display text-base font-semibold text-[#F4EFE6]">Settings</h2>
+                          <SlidersHorizontal className="h-4 w-4 text-[#8B5CF6]" />
+                        </div>
+
+                        {/* Surface Theme Switch (Sand Beige Light / Obsidian Dark) */}
+                        <div className="grid grid-cols-2 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setTheme('light')}
+                            className={`flex items-center justify-center gap-2 rounded-lg border py-2 text-xs font-semibold transition ${
+                              resolvedLight
+                                ? 'border-[#8B5CF6] bg-[#E8DCC4] text-[#0C0C0C]'
+                                : 'border-[rgba(232,220,196,0.16)] bg-[#0C0C0C]/70 text-[#B5AC9D] hover:text-[#F4EFE6]'
+                            }`}
+                          >
+                            <Sun className="h-3.5 w-3.5" /> Sand Beige
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setTheme('dark')}
+                            className={`flex items-center justify-center gap-2 rounded-lg border py-2 text-xs font-semibold transition ${
+                              !resolvedLight
+                                ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6]'
+                                : 'border-[rgba(232,220,196,0.16)] bg-[#0C0C0C]/70 text-[#B5AC9D] hover:text-[#F4EFE6]'
+                            }`}
+                          >
+                            <Moon className="h-3.5 w-3.5" /> Obsidian
+                          </button>
                         </div>
 
                         {/* Notification & Language Status */}
-                        <div className="rounded-xl border border-[rgba(83,93,125,0.3)] bg-[#070c14]/50 p-3 space-y-2 text-xs">
-                          <div className="flex items-center justify-between text-[#b3b8d4]">
+                        <div className="rounded-xl border border-[rgba(232,220,196,0.14)] bg-[#0C0C0C]/70 p-3 space-y-2 text-xs">
+                          <div className="flex items-center justify-between text-[#B5AC9D]">
                             <span className="inline-flex items-center gap-1.5">
-                              <Bell className="h-3.5 w-3.5 text-cyan-300" /> Browser alerts
+                              <Bell className="h-3.5 w-3.5 text-[#8B5CF6]" /> Browser alerts
                             </span>
-                            <span className="font-semibold text-white capitalize">{notifPermission}</span>
+                            <span className="font-semibold text-[#F4EFE6] capitalize">{notifPermission}</span>
                           </div>
-                          <div className="flex items-center justify-between text-[#b3b8d4]">
+                          <div className="flex items-center justify-between text-[#B5AC9D]">
                             <span className="inline-flex items-center gap-1.5">
-                              <Globe2 className="h-3.5 w-3.5 text-[#61dca3]" /> Languages synced
+                              <Globe2 className="h-3.5 w-3.5 text-[#62AD80]" /> Languages synced
                             </span>
-                            <span className="font-semibold text-white">
+                            <span className="font-semibold text-[#F4EFE6]">
                               {user ? `${user.selected_languages.length} selected` : 'Sign in required'}
                             </span>
                           </div>
@@ -614,7 +647,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                           <button
                             type="button"
                             onClick={() => handleNavigateSubRoute('/settings')}
-                            className="slh-mobile-target flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-2.5 text-xs font-bold text-[#070c14] transition hover:brightness-110"
+                            className="slh-mobile-target flex w-full items-center justify-center gap-2 rounded-lg bg-[#1F3D2B] border border-[#E8DCC4]/20 py-2.5 text-xs font-semibold text-[#F4EFE6] transition hover:bg-[#295039]"
                           >
                             Open Full Settings Page <ArrowRight className="h-3.5 w-3.5" />
                           </button>
@@ -622,7 +655,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                           <button
                             type="button"
                             onClick={() => handleNavigateSubRoute('/login')}
-                            className="slh-mobile-target flex w-full items-center justify-center gap-2 rounded-xl border border-[#61dca3]/50 bg-[#61dca3]/15 py-2.5 text-xs font-bold text-[#61dca3] transition hover:bg-[#61dca3]/25"
+                            className="slh-mobile-target flex w-full items-center justify-center gap-2 rounded-lg border border-[#8B5CF6]/50 bg-[#1F3D2B]/40 py-2.5 text-xs font-semibold text-[#E8DCC4] transition hover:bg-[#1F3D2B]"
                           >
                             Sign in for Account Settings
                           </button>
@@ -651,12 +684,12 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
         aria-haspopup="dialog"
         className={
           buttonClassName ||
-          'slh-mobile-target relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/75 text-white transition hover:border-[#61dca3]/60 hover:text-[#61dca3] touch-manipulation'
+          'slh-mobile-target relative inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-card)]/90 text-[var(--fg-primary)] transition hover:border-[#1F3D2B] hover:text-[#1F3D2B] dark:hover:text-[#E8DCC4] touch-manipulation'
         }
       >
         {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         {!open && unreadCount > 0 && (
-          <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#61dca3] px-1 text-[9px] font-bold text-[#070c14]">
+          <span className="absolute -right-1 -top-1 grid h-4 min-w-4 place-items-center rounded-full bg-[#8B5CF6] px-1 text-[9px] font-bold text-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}

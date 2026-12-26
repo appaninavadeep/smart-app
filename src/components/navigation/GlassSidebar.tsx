@@ -134,7 +134,7 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
                     setMobileOpen(false);
                   }
                 }}
-                className={`zv-glass-item group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 min-h-[42px] text-left text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 active:scale-[0.985] ${
+                className={`zv-glass-item group relative flex w-full items-center gap-3 rounded-xl px-3 py-2.5 min-h-[42px] text-left text-[13px] font-medium transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8B5CF6] active:scale-[0.985] ${
                   isCollapsedMode ? 'justify-center px-0' : 'justify-between'
                 } ${isActive ? 'zv-glass-item-active font-semibold' : 'zv-glass-item-idle'}`}
               >
@@ -207,7 +207,7 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
                             sub.onClick();
                             if (inDrawer) setMobileOpen(false);
                           }}
-                          className={`group/sub flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-cyan-400 active:scale-[0.985] ${
+                          className={`group/sub flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-[#8B5CF6] active:scale-[0.985] ${
                             sub.active ? 'zv-glass-sub-active font-semibold' : 'zv-glass-sub-idle'
                           }`}
                         >
@@ -215,7 +215,7 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
                             <span
                               className={`h-1.5 w-1.5 rounded-full transition-transform duration-150 ${
                                 sub.active
-                                  ? 'bg-emerald-400 scale-125'
+                                  ? 'bg-[#8B5CF6] scale-125'
                                   : 'bg-current opacity-40 group-hover/sub:opacity-85'
                               }`}
                             />
@@ -261,7 +261,7 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
               onClick={toggleCollapsed}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="zv-glass-icon-btn grid h-9 w-9 shrink-0 place-items-center rounded-xl transition active:scale-95 focus-visible:outline-2 focus-visible:outline-cyan-400"
+              className="zv-glass-icon-btn grid h-9 w-9 shrink-0 place-items-center rounded-xl transition active:scale-95 focus-visible:outline-2 focus-visible:outline-[#8B5CF6]"
             >
               <Menu className="h-4 w-4" />
             </button>

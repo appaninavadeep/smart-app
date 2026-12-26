@@ -101,7 +101,9 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                   setView(db.defaultView);
                 }}
                 className={`h-8 px-3 text-xs font-semibold ${
-                  db.id === activeDb?.id ? 'text-cyan-300' : 'text-[var(--fg-secondary)]'
+                  db.id === activeDb?.id
+                    ? '!bg-[#1F3D2B] !text-[#F4EFE6] !border-[#8B5CF6]'
+                    : 'text-[var(--fg-secondary)]'
                 }`}
               >
                 <span className="inline-flex items-center gap-1.5">
@@ -114,7 +116,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
             <SoapBubbleButton onClick={() => setShowNewProp((v) => !v)} className="h-8 px-3 text-[11px] font-semibold">
               + Property
             </SoapBubbleButton>
-            <SoapBubbleButton onClick={() => setShowNewDb((v) => !v)} className="h-8 px-3 text-[11px] font-semibold text-cyan-200">
+            <SoapBubbleButton onClick={() => setShowNewDb((v) => !v)} className="h-8 px-3 text-[11px] font-semibold">
               <span className="inline-flex items-center gap-1"><Plus className="h-3.5 w-3.5" /> New Database</span>
             </SoapBubbleButton>
           </div>
@@ -129,18 +131,18 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
               setShowNewDb(false);
               onNotify('Database created!');
             }}
-            className="relative z-10 flex flex-wrap gap-2 rounded-xl border border-white/10 bg-black/25 p-2.5"
+            className="relative z-10 flex flex-wrap gap-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-2.5"
           >
             <input
               value={newDbName}
               onChange={(e) => setNewDbName(e.target.value)}
               placeholder="Database name..."
-              className="flex-1 min-w-[160px] rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-xs"
+              className="flex-1 min-w-[160px] rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
             />
             <select
               value={newDbKind}
               onChange={(e) => setNewDbKind(e.target.value as DbPresetKind)}
-              className="rounded-lg border border-white/10 bg-slate-900 px-2.5 py-1.5 text-xs capitalize"
+              className="rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-xs capitalize text-[var(--fg-primary)]"
             >
               {DB_KINDS.map((k) => (
                 <option key={k} value={k}>{k}</option>
@@ -164,18 +166,18 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
               setShowNewProp(false);
               onNotify(`Added "${newPropName}" property.`);
             }}
-            className="relative z-10 flex flex-wrap gap-2 rounded-xl border border-white/10 bg-black/25 p-2.5"
+            className="relative z-10 flex flex-wrap gap-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-2.5"
           >
             <input
               value={newPropName}
               onChange={(e) => setNewPropName(e.target.value)}
               placeholder="Property name..."
-              className="flex-1 min-w-[160px] rounded-lg border border-white/10 bg-black/30 px-2.5 py-1.5 text-xs"
+              className="flex-1 min-w-[160px] rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
             />
             <select
               value={newPropType}
               onChange={(e) => setNewPropType(e.target.value as DbPropertyType)}
-              className="rounded-lg border border-white/10 bg-slate-900 px-2.5 py-1.5 text-xs capitalize"
+              className="rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-xs capitalize text-[var(--fg-primary)]"
             >
               {(['text', 'number', 'date', 'status', 'select', 'multiselect', 'checkbox', 'url', 'person'] as DbPropertyType[]).map((t) => (
                 <option key={t} value={t}>{t}</option>
@@ -186,7 +188,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
         )}
 
         {/* 6 View Switcher + Filter / Sort / Search */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-editorial)] pt-3">
           <div className="flex flex-wrap gap-1">
             {VIEW_TABS.map(({ id, label, icon: Icon }) => (
               <button
@@ -195,8 +197,8 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                 onClick={() => setView(id)}
                 className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                   view === id
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
-                    : 'text-[var(--fg-secondary)] border border-transparent hover:bg-white/5'
+                    ? 'bg-[#1F3D2B] text-[#F4EFE6] border border-[#8B5CF6]/60'
+                    : 'text-[var(--fg-secondary)] border border-transparent hover:bg-[#1F3D2B]/10'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" /> {label}
@@ -216,7 +218,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
               <select
                 value={statusFilter}
                 onChange={(e) => setStatusFilter(e.target.value)}
-                className="rounded-lg border border-white/15 bg-slate-900 px-2.5 py-1.5 text-[11px]"
+                className="rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-[11px] text-[var(--fg-primary)]"
               >
                 <option value="ALL">All statuses</option>
                 {statusOptions.map((opt) => (
@@ -227,7 +229,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as 'title' | 'updated')}
-              className="rounded-lg border border-white/15 bg-slate-900 px-2.5 py-1.5 text-[11px]"
+              className="rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-[11px] text-[var(--fg-primary)]"
             >
               <option value="updated">Sort: Recent</option>
               <option value="title">Sort: A–Z</option>
@@ -241,11 +243,11 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
             value={newRecTitle}
             onChange={(e) => setNewRecTitle(e.target.value)}
             placeholder={`Add new entry to ${activeDb?.name ?? 'database'}...`}
-            className="flex-1 rounded-xl border border-white/15 bg-black/25 px-3 py-2 text-xs focus:border-cyan-400/50 focus:outline-none"
+            className="flex-1 rounded-xl border border-[var(--border-editorial)] px-3 py-2 text-xs text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
           />
-          <SoapBubbleButton type="submit" className="h-9 px-4 text-xs font-semibold text-cyan-200">
+          <button type="submit" className="zv-btn-primary rounded-xl h-9 px-4 text-xs font-semibold">
             <span className="inline-flex items-center gap-1"><Plus className="h-3.5 w-3.5" /> Add</span>
-          </SoapBubbleButton>
+          </button>
         </form>
       </SoapBubbleSurface>
 
@@ -260,7 +262,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
         >
           <table className="relative z-10 w-full min-w-[680px] text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">
+              <tr className="border-b border-[var(--border-editorial)] text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">
                 <th className="py-2 px-2">Title</th>
                 {activeDb.properties.map((p) => (
                   <th key={p.id} className="py-2 px-2">{p.name}</th>
@@ -268,14 +270,14 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                 <th className="py-2 px-2 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-[var(--border-editorial)]">
               {dbRecords.map((r) => (
-                <tr key={r.id} className="hover:bg-white/5">
+                <tr key={r.id} className="hover:bg-[#1F3D2B]/5">
                   <td className="py-2 px-2">
                     <input
                       value={r.title}
                       onChange={(e) => updateRecord(r.id, { title: e.target.value })}
-                      className="w-full bg-transparent font-semibold text-[var(--fg-primary)] focus:outline-none"
+                      className="w-full !bg-transparent font-semibold text-[var(--fg-primary)] focus:outline-none"
                     />
                   </td>
                   {activeDb.properties.map((p) => {
@@ -289,7 +291,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                             onChange={(e) =>
                               updateRecord(r.id, { values: { ...r.values, [p.id]: e.target.checked } })
                             }
-                            className="accent-cyan-400"
+                            className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                           />
                         ) : p.type === 'status' || p.type === 'select' ? (
                           <select
@@ -297,7 +299,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                             onChange={(e) =>
                               updateRecord(r.id, { values: { ...r.values, [p.id]: e.target.value } })
                             }
-                            className="rounded-md border border-white/10 bg-slate-900 px-2 py-1 text-[11px]"
+                            className="rounded-md border border-[var(--border-editorial)] px-2 py-1 text-[11px] text-[var(--fg-primary)]"
                           >
                             <option value="">—</option>
                             {(p.options ?? []).map((o) => (
@@ -311,7 +313,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                             onChange={(e) =>
                               updateRecord(r.id, { values: { ...r.values, [p.id]: e.target.value } })
                             }
-                            className="rounded-md border border-white/10 bg-black/30 px-2 py-1 text-[11px]"
+                            className="rounded-md border border-[var(--border-editorial)] px-2 py-1 text-[11px] text-[var(--fg-primary)]"
                           />
                         ) : (
                           <input
@@ -330,17 +332,17 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                                 },
                               })
                             }
-                            className="w-full min-w-[90px] bg-transparent text-[11px] focus:outline-none"
+                            className="w-full min-w-[90px] !bg-transparent text-[11px] text-[var(--fg-body)] focus:outline-none"
                           />
                         )}
                       </td>
                     );
                   })}
                   <td className="py-2 px-2 text-right whitespace-nowrap">
-                    <button type="button" onClick={() => duplicateRecord(r.id)} className="p-1 text-slate-400 hover:text-cyan-300" title="Duplicate">
+                    <button type="button" onClick={() => duplicateRecord(r.id)} className="p-1 text-[var(--fg-secondary)] hover:text-[#1F3D2B] dark:hover:text-[#62AD80]" title="Duplicate">
                       <Copy className="h-3.5 w-3.5" />
                     </button>
-                    <button type="button" onClick={() => deleteRecord(r.id)} className="p-1 text-slate-400 hover:text-rose-400" title="Delete">
+                    <button type="button" onClick={() => deleteRecord(r.id)} className="p-1 text-[var(--fg-secondary)] hover:text-rose-500" title="Delete">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </td>
@@ -363,7 +365,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                 </div>
                 <div className="relative z-10 space-y-2">
                   {colRecords.map((r) => (
-                    <div key={r.id} className="rounded-xl border border-white/10 bg-black/25 p-2.5 text-xs space-y-1.5">
+                    <div key={r.id} className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-2.5 text-xs space-y-1.5">
                       <p className="font-semibold text-[var(--fg-primary)]">{r.title}</p>
                       {statusProp && (
                         <select
@@ -371,7 +373,7 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                           onChange={(e) =>
                             updateRecord(r.id, { values: { ...r.values, [statusProp.id]: e.target.value } })
                           }
-                          className="w-full rounded bg-slate-900 px-1.5 py-0.5 text-[10px]"
+                          className="w-full rounded border border-[var(--border-editorial)] px-1.5 py-0.5 text-[10px] text-[var(--fg-primary)]"
                         >
                           {statusOptions.map((o) => <option key={o} value={o}>{o}</option>)}
                         </select>
@@ -408,24 +410,24 @@ export const DatabaseStudio: React.FC<{ onNotify: (msg: string) => void }> = ({ 
                       <p className="text-sm font-semibold text-[var(--fg-primary)] truncate">{r.title}</p>
                       <div className="flex flex-wrap gap-1.5 text-[10px]">
                         {st && (
-                          <span className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-2 py-0.5 text-cyan-200">
+                          <span className="rounded-full border border-[#1F3D2B]/35 bg-[#1F3D2B]/12 dark:border-[#62AD80]/35 dark:bg-[#1F3D2B]/45 px-2 py-0.5 font-medium text-[#1F3D2B] dark:text-[#E8DCC4]">
                             {st}
                           </span>
                         )}
-                        <span className="rounded-full border border-white/10 px-2 py-0.5 text-[var(--fg-secondary)]">
+                        <span className="rounded-full border border-[var(--border-editorial)] px-2 py-0.5 text-[var(--fg-secondary)]">
                           {dt}
                         </span>
                       </div>
                       {view === 'timeline' && (
-                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-white/10">
+                        <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subcard)]">
                           <div
-                            className="h-full bg-gradient-to-r from-cyan-400 to-purple-500"
+                            className="h-full bg-[#1F3D2B] dark:bg-[#8B5CF6]"
                             style={{ width: `${Math.min(100, Math.max(12, Number(r.values['p-score'] ?? 40)))}%` }}
                           />
                         </div>
                       )}
                     </div>
-                    <button type="button" onClick={() => deleteRecord(r.id)} className="text-slate-400 hover:text-rose-400">
+                    <button type="button" onClick={() => deleteRecord(r.id)} className="text-[var(--fg-secondary)] hover:text-rose-500">
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>

@@ -250,7 +250,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
         className={`relative inline-flex h-4 w-4 shrink-0 overflow-hidden rounded-full ${className}`}
       >
         {prefersReduced ? (
-          <span className="m-auto h-2 w-2 rounded-full bg-[#61dca3]" />
+          <span className="m-auto h-2 w-2 rounded-full bg-[#8B5CF6]" />
         ) : (
           <video
             src={cachedVideoObjectUrl || VIDEO_ASSET_SRC}
@@ -280,12 +280,12 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
         role="status"
         aria-live="polite"
         data-zv-status={variant}
-        className={`flex flex-wrap items-center gap-3.5 rounded-2xl border px-4 py-3 bg-transparent transition-colors ${
+        className={`flex flex-wrap items-center gap-3.5 rounded-xl border px-4 py-3 bg-[var(--bg-card)]/90 transition-colors ${
           error || isOffline
-            ? 'border-amber-400/40 text-amber-800 dark:text-amber-100'
+            ? 'border-amber-600/40 text-amber-800 dark:text-amber-200'
             : isRestored
-            ? 'border-emerald-400/40 text-emerald-800 dark:text-emerald-100'
-            : 'border-slate-900/12 dark:border-white/14 text-[var(--fg-primary)]'
+            ? 'border-[#1F3D2B]/45 text-[#1F3D2B] dark:text-[#62AD80]'
+            : 'border-[var(--border-editorial)] text-[var(--fg-primary)]'
         } ${className}`}
       >
         <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0">
@@ -299,7 +299,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
           {title && (
             <div className="flex items-center gap-1.5 text-xs font-bold tracking-tight">
               {isOffline && <WifiOff className="h-3.5 w-3.5 text-amber-400 shrink-0" />}
-              {isRestored && <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400 shrink-0" />}
+              {isRestored && <CheckCircle2 className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80] shrink-0" />}
               {error && !isOffline && <AlertCircle className="h-3.5 w-3.5 text-rose-400 shrink-0" />}
               <span className="truncate">{title}</span>
             </div>
@@ -325,7 +325,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
           <button
             type="button"
             onClick={onRetry}
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-cyan-500/35 bg-cyan-500/15 px-3 py-1.5 text-xs font-semibold text-sky-700 dark:text-cyan-200 transition hover:bg-cyan-500/25 active:scale-95 touch-manipulation"
+            className="zv-btn-primary inline-flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold active:scale-95 touch-manipulation"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span>{retryLabel}</span>
@@ -346,20 +346,20 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: prefersReduced ? 0.14 : 0.2, ease: [0.22, 1, 0.36, 1] }}
-      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center px-3 sm:px-6 py-6 bg-[#070c14]/25 backdrop-blur-md ${className}`}
+      className={`fixed inset-0 z-[150] flex flex-col items-center justify-center px-3 sm:px-6 py-6 bg-black/30 backdrop-blur-md ${className}`}
     >
       {onDismiss && (
         <button
           type="button"
           onClick={onDismiss}
           aria-label={dismissLabel}
-          className="fixed right-4 top-4 sm:right-6 sm:top-6 z-20 grid h-9 w-9 place-items-center rounded-full border border-slate-900/15 dark:border-white/20 bg-white/75 dark:bg-[#070c14]/65 text-slate-700 dark:text-slate-200 transition hover:scale-105 touch-manipulation"
+          className="fixed right-4 top-4 sm:right-6 sm:top-6 z-20 grid h-9 w-9 place-items-center rounded-full border border-[var(--border-editorial)] bg-[var(--bg-card)]/90 text-[var(--fg-primary)] transition hover:scale-105 touch-manipulation"
         >
           <X className="h-4 w-4" />
         </button>
       )}
 
-      {/* Bigger Centered Pet Flight Track Left -> Right (2s) */}
+      {/* Bigger Centered Pet Flight Track Left -> Right */}
       <div className="zv-pet-lane mx-auto max-w-4xl h-40 sm:h-52 md:h-60 flex items-center">
         <div className="zv-pet-runner zv-pet-runner-fullscreen h-40 w-40 sm:h-52 sm:w-52 md:h-60 md:w-60">
           <TransparentPetSprite
@@ -369,13 +369,13 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
         </div>
       </div>
 
-      {/* Lightweight Translucent Caption Strip */}
-      <div className="mt-3 flex max-w-md flex-col items-center rounded-2xl border border-white/12 bg-[#070c14]/55 px-5 py-3 text-center shadow-lg">
+      {/* Editorial Status Caption Card */}
+      <div className="mt-3 flex max-w-md flex-col items-center rounded-xl border border-[rgba(232,220,196,0.2)] bg-[#0C0C0C]/92 px-5 py-3.5 text-center shadow-xl">
         {(isOffline || isRestored || error) && (
           <div
             className={`mb-2 inline-flex items-center gap-1.5 rounded-full px-3 py-0.5 text-[11px] font-semibold tracking-wide ${
               isRestored
-                ? 'border border-emerald-400/50 bg-emerald-500/15 text-emerald-300'
+                ? 'border border-[#62AD80]/50 bg-[#1F3D2B] text-[#E8DCC4]'
                 : error && !isOffline
                 ? 'border border-rose-400/50 bg-rose-500/15 text-rose-200'
                 : 'border border-amber-400/50 bg-amber-500/15 text-amber-200'
@@ -425,7 +425,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
               <button
                 type="button"
                 onClick={onRetry}
-                className="inline-flex min-h-[40px] items-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] px-5 py-2 text-xs font-bold text-[#070c14] shadow-lg transition hover:brightness-110 active:scale-95 touch-manipulation"
+                className="inline-flex min-h-[40px] items-center gap-2 rounded-lg bg-[#1F3D2B] border border-[#E8DCC4]/25 px-5 py-2 text-xs font-semibold text-[#F4EFE6] shadow-lg transition hover:bg-[#295039] active:scale-95 touch-manipulation"
               >
                 <RefreshCw className="h-3.5 w-3.5" />
                 <span>{retryLabel}</span>

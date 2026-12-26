@@ -118,7 +118,7 @@ export const ScrollFollowerPet: React.FC<ScrollFollowerPetProps> = ({
       <div
         className="relative grid h-[74px] w-[74px] sm:h-[82px] sm:w-[82px] place-items-center rounded-full border-2 shadow-2xl backdrop-blur-xs"
         style={{
-          background: `radial-gradient(circle at 35% 30%, ${palette.bellTop}55, ${palette.bellBottom}35 70%, rgba(7,12,20,0.75))`,
+          background: `radial-gradient(circle at 35% 30%, ${palette.bellTop}55, ${palette.bellBottom}35 70%, rgba(12,12,12,0.84))`,
           borderColor: palette.accent,
           boxShadow: `0 0 24px ${palette.auraInner}`,
         }}
@@ -133,7 +133,7 @@ export const ScrollFollowerPet: React.FC<ScrollFollowerPetProps> = ({
       </div>
       {label && (
         <span
-          className="mt-1 rounded-full bg-[#070c14]/90 border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-white shadow"
+          className="mt-1 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider text-[#F4EFE6] shadow"
           style={{ borderColor: `${palette.accent}70` }}
         >
           {label}
@@ -232,9 +232,9 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
         <div
           className="shrink-0 grid h-[126px] w-[126px] place-items-center rounded-full border-2 shadow-2xl"
           style={{
-            background: `radial-gradient(circle at 35% 30%, ${activeUnit.petPalette.bellTop}48, ${activeUnit.petPalette.bellBottom}28 70%, rgba(7,12,20,0.85))`,
+            background: `radial-gradient(circle at 35% 30%, ${activeUnit.petPalette.bellTop}48, ${activeUnit.petPalette.bellBottom}28 70%, rgba(12,12,12,0.88))`,
             borderColor: activeUnit.petPalette.accent,
-            boxShadow: `0 0 28px ${activeUnit.petPalette.auraInner}`,
+            boxShadow: `0 0 24px ${activeUnit.petPalette.auraInner}`,
           }}
         >
           <JellyfishPet
@@ -248,17 +248,14 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
         </div>
 
         <div className="flex-1 text-center sm:text-left space-y-2 min-w-0">
-          <div
-            className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]"
-            style={{ color: activeUnit.petPalette.accent }}
-          >
-            <InfinityIcon className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#1F3D2B] dark:text-[#62AD80]">
+            <InfinityIcon className="h-3.5 w-3.5 text-[#8B5CF6]" />
             Units {pageStart}–{pageEnd} / ∞ · {completedUnitsTotal} Units Mastered
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.9)]">
+          <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--fg-primary)]">
             Unit {activeUnit.unit}: {activeUnit.topic}
           </h1>
-          <p className="text-xs sm:text-sm text-white/80 drop-shadow-[0_1px_6px_rgba(0,0,0,0.85)]">
+          <p className="text-xs sm:text-sm text-[var(--fg-secondary)]">
             Unlimited Units from beginner words to native mastery. Tap any Pet Circle to open its 5 Stages!
           </p>
 
@@ -266,27 +263,23 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectUnit(activeUnit)}
-              className="slh-mobile-target inline-flex items-center gap-2 rounded-2xl border-b-4 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition active:translate-y-0.5 hover:brightness-110"
-              style={{
-                backgroundColor: activeUnit.petPalette.accent,
-                borderColor: activeUnit.petPalette.skirt,
-              }}
+              className="zv-btn-primary slh-mobile-target inline-flex items-center gap-2 rounded-2xl px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider active:translate-y-0.5"
             >
-              <Play className="h-4 w-4 fill-white" /> Open Unit {activeUnit.unit} ({activeStats.stagesCleared}/5 Stages)
+              <Play className="h-4 w-4 fill-current" /> Open Unit {activeUnit.unit} ({activeStats.stagesCleared}/5 Stages)
             </button>
             <button
               type="button"
               onClick={() => onOpenNotes(activeUnit)}
-              className="slh-mobile-target inline-flex items-center gap-1.5 rounded-2xl border border-white/25 bg-transparent px-4 py-2.5 text-xs font-bold text-white hover:border-cyan-400/70"
+              className="zv-btn-secondary slh-mobile-target inline-flex items-center gap-1.5 rounded-2xl px-4 py-2.5 text-xs font-bold"
             >
-              <BookOpen className="h-3.5 w-3.5 text-cyan-300" /> Topic Notes
+              <BookOpen className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> Topic Notes
             </button>
           </div>
         </div>
       </div>
 
       {/* Unlimited Mastery Tiers + Jump to ANY Unit # + Pagination */}
-      <div className="space-y-2.5 py-2.5 border-y border-white/10 bg-transparent">
+      <div className="space-y-2.5 py-2.5 border-y border-[var(--border-editorial)] bg-transparent">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5">
             {LEVEL_TIERS.map((tier) => {
@@ -298,10 +291,9 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                   onClick={() => onJumpToUnit(tier.startLevel)}
                   className={`rounded-full border px-3 py-1 text-[11px] font-bold transition ${
                     active
-                      ? 'text-white border-transparent shadow-sm'
-                      : 'border-white/15 bg-transparent text-white/75 hover:text-white hover:border-white/35'
+                      ? 'border-[#1F3D2B] bg-[#1F3D2B] text-[#F4EFE6] ring-1 ring-[#8B5CF6]/55'
+                      : 'border-[var(--border-editorial)] bg-[var(--bg-card)] text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]'
                   }`}
-                  style={active ? { backgroundColor: tier.accent } : undefined}
                 >
                   {tier.label}
                 </button>
@@ -323,23 +315,23 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
               onChange={(e) => setJumpInput(e.target.value)}
               aria-label="Jump to any Unit number"
               placeholder="Unit #"
-              className="w-20 rounded-full border border-white/20 bg-transparent px-3 py-1.5 text-xs font-bold text-center text-white focus:border-cyan-400 focus:outline-none"
+              className="w-20 rounded-full border border-[var(--border-editorial)] bg-[var(--bg-card)] px-3 py-1.5 text-xs font-bold text-center text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
             />
             <button
               type="submit"
-              className="rounded-full border border-white/25 bg-transparent px-3.5 py-1.5 text-[11px] font-extrabold uppercase text-white hover:border-white/45"
+              className="zv-btn-secondary rounded-full px-3.5 py-1.5 text-[11px] font-extrabold uppercase"
             >
               Go
             </button>
           </form>
         </div>
 
-        <div className="flex items-center justify-between text-xs text-white/80">
+        <div className="flex items-center justify-between text-xs text-[var(--fg-secondary)]">
           <button
             type="button"
             disabled={unitPage === 0}
             onClick={() => setUnitPage((p) => Math.max(0, p - 1))}
-            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-transparent px-3.5 py-1.5 font-bold disabled:opacity-35 hover:border-white/40"
+            className="zv-btn-secondary inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-bold disabled:opacity-35"
           >
             <ChevronLeft className="h-4 w-4" /> Prev 12
           </button>
@@ -349,7 +341,7 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
           <button
             type="button"
             onClick={() => setUnitPage((p) => p + 1)}
-            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-transparent px-3.5 py-1.5 font-bold hover:border-white/40"
+            className="zv-btn-secondary inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 font-bold"
           >
             Next 12 <ChevronRight className="h-4 w-4" />
           </button>
@@ -372,12 +364,12 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
             return (
               <React.Fragment key={unit.unit}>
                 {isSentenceMilestone && (
-                  <div className="mb-5 w-full rounded-2xl border border-sky-400/40 bg-sky-500/12 px-4 py-3 flex flex-wrap items-center justify-between gap-2 backdrop-blur-xs">
+                  <div className="mb-5 lm-card w-full rounded-2xl border px-4 py-3 flex flex-wrap items-center justify-between gap-2">
                     <div>
-                      <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-sky-300">
+                      <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-[#8B5CF6]">
                         <MessageSquareText className="h-3.5 w-3.5" /> Unit 10 Milestone · Beginner Sentences Begin!
                       </p>
-                      <h2 className="mt-0.5 font-display text-sm sm:text-base font-extrabold text-white">
+                      <h2 className="mt-0.5 font-display text-sm sm:text-base font-extrabold text-[var(--fg-primary)]">
                         Now combine words into friendly everyday sentences through infinite mastery!
                       </h2>
                     </div>
@@ -394,8 +386,7 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                   >
                     {isActive && (
                       <span
-                        className="mb-1.5 rounded-xl bg-[#070c14]/90 border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow animate-bounce"
-                        style={{ color: pet.accent, borderColor: `${pet.accent}70` }}
+                        className="mb-1.5 rounded-xl bg-[#0C0C0C] border border-[#8B5CF6]/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F4EFE6] shadow animate-bounce"
                       >
                         Current Unit
                       </span>
@@ -404,17 +395,17 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                     <div className="relative flex items-center gap-3.5 sm:gap-4">
                       {/* COLORED CIRCLE WITH THEMED PET INSIDE */}
                       <div className="relative shrink-0">
-                        {isActive && <ActiveSegmentedRing color={pet.accent} />}
+                        {isActive && <ActiveSegmentedRing color="#8B5CF6" />}
                         <button
                           type="button"
                           onClick={() => onSelectUnit(unit)}
                           aria-label={`Open Unit ${unit.unit}: ${unit.topic} (${pet.id} ${unit.petExpression} pet)`}
                           style={{
-                            background: `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}42 66%, rgba(7,12,20,0.88))`,
-                            borderColor: pet.accent,
-                            boxShadow: `0 7px 0 ${pet.skirt}, 0 0 22px ${pet.auraOuter}`,
+                            background: `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}42 66%, rgba(12,12,12,0.9))`,
+                            borderColor: isActive ? '#8B5CF6' : pet.accent,
+                            boxShadow: `0 6px 0 ${pet.skirt}, 0 0 18px ${pet.auraOuter}`,
                           }}
-                          className="relative z-10 grid h-[82px] w-[82px] place-items-center rounded-full border-2 text-white transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                          className="relative z-10 grid h-[82px] w-[82px] place-items-center rounded-full border-2 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                         >
                           <JellyfishPet
                             asDiv
@@ -425,11 +416,11 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                             caption=""
                           />
                           {isDone && (
-                            <Crown className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-[#070c14] p-0.5 text-amber-300 border border-amber-300/60" />
+                            <Crown className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-[#0C0C0C] p-0.5 text-[#C49B57] border border-[#C49B57]/70" />
                           )}
                           <span
-                            className="absolute -bottom-2 rounded-full bg-[#070c14]/95 border px-2 py-0.5 font-mono-tech text-[10px] font-extrabold text-white"
-                            style={{ borderColor: pet.accent }}
+                            className="absolute -bottom-2 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[10px] font-extrabold text-[#F4EFE6]"
+                            style={{ borderColor: isActive ? '#8B5CF6' : pet.accent }}
                           >
                             Unit {unit.unit}
                           </span>
@@ -440,21 +431,17 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                       <button
                         type="button"
                         onClick={() => onSelectUnit(unit)}
-                        className="group text-left rounded-2xl border bg-white/[0.04] backdrop-blur-xs px-3.5 py-2.5 sm:px-4 sm:py-3 max-w-[230px] sm:max-w-[275px] transition hover:bg-white/[0.08] touch-manipulation"
-                        style={{ borderColor: `${pet.accent}45` }}
+                        className="lm-card group text-left rounded-2xl border px-3.5 py-2.5 sm:px-4 sm:py-3 max-w-[230px] sm:max-w-[275px] transition hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6] touch-manipulation"
                       >
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span
-                            className="text-[9px] font-extrabold uppercase tracking-[0.14em]"
-                            style={{ color: pet.accent }}
-                          >
+                          <span className="text-[9px] font-extrabold uppercase tracking-[0.14em] text-[#1F3D2B] dark:text-[#62AD80]">
                             {unit.badge}
                           </span>
-                          <span className="text-[10px] font-mono-tech text-white/65">
+                          <span className="text-[10px] font-mono-tech text-[var(--fg-secondary)]">
                             · {stats.stagesCleared}/5
                           </span>
                         </div>
-                        <p className="mt-0.5 font-display text-sm sm:text-base font-extrabold text-white leading-snug group-hover:text-cyan-100">
+                        <p className="mt-0.5 font-display text-sm sm:text-base font-extrabold text-[var(--fg-primary)] leading-snug group-hover:text-[#1F3D2B] dark:group-hover:text-[#62AD80]">
                           {unit.topic}
                         </p>
                         <div className="mt-2 flex items-center gap-1.5">
@@ -467,14 +454,14 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                                 style={{
                                   backgroundColor: rec?.completed
                                     ? sNum === 5
-                                      ? '#ffc800'
-                                      : pet.accent
-                                    : 'rgba(255,255,255,0.16)',
+                                      ? '#8B5CF6'
+                                      : '#1F3D2B'
+                                    : 'var(--border-editorial)',
                                 }}
                               />
                             );
                           })}
-                          <ChevronRight className="h-3.5 w-3.5 text-white/60 group-hover:translate-x-0.5 transition-transform" />
+                          <ChevronRight className="h-3.5 w-3.5 text-[var(--fg-secondary)] group-hover:translate-x-0.5 transition-transform" />
                         </div>
                       </button>
                     </div>
@@ -489,7 +476,8 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                       <path
                         d={`M ${120 + shiftX * 0.4} 2 C ${120 + shiftX * 0.4} 22, ${120 + nextShiftX * 0.4} 22, ${120 + nextShiftX * 0.4} 42`}
                         fill="none"
-                        stroke={isDone ? pet.accent : `${pet.accent}55`}
+                        stroke={isDone ? '#1F3D2B' : '#8B5CF6'}
+                        strokeOpacity={isDone ? 0.85 : 0.4}
                         strokeWidth="3"
                         strokeDasharray="6 6"
                         strokeLinecap="round"
@@ -504,7 +492,7 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
       </div>
 
       {/* Bottom Unlimited Page Controls */}
-      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/10 bg-transparent">
+      <div className="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-[var(--border-editorial)] bg-transparent">
         <button
           type="button"
           disabled={unitPage === 0}
@@ -512,14 +500,14 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
             setUnitPage((p) => Math.max(0, p - 1));
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-transparent px-4 py-2 text-xs font-bold text-white disabled:opacity-35"
+          className="zv-btn-secondary inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-bold disabled:opacity-35"
         >
           <ChevronLeft className="h-4 w-4" /> Prev 12
         </button>
         <button
           type="button"
           onClick={() => onExploreMatrix()}
-          className="rounded-full border border-white/20 bg-transparent px-4 py-2 text-xs font-bold text-sky-300"
+          className="zv-btn-secondary rounded-full px-4 py-2 text-xs font-bold text-[#1F3D2B] dark:text-[#62AD80]"
         >
           AI Matrix Search
         </button>
@@ -529,7 +517,7 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
             setUnitPage((p) => p + 1);
             window.scrollTo({ top: 0, behavior: 'smooth' });
           }}
-          className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/25"
+          className="zv-btn-primary inline-flex items-center gap-1 rounded-full px-4 py-2 text-xs font-bold"
         >
           Next 12 Units (Unit {pageEnd + 1}–{pageEnd + 12}) <ChevronRight className="h-4 w-4" />
         </button>
@@ -588,7 +576,7 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
         <button
           type="button"
           onClick={onBackToUnits}
-          className="slh-mobile-target inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-transparent px-3.5 py-1.5 text-xs font-bold text-white hover:border-white/45"
+          className="zv-btn-secondary slh-mobile-target inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold"
         >
           <ChevronLeft className="h-4 w-4" /> All Units
         </button>
@@ -598,7 +586,7 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
             <button
               type="button"
               onClick={() => onSelectUnit(unit.unit - 1)}
-              className="rounded-full border border-white/20 bg-transparent px-3 py-1.5 text-[11px] font-bold text-white hover:border-white/45"
+              className="zv-btn-secondary rounded-full px-3 py-1.5 text-[11px] font-bold"
             >
               ← Unit {unit.unit - 1}
             </button>
@@ -606,31 +594,28 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
           <button
             type="button"
             onClick={() => onSelectUnit(unit.unit + 1)}
-            className="rounded-full border border-white/20 bg-transparent px-3 py-1.5 text-[11px] font-bold text-white hover:border-white/45"
+            className="zv-btn-secondary rounded-full px-3 py-1.5 text-[11px] font-bold"
           >
             Unit {unit.unit + 1} →
           </button>
         </div>
       </div>
 
-      {/* Colored Unit Banner matching Pet's Color */}
-      <div
-        className="rounded-2xl border-b-4 px-4 sm:px-5 py-4 flex items-center justify-between gap-3 shadow-lg"
-        style={{ backgroundColor: pet.accent, borderColor: pet.skirt, color: '#ffffff' }}
-      >
+      {/* ZENVORA Forest Green Unit Banner */}
+      <div className="rounded-2xl border border-[#8B5CF6]/35 bg-[#1F3D2B] px-4 sm:px-5 py-4 flex items-center justify-between gap-3 text-[#F4EFE6] shadow-lg">
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] opacity-95">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E8DCC4]">
             Unit {unit.unit} · {clearedStages}/5 Stages Complete · 40 {unit.kind === 'sentences' ? 'Sentences' : unit.kind === 'mixed' ? 'Mastery Items' : 'Unique Words'}
           </p>
-          <h1 className="mt-0.5 font-display text-lg sm:text-xl font-extrabold truncate">
+          <h1 className="mt-0.5 font-display text-lg sm:text-xl font-extrabold truncate text-[#F4EFE6]">
             {unit.topic}
           </h1>
-          <p className="mt-0.5 text-xs opacity-90 line-clamp-2">{unit.subtitle}</p>
+          <p className="mt-0.5 text-xs text-[#E8DCC4]/90 line-clamp-2">{unit.subtitle}</p>
         </div>
         <button
           type="button"
           onClick={() => onOpenNotes(unit)}
-          className="shrink-0 rounded-xl border border-white/30 bg-black/15 px-3 py-2 text-xs font-extrabold hover:bg-black/25 inline-flex items-center gap-1.5"
+          className="shrink-0 rounded-xl border border-[#E8DCC4]/30 bg-[#0C0C0C]/35 px-3 py-2 text-xs font-extrabold text-[#F4EFE6] hover:bg-[#0C0C0C]/55 inline-flex items-center gap-1.5"
         >
           <BookOpen className="h-4 w-4" /> Notes
         </button>
@@ -638,7 +623,7 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
 
       {/* Unit Complete Grand Celebration Pet when all 5 Stages are cleared */}
       {unitAllComplete && (
-        <div className="rounded-3xl border border-amber-300/35 bg-white/[0.04] backdrop-blur-xs p-5 text-center">
+        <div className="lm-card rounded-3xl border p-5 text-center">
           <UnitGrandPet
             unitNumber={unit.unit}
             unitTopic={unit.topic}
@@ -677,11 +662,7 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
               >
                 {isActive && (
                   <span
-                    className="mb-1.5 rounded-xl bg-[#070c14]/90 border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider shadow animate-bounce"
-                    style={{
-                      color: stage.isQuizStage ? '#ffc800' : pet.accent,
-                      borderColor: stage.isQuizStage ? 'rgba(255,200,0,0.6)' : `${pet.accent}70`,
-                    }}
+                    className="mb-1.5 rounded-xl bg-[#0C0C0C] border border-[#8B5CF6]/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F4EFE6] shadow animate-bounce"
                   >
                     {stage.isQuizStage ? 'Final Quiz' : 'Start Here'}
                   </span>
@@ -689,7 +670,7 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
 
                 <div className="relative">
                   {isActive && (
-                    <ActiveSegmentedRing color={stage.isQuizStage ? '#ffc800' : pet.accent} />
+                    <ActiveSegmentedRing color="#8B5CF6" />
                   )}
                   <button
                     type="button"
@@ -697,14 +678,14 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
                     aria-label={`Open Unit ${unit.unit} Stage ${stage.stageNumber}: ${stage.title}`}
                     style={{
                       background: stage.isQuizStage
-                        ? 'radial-gradient(circle at 32% 28%, rgba(254,240,138,0.45), rgba(245,158,11,0.35) 68%, rgba(7,12,20,0.88))'
-                        : `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}40 68%, rgba(7,12,20,0.88))`,
-                      borderColor: stage.isQuizStage ? '#ffc800' : pet.accent,
+                        ? 'radial-gradient(circle at 32% 28%, rgba(139,92,246,0.45), rgba(31,61,43,0.4) 68%, rgba(12,12,12,0.92))'
+                        : `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}40 68%, rgba(12,12,12,0.9))`,
+                      borderColor: stage.isQuizStage ? '#8B5CF6' : isActive ? '#8B5CF6' : pet.accent,
                       boxShadow: stage.isQuizStage
-                        ? '0 7px 0 #c26c00, 0 0 22px rgba(255,200,0,0.35)'
-                        : `0 7px 0 ${pet.skirt}, 0 0 20px ${pet.auraOuter}`,
+                        ? '0 6px 0 #4C1D95, 0 0 18px rgba(139,92,246,0.35)'
+                        : `0 6px 0 ${pet.skirt}, 0 0 18px ${pet.auraOuter}`,
                     }}
-                    className="relative z-10 grid h-[80px] w-[80px] place-items-center rounded-full border-2 text-white transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                    className="relative z-10 grid h-[80px] w-[80px] place-items-center rounded-full border-2 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                   >
                     <StageBotPet
                       asDiv
@@ -714,20 +695,20 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
                       motionStyle={unit.petMotion}
                     />
                     {stage.isQuizStage && (
-                      <Trophy className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-[#070c14] p-0.5 text-amber-300 border border-amber-300/70" />
+                      <Trophy className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-[#0C0C0C] p-0.5 text-[#C49B57] border border-[#8B5CF6]/70" />
                     )}
                     <span
-                      className="absolute -bottom-2 rounded-full bg-[#070c14]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-white"
-                      style={{ borderColor: stage.isQuizStage ? '#ffc800' : pet.accent }}
+                      className="absolute -bottom-2 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-[#F4EFE6]"
+                      style={{ borderColor: stage.isQuizStage ? '#8B5CF6' : pet.accent }}
                     >
                       Stage {stage.stageNumber}
                     </span>
                   </button>
                 </div>
 
-                <div className="mt-2.5 text-center drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)]">
-                  <p className="text-xs font-extrabold text-white">{stage.title}</p>
-                  <p className="text-[11px] text-white/75">
+                <div className="mt-2.5 text-center">
+                  <p className="text-xs font-extrabold text-[var(--fg-primary)]">{stage.title}</p>
+                  <p className="text-[11px] text-[var(--fg-secondary)]">
                     {stage.isQuizStage
                       ? '10 Random Quiz Questions · Topic Check'
                       : '10 Unique Lessons · Pure Learning'}
@@ -803,15 +784,15 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
           <button
             type="button"
             onClick={onBackToUnits}
-            className="rounded-full border border-white/20 bg-transparent px-3 py-1.5 text-[11px] font-bold text-white/80 hover:text-white hover:border-white/45"
+            className="zv-btn-secondary rounded-full px-3 py-1.5 text-[11px] font-bold"
           >
             All Units
           </button>
-          <span className="text-white/40 text-xs">/</span>
+          <span className="text-[var(--fg-secondary)] text-xs">/</span>
           <button
             type="button"
             onClick={onBackToStages}
-            className="slh-mobile-target inline-flex items-center gap-1 rounded-full border border-white/25 bg-transparent px-3.5 py-1.5 text-xs font-bold text-white hover:border-white/45"
+            className="zv-btn-secondary slh-mobile-target inline-flex items-center gap-1 rounded-full px-3.5 py-1.5 text-xs font-bold"
           >
             <ChevronLeft className="h-4 w-4" /> Unit {unit.unit} Stages
           </button>
@@ -820,36 +801,31 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
         <button
           type="button"
           onClick={() => onStartStageLesson(0)}
-          className="slh-mobile-target inline-flex items-center gap-1.5 rounded-2xl border-b-4 px-4 py-2 text-xs font-extrabold uppercase tracking-wider text-white hover:brightness-110"
-          style={{
-            backgroundColor: stage.isQuizStage ? '#ff9600' : pet.accent,
-            borderColor: stage.isQuizStage ? '#c26c00' : pet.skirt,
-          }}
+          className="zv-btn-primary slh-mobile-target inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-extrabold uppercase tracking-wider"
         >
-          <Zap className="h-4 w-4" />
+          <Zap className="h-4 w-4 text-[#E8DCC4]" />
           {stage.isQuizStage ? 'Start 10-Question Quiz' : 'Start All 10 Lessons'}
         </button>
       </div>
 
       {/* Stage Banner */}
       <div
-        className="rounded-2xl border-b-4 px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 shadow-lg"
-        style={{
-          backgroundColor: stage.isQuizStage ? '#ff9600' : pet.accent,
-          borderColor: stage.isQuizStage ? '#c26c00' : pet.skirt,
-          color: '#ffffff',
-        }}
+        className={`rounded-2xl border px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-[#F4EFE6] shadow-lg ${
+          stage.isQuizStage
+            ? 'border-[#8B5CF6]/55 bg-[#141414]'
+            : 'border-[#8B5CF6]/30 bg-[#1F3D2B]'
+        }`}
       >
         <div className="min-w-0">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] opacity-95">
+          <p className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#E8DCC4]">
             Unit {unit.unit}: {unit.topic} · {LESSONS_PER_STAGE} {stage.isQuizStage ? 'Random Quiz Questions' : 'Lessons'}
           </p>
-          <h1 className="mt-0.5 font-display text-lg sm:text-xl font-extrabold truncate">
+          <h1 className="mt-0.5 font-display text-lg sm:text-xl font-extrabold truncate text-[#F4EFE6]">
             {stage.title}
           </h1>
         </div>
         {stageRecord?.completed && (
-          <span className="shrink-0 rounded-xl bg-black/20 px-3 py-1.5 text-xs font-extrabold">
+          <span className="shrink-0 rounded-xl bg-[#0C0C0C]/45 border border-[#E8DCC4]/20 px-3 py-1.5 text-xs font-extrabold text-[#E8DCC4]">
             Best: {stageRecord.scorePct}%
           </span>
         )}
@@ -873,7 +849,7 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                 >
                   <div className="relative">
                     {isSelected && (
-                      <ActiveSegmentedRing color={stage.isQuizStage ? '#ffc800' : pet.accent} />
+                      <ActiveSegmentedRing color="#8B5CF6" />
                     )}
                     <button
                       type="button"
@@ -887,14 +863,14 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                           : `Open Lesson ${lessonNum}: ${entry.item.english_word}`
                       }
                       style={{
-                        background: `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}3c 68%, rgba(7,12,20,0.88))`,
-                        borderColor: stage.isQuizStage ? '#ffc800' : pet.accent,
+                        background: `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}3c 68%, rgba(12,12,12,0.9))`,
+                        borderColor: isSelected ? '#8B5CF6' : stage.isQuizStage ? '#8B5CF6' : pet.accent,
                         boxShadow:
                           stageRecord?.completed || isSelected
                             ? `0 6px 0 ${pet.skirt}, 0 0 18px ${pet.auraOuter}`
                             : `0 6px 0 ${pet.skirt}`,
                       }}
-                      className="relative z-10 grid h-[74px] w-[74px] place-items-center rounded-full border-2 text-white transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                      className="relative z-10 grid h-[74px] w-[74px] place-items-center rounded-full border-2 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                     >
                       <LevelOrbBotPet
                         asDiv
@@ -904,14 +880,14 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                         motionStyle={unit.petMotion}
                       />
                       <span
-                        className="absolute -bottom-2 rounded-full bg-[#070c14]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-white"
-                        style={{ borderColor: stage.isQuizStage ? '#ffc800' : pet.accent }}
+                        className="absolute -bottom-2 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-[#F4EFE6]"
+                        style={{ borderColor: isSelected ? '#8B5CF6' : pet.accent }}
                       >
                         {lessonNum}
                       </span>
                     </button>
                   </div>
-                  <p className="mt-2 text-[11px] font-semibold text-white/85 drop-shadow-[0_1px_4px_rgba(0,0,0,0.9)] max-w-[190px] truncate">
+                  <p className="mt-2 text-[11px] font-semibold text-[var(--fg-primary)] max-w-[190px] truncate">
                     {stage.isQuizStage ? `Quiz Question ${lessonNum}` : entry.item.english_word}
                   </p>
                 </div>
@@ -922,39 +898,36 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
 
         {/* Sticky Quick Preview & Start Deck */}
         {focused && (
-          <div
-            className="rounded-2xl border bg-white/[0.04] backdrop-blur-xs p-5 space-y-3.5 lg:sticky lg:top-20"
-            style={{ borderColor: `${pet.accent}45` }}
-          >
+          <div className="lm-card rounded-2xl border p-5 space-y-3.5 lg:sticky lg:top-20">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: pet.accent }}>
+              <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#1F3D2B] dark:text-[#62AD80]">
                 {stage.isQuizStage ? 'Quiz Ready · 10 Questions' : `Lesson ${selectedIdx + 1} / ${LESSONS_PER_STAGE}`}
               </span>
-              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#61dca3]">
+              <span className="inline-flex items-center gap-1 text-[11px] font-bold text-[#8B5CF6]">
                 <Sparkles className="h-3.5 w-3.5" /> {stage.isQuizStage ? 'Random Topic Quiz' : 'Zero Quiz Distractions'}
               </span>
             </div>
 
             {!stage.isQuizStage ? (
               <div>
-                <h2 className="font-display text-lg font-extrabold text-white">
+                <h2 className="font-display text-lg font-extrabold text-[var(--fg-primary)]">
                   {focused.isSentence ? '“' : ''}
                   {focused.item.english_word}
                   {focused.isSentence ? '”' : ''}
                 </h2>
                 {focusedTr && previewLang && (
-                  <p className="mt-1 text-sm font-semibold" style={{ color: previewLang.accent }}>
+                  <p className="mt-1 text-sm font-semibold text-[var(--fg-primary)]">
                     <span dir={previewLang.dir ?? 'ltr'}>{focusedTr.native_script}</span>{' '}
-                    <span className="text-xs text-cyan-300">· {focusedTr.transliteration}</span>
+                    <span className="text-xs text-[#1F3D2B] dark:text-[#62AD80]">· {focusedTr.transliteration}</span>
                   </p>
                 )}
               </div>
             ) : (
               <div>
-                <h2 className="font-display text-lg font-extrabold text-white">
+                <h2 className="font-display text-lg font-extrabold text-[var(--fg-primary)]">
                   {unit.topic} · Final Quiz
                 </h2>
-                <p className="mt-1 text-xs text-white/75">
+                <p className="mt-1 text-xs text-[var(--fg-secondary)]">
                   Tests 10 random items from Stages 1–4 of Unit {unit.unit}.
                 </p>
               </div>
@@ -974,13 +947,13 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                       focusedTr.transliteration
                     )
                   }
-                  className="rounded-xl border border-white/20 bg-transparent p-2.5 hover:border-cyan-400/60"
+                  className="zv-btn-secondary rounded-xl p-2.5"
                 >
                   <Volume2
                     className={`h-4 w-4 ${
                       speakingKey === `stg-prev-${selectedIdx}`
-                        ? 'animate-pulse text-[#61dca3]'
-                        : 'text-cyan-300'
+                        ? 'animate-pulse text-[#8B5CF6]'
+                        : 'text-[#1F3D2B] dark:text-[#62AD80]'
                     }`}
                   />
                 </button>
@@ -988,8 +961,7 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
               <button
                 type="button"
                 onClick={() => onStartStageLesson(stage.isQuizStage ? 0 : selectedIdx)}
-                className="flex-1 rounded-2xl border-b-4 py-2.5 text-xs font-extrabold uppercase tracking-wider text-white transition active:translate-y-0.5 hover:brightness-110"
-                style={{ backgroundColor: pet.accent, borderColor: pet.skirt }}
+                className="zv-btn-primary flex-1 rounded-2xl py-2.5 text-xs font-extrabold uppercase tracking-wider active:translate-y-0.5"
               >
                 {stage.isQuizStage ? 'Launch 10-Question Quiz →' : `Open Lesson ${selectedIdx + 1} →`}
               </button>

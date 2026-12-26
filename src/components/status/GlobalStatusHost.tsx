@@ -103,7 +103,7 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: prefersReduced ? 0.1 : 0.16, ease: 'easeOut' }}
-          className="fixed inset-0 z-[150] flex items-center justify-center px-3 sm:px-6 bg-[#070c14]/25 backdrop-blur-md"
+          className="fixed inset-0 z-[150] flex items-center justify-center px-3 sm:px-6 bg-black/25 backdrop-blur-md"
         >
           <div className="zv-pet-lane mx-auto max-w-4xl h-40 sm:h-52 md:h-60 flex items-center">
             <div className="zv-pet-runner zv-pet-runner-once h-40 w-40 sm:h-52 sm:w-52 md:h-60 md:w-60">

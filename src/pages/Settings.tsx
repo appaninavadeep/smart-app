@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LogOut,
+  Monitor,
+  Moon,
+  Sun,
   Trash2,
   Volume2,
   X,
@@ -24,6 +27,8 @@ import { testAudioOutput } from '@/utils/speech';
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
+  const theme = useAppStore((s) => s.theme);
+  const setTheme = useAppStore((s) => s.setTheme);
   const updateProfile = useAppStore((s) => s.updateProfile);
   const updatePassword = useAppStore((s) => s.updatePassword);
   const logout = useAppStore((s) => s.logout);
@@ -97,53 +102,118 @@ export const Settings: React.FC = () => {
       <div className="max-w-3xl mx-auto space-y-6">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="font-mono-tech text-[11px] tracking-[0.22em] text-cyan-300">
+            <p className="font-mono-tech text-[11px] tracking-[0.22em] text-[#1F3D2B] dark:text-[#62AD80]">
               PREFERENCES &amp; SECURITY
             </p>
-            <h1 className="mt-1 font-display text-3xl font-bold text-white">Settings</h1>
+            <h1 className="mt-1 font-display text-3xl font-bold text-[var(--fg-primary)]">Settings</h1>
           </div>
           <button
             type="button"
             onClick={closeSettings}
             aria-label="Close Settings"
-            className="rounded-full border border-white/15 bg-white/5 p-2.5 text-slate-300 hover:bg-white/10 hover:text-white transition"
+            className="zv-btn-secondary rounded-full p-2.5 transition"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {message && (
-          <div className="glass-panel-strong rounded-xl border border-cyan-400/40 px-4 py-2.5 text-xs text-cyan-200">
+          <div className="glass-panel-strong rounded-xl border border-[#8B5CF6]/45 px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)]">
             {message}
           </div>
         )}
 
+        {/* Appearance Theme */}
+        <div className="glass-panel-strong rounded-3xl p-6 space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <h2 className="font-display text-base font-bold text-[var(--fg-primary)]">
+                Appearance Theme
+              </h2>
+              <p className="text-xs text-[var(--fg-secondary)] mt-0.5">
+                Switch between Warm Sand Beige (light), Obsidian Black (dark), or your system preference.
+              </p>
+            </div>
+            <span className="h-2 w-2 rounded-full bg-[#8B5CF6]" aria-hidden="true" />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            {(
+              [
+                { id: 'light', label: 'Sand Beige', desc: 'Warm editorial light', icon: Sun },
+                { id: 'dark', label: 'Obsidian Black', desc: 'Deep charcoal dark', icon: Moon },
+                { id: 'system', label: 'System', desc: 'Follow OS setting', icon: Monitor },
+              ] as const
+            ).map(({ id, label, desc, icon: Icon }) => {
+              const active = theme === id;
+              return (
+                <button
+                  key={id}
+                  type="button"
+                  onClick={() => {
+                    setTheme(id);
+                    notify(`Theme switched to ${label}.`);
+                  }}
+                  className={`flex items-center gap-3 rounded-2xl border p-3.5 text-left transition ${
+                    active
+                      ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6]'
+                      : 'border-[var(--border-editorial)] bg-[var(--bg-subcard)] text-[var(--fg-primary)] hover:border-[#1F3D2B]'
+                  }`}
+                >
+                  <div
+                    className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${
+                      active
+                        ? 'bg-[#F4EFE6]/12 text-[#E8DCC4]'
+                        : 'bg-[var(--bg-card)] text-[#1F3D2B] dark:text-[#62AD80]'
+                    }`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-1.5">
+                      <span className="text-xs font-semibold truncate">{label}</span>
+                      {active && <span className="h-2 w-2 rounded-full bg-[#8B5CF6] shrink-0" />}
+                    </div>
+                    <p
+                      className={`text-[11px] truncate ${
+                        active ? 'text-[#E8DCC4]/80' : 'text-[var(--fg-secondary)]'
+                      }`}
+                    >
+                      {desc}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         {/* Profile & Language Preferences */}
         <form onSubmit={saveProfile} className="glass-panel-strong rounded-3xl p-6 space-y-5">
-          <h2 className="font-display text-base font-bold text-white">Profile &amp; Languages</h2>
+          <h2 className="font-display text-base font-bold text-[var(--fg-primary)]">Profile &amp; Languages</h2>
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Full name</label>
+              <label className="block text-xs text-[var(--fg-secondary)] mb-1">Full name</label>
               <input
                 type="text"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)]"
               />
             </div>
             <div>
-              <label className="block text-xs text-slate-300 mb-1">Daily reminder time</label>
+              <label className="block text-xs text-[var(--fg-secondary)] mb-1">Daily reminder time</label>
               <input
                 type="time"
                 value={reminderTime}
                 onChange={(e) => setReminderTime(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
+                className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)]"
               />
             </div>
           </div>
 
           <div>
-            <span className="block text-xs text-slate-300 mb-2">Active Indian languages (all 23 supported)</span>
+            <span className="block text-xs text-[var(--fg-secondary)] mb-2">Active Indian languages (all 23 supported)</span>
             <LanguagePicker selected={langs} onChange={setLangs} compact />
           </div>
 
@@ -158,7 +228,7 @@ export const Settings: React.FC = () => {
           <button
             type="submit"
             disabled={savingPrefs}
-            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+            className="zv-btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold disabled:opacity-50"
           >
             {savingPrefs && <UniversalStatusAnimation variant="button" messages={['Saving...']} />}
             {savingPrefs ? 'Saving Preferences...' : 'Save Preferences'}
@@ -187,26 +257,26 @@ export const Settings: React.FC = () => {
           }}
           className="glass-panel rounded-3xl p-6 space-y-4"
         >
-          <h2 className="font-display text-base font-bold text-white">Security &amp; Password</h2>
+          <h2 className="font-display text-base font-bold text-[var(--fg-primary)]">Security &amp; Password</h2>
           <div className="grid sm:grid-cols-2 gap-3">
             <input
               type="password"
               value={newPwd}
               onChange={(e) => setNewPwd(e.target.value)}
               placeholder="New password (min 6 chars)"
-              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
+              className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)]"
             />
             <input
               type="password"
               value={confirmPwd}
               onChange={(e) => setConfirmPwd(e.target.value)}
               placeholder="Confirm new password"
-              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-sm text-white"
+              className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)]"
             />
           </div>
           <button
             type="submit"
-            className="rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-2 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/25"
+            className="zv-btn-secondary rounded-xl px-4 py-2 text-xs font-semibold"
           >
             Update Password
           </button>
@@ -215,19 +285,19 @@ export const Settings: React.FC = () => {
         {/* Voice & Verba-TTS-Indic-Zero Settings */}
         <div className="glass-panel rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
-            <h2 className="font-display text-base font-bold text-white flex items-center gap-2">
-              <Volume2 className="h-4 w-4 text-emerald-400" /> Voice &amp; Verba-TTS-Indic-Zero
+            <h2 className="font-display text-base font-bold text-[var(--fg-primary)] flex items-center gap-2">
+              <Volume2 className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" /> Voice &amp; Verba-TTS-Indic-Zero
             </h2>
             <a
               href={VERBA_DEMO_URL}
               target="_blank"
               rel="noreferrer"
-              className="text-xs text-cyan-300 hover:underline"
+              className="text-xs font-medium text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
             >
               Official Verba-TTS Demo ↗
             </a>
           </div>
-          <p className="text-xs text-slate-300 leading-relaxed">
+          <p className="text-xs text-[var(--fg-body)] leading-relaxed">
             Pick your preferred <strong>Female</strong> or <strong>Male</strong> native voice across all languages (automatically selects matching Verba-TTS voices like <code>kn_f</code>/<code>kn_m</code>, <code>hi_f</code>/<code>hi_m</code>, and Neural browser voices).
           </p>
 
@@ -243,8 +313,8 @@ export const Settings: React.FC = () => {
                 }}
                 className={`rounded-xl border py-2.5 text-xs font-semibold transition ${
                   verbaGender === g
-                    ? 'border-emerald-400 bg-emerald-500/20 text-emerald-200'
-                    : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
+                    ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6]'
+                    : 'border-[var(--border-editorial)] bg-[var(--bg-subcard)] text-[var(--fg-body)] hover:border-[#1F3D2B]'
                 }`}
               >
                 {g === 'f' ? 'Female Native Voice' : 'Male Native Voice'}
@@ -252,12 +322,12 @@ export const Settings: React.FC = () => {
             ))}
           </div>
 
-          <div className="space-y-2 pt-2 border-t border-white/10">
+          <div className="space-y-2 pt-2 border-t border-[var(--border-editorial)]">
             <div className="flex items-center justify-between text-xs">
-              <label htmlFor="verba-endpoint" className="text-slate-300 font-medium">
+              <label htmlFor="verba-endpoint" className="text-[var(--fg-body)] font-medium">
                 Self-hosted Verba-TTS-Indic-Zero URL (optional)
               </label>
-              <label className="inline-flex items-center gap-1.5 cursor-pointer text-slate-300">
+              <label className="inline-flex items-center gap-1.5 cursor-pointer text-[var(--fg-body)]">
                 <input
                   type="checkbox"
                   checked={verbaEnabled}
@@ -265,7 +335,7 @@ export const Settings: React.FC = () => {
                     setVerbaEnabled(e.target.checked);
                     saveVerbaConfig({ enabled: e.target.checked });
                   }}
-                  className="accent-emerald-400"
+                  className="accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                 />
                 Enabled
               </label>
@@ -276,7 +346,7 @@ export const Settings: React.FC = () => {
               value={verbaUrl}
               onChange={(e) => setVerbaUrl(e.target.value)}
               placeholder="https://your-verba-server/tts (or set VITE_VERBA_TTS_URL in .env)"
-              className="w-full rounded-xl border border-white/15 bg-slate-950/60 px-3.5 py-2.5 text-xs text-white"
+              className="w-full rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3.5 py-2.5 text-xs text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)]"
             />
             <div className="flex flex-wrap gap-2">
               <button
@@ -295,7 +365,7 @@ export const Settings: React.FC = () => {
                   notify(res.message);
                   setVerbaTesting(false);
                 }}
-                className="rounded-xl bg-emerald-500/20 border border-emerald-400/40 px-4 py-2 text-xs font-semibold text-emerald-200 disabled:opacity-50"
+                className="zv-btn-primary rounded-xl px-4 py-2 text-xs font-semibold disabled:opacity-50"
               >
                 {verbaTesting ? 'Testing...' : 'Save & Test Voice'}
               </button>
@@ -304,21 +374,21 @@ export const Settings: React.FC = () => {
         </div>
 
         {/* Account Actions */}
-        <div className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-3 border border-rose-500/20">
+        <div className="glass-panel rounded-3xl p-6 flex flex-wrap items-center justify-between gap-3 border border-rose-500/25">
           <button
             type="button"
             onClick={async () => {
               await logout();
               navigate('/login');
             }}
-            className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-medium text-white hover:bg-white/10"
+            className="zv-btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium"
           >
             <LogOut className="h-4 w-4" /> Log out
           </button>
           <button
             type="button"
             onClick={() => setConfirmDelete(true)}
-            className="inline-flex items-center gap-2 rounded-xl bg-rose-600/20 border border-rose-500/40 px-4 py-2.5 text-xs font-semibold text-rose-200 hover:bg-rose-600/35"
+            className="inline-flex items-center gap-2 rounded-xl bg-rose-600/15 border border-rose-500/45 px-4 py-2.5 text-xs font-semibold text-rose-700 dark:text-rose-200 hover:bg-rose-600/25 transition"
           >
             <Trash2 className="h-4 w-4" /> Delete Account
           </button>

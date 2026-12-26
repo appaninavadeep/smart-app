@@ -14,10 +14,10 @@ import type { PlannerTask, TaskPriority, TaskStatus } from '@/types/workspace';
 import { SoapBubbleButton, SoapBubbleSearch, SoapBubbleSurface } from '@/components/soap-bubble';
 
 const PRIORITY_STYLE: Record<TaskPriority, string> = {
-  Low: 'border-slate-500/40 text-slate-300',
-  Medium: 'border-sky-400/40 text-sky-300',
-  High: 'border-amber-400/45 text-amber-300',
-  Urgent: 'border-rose-400/50 text-rose-300',
+  Low: 'border-[var(--border-editorial)] text-[var(--fg-secondary)]',
+  Medium: 'border-[#1F3D2B]/40 text-[#1F3D2B] dark:text-[#62AD80]',
+  High: 'border-[#C49B57]/55 text-[#9A7230] dark:text-[#E8DCC4]',
+  Urgent: 'border-[#8B5CF6]/60 bg-[#8B5CF6]/10 text-[#6D28D9] dark:text-[#DDD6FE]',
 };
 
 export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onNotify }) => {
@@ -88,24 +88,24 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             placeholder="New task title..."
-            className="rounded-xl border border-white/15 bg-black/25 px-3 py-2 text-xs focus:border-cyan-400/50 focus:outline-none"
+            className="rounded-xl border border-[var(--border-editorial)] px-3 py-2 text-xs text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
           />
-          <select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)} className="rounded-xl border border-white/15 bg-slate-900 px-2.5 py-2 text-xs">
+          <select value={priority} onChange={(e) => setPriority(e.target.value as TaskPriority)} className="rounded-xl border border-[var(--border-editorial)] px-2.5 py-2 text-xs text-[var(--fg-primary)]">
             {TASK_PRIORITIES.map((p) => <option key={p} value={p}>{p}</option>)}
           </select>
-          <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="rounded-xl border border-white/15 bg-black/25 px-2.5 py-2 text-xs" />
-          <select value={recurring} onChange={(e) => setRecurring(e.target.value as PlannerTask['recurring'])} className="rounded-xl border border-white/15 bg-slate-900 px-2.5 py-2 text-xs">
+          <input type="date" value={dueDate} onChange={(e) => setDueDate(e.target.value)} className="rounded-xl border border-[var(--border-editorial)] px-2.5 py-2 text-xs text-[var(--fg-primary)]" />
+          <select value={recurring} onChange={(e) => setRecurring(e.target.value as PlannerTask['recurring'])} className="rounded-xl border border-[var(--border-editorial)] px-2.5 py-2 text-xs text-[var(--fg-primary)]">
             <option value="none">One-time</option>
             <option value="daily">Daily</option>
             <option value="weekly">Weekly</option>
             <option value="monthly">Monthly</option>
           </select>
-          <SoapBubbleButton type="submit" className="h-9 px-4 text-xs font-semibold text-cyan-200">
+          <button type="submit" className="zv-btn-primary rounded-xl h-9 px-4 text-xs font-semibold">
             <span className="inline-flex items-center gap-1"><Plus className="h-3.5 w-3.5" /> Add Task</span>
-          </SoapBubbleButton>
+          </button>
         </form>
 
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-white/10 pt-3">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-editorial)] pt-3">
           <div className="flex flex-wrap gap-1">
             {[
               { id: 'kanban', label: 'Kanban', icon: Kanban },
@@ -117,10 +117,10 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
                 key={id}
                 type="button"
                 onClick={() => setView(id as typeof view)}
-                className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${
                   view === id
-                    ? 'bg-cyan-500/20 text-cyan-200 border border-cyan-400/40'
-                    : 'text-[var(--fg-secondary)] border border-transparent hover:bg-white/5'
+                    ? 'bg-[#1F3D2B] text-[#F4EFE6] border border-[#8B5CF6]/60'
+                    : 'text-[var(--fg-secondary)] border border-transparent hover:bg-[#1F3D2B]/10'
                 }`}
               >
                 <Icon className="h-3.5 w-3.5" /> {label}
@@ -132,7 +132,7 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
               value={category}
               onChange={(e) => setCategory(e.target.value)}
               placeholder="Category"
-              className="w-24 rounded-lg border border-white/10 bg-black/25 px-2 py-1 text-[11px]"
+              className="w-24 rounded-lg border border-[var(--border-editorial)] px-2 py-1 text-[11px] text-[var(--fg-primary)]"
             />
             <SoapBubbleSearch
               value={search}
@@ -151,7 +151,7 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
             const items = visibleTasks.filter((t) => t.status === status);
             return (
               <SoapBubbleSurface key={status} radius={16} className="p-3 space-y-2 min-w-[200px]">
-                <div className="relative z-10 flex items-center justify-between text-[11px] font-bold">
+                <div className="relative z-10 flex items-center justify-between text-[11px] font-bold text-[var(--fg-primary)]">
                   <span>{status}</span>
                   <span className="text-[var(--fg-secondary)]">{items.length}</span>
                 </div>
@@ -160,18 +160,18 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
                     const doneSub = t.subtasks.filter((s) => s.done).length;
                     const pct = t.subtasks.length ? Math.round((doneSub / t.subtasks.length) * 100) : status === 'Completed' ? 100 : 0;
                     return (
-                      <div key={t.id} className="rounded-xl border border-white/10 bg-black/25 p-2.5 text-xs space-y-2">
+                      <div key={t.id} className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-2.5 text-xs space-y-2">
                         <div className="flex items-start justify-between gap-1">
                           <p className="font-semibold text-[var(--fg-primary)] leading-snug">{t.title}</p>
-                          <button type="button" onClick={() => deleteTask(t.id)} className="text-slate-500 hover:text-rose-400">
+                          <button type="button" onClick={() => deleteTask(t.id)} className="text-[var(--fg-secondary)] hover:text-rose-500">
                             <Trash2 className="h-3 w-3" />
                           </button>
                         </div>
                         <div className="flex flex-wrap gap-1 text-[9px]">
                           <span className={`rounded-full border px-1.5 py-0.5 ${PRIORITY_STYLE[t.priority]}`}>{t.priority}</span>
-                          <span className="rounded-full border border-white/10 px-1.5 py-0.5 text-[var(--fg-secondary)]">{t.dueDate}</span>
+                          <span className="rounded-full border border-[var(--border-editorial)] px-1.5 py-0.5 text-[var(--fg-secondary)]">{t.dueDate}</span>
                           {t.recurring !== 'none' && (
-                            <span className="inline-flex items-center gap-0.5 rounded-full border border-purple-400/35 px-1.5 py-0.5 text-purple-300">
+                            <span className="inline-flex items-center gap-0.5 rounded-full border border-[#8B5CF6]/45 px-1.5 py-0.5 text-[#8B5CF6]">
                               <Repeat className="h-2.5 w-2.5" /> {t.recurring}
                             </span>
                           )}
@@ -179,13 +179,13 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
                         {t.subtasks.length > 0 && (
                           <div className="space-y-1">
                             {t.subtasks.map((st) => (
-                              <label key={st.id} className="flex items-center gap-1.5 text-[11px] cursor-pointer">
-                                <input type="checkbox" checked={st.done} onChange={() => toggleSubtask(t, st.id)} className="accent-cyan-400" />
-                                <span className={st.done ? 'line-through text-slate-500' : ''}>{st.title}</span>
+                              <label key={st.id} className="flex items-center gap-1.5 text-[11px] cursor-pointer text-[var(--fg-body)]">
+                                <input type="checkbox" checked={st.done} onChange={() => toggleSubtask(t, st.id)} className="accent-[#1F3D2B] dark:accent-[#8B5CF6]" />
+                                <span className={st.done ? 'line-through text-[var(--fg-secondary)]' : ''}>{st.title}</span>
                               </label>
                             ))}
-                            <div className="h-1 w-full rounded-full bg-white/10 overflow-hidden">
-                              <div className="h-full bg-cyan-400" style={{ width: `${pct}%` }} />
+                            <div className="h-1 w-full rounded-full bg-[var(--bg-card)] overflow-hidden">
+                              <div className="h-full bg-[#1F3D2B] dark:bg-[#8B5CF6]" style={{ width: `${pct}%` }} />
                             </div>
                           </div>
                         )}
@@ -194,14 +194,14 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
                             value={subtaskDraft[t.id] ?? ''}
                             onChange={(e) => setSubtaskDraft((p) => ({ ...p, [t.id]: e.target.value }))}
                             placeholder="+ subtask"
-                            className="flex-1 min-w-0 rounded border border-white/10 bg-black/30 px-1.5 py-0.5 text-[10px]"
+                            className="flex-1 min-w-0 rounded border border-[var(--border-editorial)] px-1.5 py-0.5 text-[10px] text-[var(--fg-primary)]"
                           />
-                          <button type="button" onClick={() => addSubtask(t)} className="rounded bg-white/10 px-1.5 text-[10px]">Add</button>
+                          <button type="button" onClick={() => addSubtask(t)} className="zv-btn-secondary rounded px-1.5 text-[10px]">Add</button>
                         </div>
                         <select
                           value={t.status}
                           onChange={(e) => moveTaskStatus(t.id, e.target.value as TaskStatus)}
-                          className="w-full rounded bg-slate-900 px-1.5 py-0.5 text-[10px]"
+                          className="w-full rounded border border-[var(--border-editorial)] px-1.5 py-0.5 text-[10px] text-[var(--fg-primary)]"
                         >
                           {TASK_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                         </select>
@@ -217,7 +217,7 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
         <SoapBubbleSurface radius={18} className="p-3 overflow-x-auto">
           <table className="relative z-10 w-full min-w-[600px] text-left text-xs">
             <thead>
-              <tr className="border-b border-white/10 text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">
+              <tr className="border-b border-[var(--border-editorial)] text-[10px] uppercase tracking-wider text-[var(--fg-secondary)]">
                 <th className="py-2 px-2">Task</th>
                 <th className="py-2 px-2">Status</th>
                 <th className="py-2 px-2">Priority</th>
@@ -226,23 +226,23 @@ export const TaskManager: React.FC<{ onNotify: (msg: string) => void }> = ({ onN
                 <th className="py-2 px-2 text-right">Done</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-white/5">
+            <tbody className="divide-y divide-[var(--border-editorial)]">
               {visibleTasks.map((t) => (
-                <tr key={t.id} className="hover:bg-white/5">
-                  <td className="py-2 px-2 font-semibold">{t.title}</td>
+                <tr key={t.id} className="hover:bg-[#1F3D2B]/5">
+                  <td className="py-2 px-2 font-semibold text-[var(--fg-primary)]">{t.title}</td>
                   <td className="py-2 px-2">
-                    <select value={t.status} onChange={(e) => moveTaskStatus(t.id, e.target.value as TaskStatus)} className="rounded bg-slate-900 px-2 py-0.5 text-[11px]">
+                    <select value={t.status} onChange={(e) => moveTaskStatus(t.id, e.target.value as TaskStatus)} className="rounded border border-[var(--border-editorial)] px-2 py-0.5 text-[11px] text-[var(--fg-primary)]">
                       {TASK_STATUSES.map((s) => <option key={s} value={s}>{s}</option>)}
                     </select>
                   </td>
-                  <td className="py-2 px-2">{t.priority}</td>
-                  <td className="py-2 px-2 font-mono-tech text-[11px]">{t.dueDate}</td>
-                  <td className="py-2 px-2 capitalize">{t.recurring}</td>
+                  <td className="py-2 px-2 text-[var(--fg-body)]">{t.priority}</td>
+                  <td className="py-2 px-2 font-mono-tech text-[11px] text-[var(--fg-secondary)]">{t.dueDate}</td>
+                  <td className="py-2 px-2 capitalize text-[var(--fg-body)]">{t.recurring}</td>
                   <td className="py-2 px-2 text-right">
                     <button
                       type="button"
                       onClick={() => moveTaskStatus(t.id, t.status === 'Completed' ? 'To Do' : 'Completed')}
-                      className="text-emerald-400 hover:scale-110 transition"
+                      className="text-[#1F3D2B] dark:text-[#62AD80] hover:scale-110 transition"
                     >
                       <CheckCircle2 className="h-4 w-4 inline" />
                     </button>

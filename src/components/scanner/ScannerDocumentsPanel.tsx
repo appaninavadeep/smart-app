@@ -186,7 +186,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
   if (!unlocked) {
     return (
       <div className="cam-surface rounded-3xl p-6 text-center space-y-4">
-        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-sky-500/15 text-sky-500 dark:text-cyan-300">
+        <div className="mx-auto grid h-12 w-12 place-items-center rounded-2xl bg-[#1F3D2B]/15 dark:bg-[#1F3D2B]/45 text-[#1F3D2B] dark:text-[#62AD80]">
           <Lock className="h-6 w-6" />
         </div>
         <h2 className="font-display text-lg font-bold text-[var(--fg-primary)]">
@@ -213,11 +213,11 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
             value={pinInput}
             onChange={(e) => setPinInput(e.target.value)}
             placeholder="Enter PIN..."
-            className="flex-1 rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/70 px-3 py-2 text-xs text-[var(--fg-primary)]"
+            className="flex-1 rounded-xl border border-[var(--cam-border)] px-3 py-2 text-xs text-[var(--fg-primary)]"
           />
           <button
             type="submit"
-            className="rounded-xl bg-sky-500 px-4 py-2 text-xs font-semibold text-white"
+            className="zv-btn-primary rounded-xl px-4 py-2 text-xs font-semibold"
           >
             Unlock
           </button>
@@ -232,7 +232,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="font-display text-lg font-bold text-[var(--fg-primary)] flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-emerald-500" />
+            <ShieldCheck className="h-5 w-5 text-[#1F3D2B] dark:text-[#62AD80]" />
             My Documents ({documents.length})
           </h2>
           <p className="text-xs text-[var(--fg-secondary)]">
@@ -248,14 +248,14 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
             onClick={() => setShowNewFolder((v) => !v)}
             className="cam-subsurface inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-[var(--fg-primary)]"
           >
-            <FolderPlus className="h-3.5 w-3.5 text-emerald-500" /> New Folder
+            <FolderPlus className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" /> New Folder
           </button>
           <button
             type="button"
             onClick={() => setShowPinSetup((v) => !v)}
             className="cam-subsurface inline-flex items-center gap-1 rounded-xl px-3 py-1.5 text-xs text-[var(--fg-primary)]"
           >
-            {pinConfigured ? <Lock className="h-3.5 w-3.5 text-amber-400" /> : <Unlock className="h-3.5 w-3.5 text-sky-400" />}
+            {pinConfigured ? <Lock className="h-3.5 w-3.5 text-[#C49B57]" /> : <Unlock className="h-3.5 w-3.5 text-[#8B5CF6]" />}
             {pinConfigured ? 'PIN Active' : 'Set App PIN'}
           </button>
           {onClose && (
@@ -271,13 +271,13 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
       </div>
 
       {statusMsg && (
-        <div className="cam-subsurface rounded-xl border border-sky-400/45 px-4 py-2 text-xs text-sky-600 dark:text-cyan-200">
+        <div className="cam-subsurface rounded-xl border border-[#8B5CF6]/45 px-4 py-2 text-xs text-[var(--fg-primary)]">
           {statusMsg}
         </div>
       )}
 
       {showPinSetup && (
-        <div className="cam-subsurface rounded-2xl p-4 space-y-2.5 border border-amber-400/40">
+        <div className="cam-subsurface rounded-2xl p-4 space-y-2.5 border border-[#C49B57]/45">
           <p className="text-xs font-semibold text-[var(--fg-primary)]">
             Optional Private Access PIN (SHA-256 hashed locally; protects this My Documents panel, does not encrypt PDF file binaries)
           </p>
@@ -287,7 +287,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
               value={newPinInput}
               onChange={(e) => setNewPinInput(e.target.value)}
               placeholder="Min 4 digits/chars"
-              className="rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/70 px-3 py-1.5 text-xs text-[var(--fg-primary)]"
+              className="rounded-xl border border-[var(--cam-border)] px-3 py-1.5 text-xs text-[var(--fg-primary)]"
             />
             <button
               type="button"
@@ -302,7 +302,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
                   showStatus(err instanceof Error ? err.message : 'Invalid PIN.');
                 }
               }}
-              className="rounded-xl bg-emerald-500 px-3.5 py-1.5 text-xs font-semibold text-slate-950"
+              className="zv-btn-primary rounded-xl px-3.5 py-1.5 text-xs font-semibold"
             >
               Save PIN
             </button>
@@ -323,7 +323,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
                     setShowPinSetup(false);
                     showStatus('Access PIN removed.');
                   }}
-                  className="rounded-xl bg-rose-500/20 px-3 py-1.5 text-xs text-rose-400"
+                  className="rounded-xl bg-rose-500/20 px-3 py-1.5 text-xs text-rose-500"
                 >
                   Remove PIN
                 </button>
@@ -350,11 +350,11 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
             value={newFolderName}
             onChange={(e) => setNewFolderName(e.target.value)}
             placeholder="Folder name (e.g. Receipts, IDs, Invoices)"
-            className="flex-1 rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/70 px-3 py-2 text-xs text-[var(--fg-primary)]"
+            className="flex-1 rounded-xl border border-[var(--cam-border)] px-3 py-2 text-xs text-[var(--fg-primary)]"
           />
           <button
             type="submit"
-            className="rounded-xl bg-emerald-500 px-4 py-2 text-xs font-semibold text-slate-950"
+            className="zv-btn-primary rounded-xl px-4 py-2 text-xs font-semibold"
           >
             Create
           </button>
@@ -370,7 +370,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search saved documents..."
-            className="w-full rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/70 py-2 pl-9 pr-3 text-xs text-[var(--fg-primary)]"
+            className="w-full rounded-xl border border-[var(--cam-border)] py-2 pl-9 pr-3 text-xs text-[var(--fg-primary)]"
           />
         </div>
 
@@ -378,7 +378,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
           value={selectedFolder}
           onChange={(e) => setSelectedFolder(e.target.value)}
           aria-label="Filter by folder"
-          className="rounded-xl border border-[var(--cam-border)] bg-white dark:bg-slate-950/80 px-3 py-2 text-xs text-[var(--fg-primary)]"
+          className="rounded-xl border border-[var(--cam-border)] px-3 py-2 text-xs text-[var(--fg-primary)]"
         >
           <option value="all">All Folders ({documents.length})</option>
           {folders.map((f) => (
@@ -389,12 +389,12 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
         </select>
 
         <div className="inline-flex items-center gap-1 rounded-xl border border-[var(--cam-border)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]">
-          <ArrowUpDown className="h-3.5 w-3.5 text-sky-500 dark:text-cyan-300" />
+          <ArrowUpDown className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80]" />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value as 'date' | 'name' | 'size')}
             aria-label="Sort documents"
-            className="bg-transparent text-xs text-[var(--fg-primary)] focus:outline-none"
+            className="!bg-transparent text-xs text-[var(--fg-primary)] focus:outline-none"
           >
             <option value="date">Newest First</option>
             <option value="name">Name (A–Z)</option>
@@ -428,7 +428,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
                       {new Date(doc.created_at).toLocaleDateString()} · {doc.page_count} page{doc.page_count === 1 ? '' : 's'} · {formatLabel} · {formatBytes(doc.file_size_bytes)}
                     </p>
                   </div>
-                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[var(--cam-border)] px-2 py-0.5 text-[10px] text-sky-600 dark:text-cyan-300">
+                  <span className="shrink-0 inline-flex items-center gap-1 rounded-full border border-[var(--cam-border)] px-2 py-0.5 text-[10px] text-[#1F3D2B] dark:text-[#62AD80]">
                     <Folder className="h-3 w-3" /> {folderName}
                   </span>
                 </div>
@@ -447,9 +447,9 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
                       type="text"
                       value={renameValue}
                       onChange={(e) => setRenameValue(e.target.value)}
-                      className="flex-1 rounded-lg border border-[var(--cam-border)] bg-white dark:bg-slate-950/80 px-2.5 py-1 text-xs text-[var(--fg-primary)]"
+                      className="flex-1 rounded-lg border border-[var(--cam-border)] px-2.5 py-1 text-xs text-[var(--fg-primary)]"
                     />
-                    <button type="submit" className="rounded-lg bg-emerald-500 px-2.5 py-1 text-[11px] font-semibold text-slate-950">
+                    <button type="submit" className="zv-btn-primary rounded-lg px-2.5 py-1 text-[11px] font-semibold">
                       Save
                     </button>
                   </form>
@@ -460,7 +460,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
                   <select
                     value={doc.folder_id ?? ''}
                     onChange={(e) => moveDocument(doc.id, e.target.value || null)}
-                    className="flex-1 rounded-lg border border-[var(--cam-border)] bg-white dark:bg-slate-950/80 px-2 py-1 text-[11px] text-[var(--fg-primary)]"
+                    className="flex-1 rounded-lg border border-[var(--cam-border)] px-2 py-1 text-[11px] text-[var(--fg-primary)]"
                   >
                     {folders.map((f) => (
                       <option key={f.id} value={f.id}>
@@ -481,16 +481,16 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
                       }
                       setPreviewDoc({ doc, url });
                     }}
-                    className="rounded-lg border border-[var(--cam-border)] px-2.5 py-1 text-[11px] text-[var(--fg-primary)] inline-flex items-center gap-1 hover:border-sky-400/50"
+                    className="rounded-lg border border-[var(--cam-border)] px-2.5 py-1 text-[11px] text-[var(--fg-primary)] inline-flex items-center gap-1 hover:border-[#1F3D2B]"
                   >
-                    <Eye className="h-3 w-3 text-sky-500 dark:text-cyan-300" /> Preview
+                    <Eye className="h-3 w-3 text-[#1F3D2B] dark:text-[#62AD80]" /> Preview
                   </button>
                   <button
                     type="button"
                     onClick={() => handleDownload(doc)}
-                    className="rounded-lg border border-[var(--cam-border)] px-2.5 py-1 text-[11px] text-[var(--fg-primary)] inline-flex items-center gap-1 hover:border-emerald-400/50"
+                    className="rounded-lg border border-[var(--cam-border)] px-2.5 py-1 text-[11px] text-[var(--fg-primary)] inline-flex items-center gap-1 hover:border-[#1F3D2B]"
                   >
-                    <Download className="h-3 w-3 text-emerald-500" /> Download
+                    <Download className="h-3 w-3 text-[#1F3D2B] dark:text-[#62AD80]" /> Download
                   </button>
                   <button
                     type="button"
@@ -527,7 +527,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
                         }
                         onImportDocumentToScanner(doc, blob);
                       }}
-                      className="rounded-lg border border-sky-400/40 bg-sky-500/10 px-2 py-1 text-[11px] text-sky-600 dark:text-cyan-200 inline-flex items-center gap-1"
+                      className="rounded-lg border border-[#8B5CF6]/45 bg-[#8B5CF6]/10 px-2 py-1 text-[11px] text-[#6D28D9] dark:text-[#DDD6FE] inline-flex items-center gap-1"
                       title="Open in Scanner Editor"
                     >
                       <FileText className="h-3 w-3" /> Edit
@@ -585,7 +585,7 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
                 <button
                   type="button"
                   onClick={() => handleDownload(previewDoc.doc)}
-                  className="rounded-xl bg-sky-500 px-3 py-1.5 text-xs font-semibold text-white inline-flex items-center gap-1"
+                  className="zv-btn-primary rounded-xl px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1"
                 >
                   <Download className="h-3.5 w-3.5" /> Download
                 </button>
@@ -612,14 +612,16 @@ export const ScannerDocumentsPanel: React.FC<ScannerDocumentsPanelProps> = ({
               <iframe
                 src={previewDoc.url}
                 title={previewDoc.doc.title}
-                className="h-[72dvh] w-full rounded-2xl bg-white"
+                className="h-[72dvh] w-full rounded-2xl bg-[#F4EFE6]"
               />
             ) : (
-              <img
-                src={previewDoc.url}
-                alt={previewDoc.doc.title}
-                className="mx-auto max-h-[72dvh] rounded-2xl object-contain"
-              />
+              <div className="rounded-2xl bg-[#0C0C0C] p-2">
+                <img
+                  src={previewDoc.url}
+                  alt={previewDoc.doc.title}
+                  className="mx-auto max-h-[72dvh] rounded-xl object-contain"
+                />
+              </div>
             )}
           </div>
         </div>

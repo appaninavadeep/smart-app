@@ -27,13 +27,13 @@ export const PwaInstallPrompt: React.FC = () => {
 
   return (
     <div className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-md md:bottom-24 md:left-auto md:right-5">
-      <div className="glass-panel-strong flex items-center gap-3 rounded-2xl p-3.5 neon-border-cyan">
-        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-cyan-500/20 text-cyan-300">
+      <div className="glass-panel-strong flex items-center gap-3 rounded-xl p-3.5">
+        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#1F3D2B] text-[#E8DCC4]">
           <Download className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-white">Install Zenvora</p>
-          <p className="truncate text-xs text-slate-400">Fast offline access &amp; home-screen launch</p>
+          <p className="text-sm font-semibold text-[var(--fg-primary)]">Install Zenvora</p>
+          <p className="truncate text-xs text-[var(--fg-secondary)]">Fast offline access &amp; home-screen launch</p>
         </div>
         <button
           type="button"
@@ -43,7 +43,7 @@ export const PwaInstallPrompt: React.FC = () => {
             if (choice.outcome === 'accepted') setDeferred(null);
             else setDismissed(true);
           }}
-          className="rounded-xl bg-cyan-500 px-3 py-1.5 text-xs font-semibold text-slate-950 transition hover:bg-cyan-400"
+          className="zv-btn-primary rounded-lg px-3.5 py-1.5 text-xs font-semibold"
         >
           Install
         </button>
@@ -51,7 +51,7 @@ export const PwaInstallPrompt: React.FC = () => {
           type="button"
           onClick={() => setDismissed(true)}
           aria-label="Dismiss install prompt"
-          className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white"
+          className="rounded-lg p-1.5 text-[var(--fg-secondary)] hover:bg-black/10 dark:hover:bg-white/10 hover:text-[var(--fg-primary)]"
         >
           <X className="h-4 w-4" />
         </button>

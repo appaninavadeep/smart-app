@@ -194,7 +194,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
   return (
     <SoapBubbleSurface radius={20} className="p-4 sm:p-6 space-y-5">
       {/* Editor Toolbar */}
-      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-white/10 pb-3">
+      <div className="relative z-10 flex flex-wrap items-center justify-between gap-2 border-b border-[var(--border-editorial)] pb-3">
         <div className="flex flex-wrap items-center gap-1.5">
           <SoapBubbleIconButton aria-label="Undo" title="Undo" onClick={handleUndo} className="h-8 w-8">
             <Undo2 className="h-3.5 w-3.5" />
@@ -208,7 +208,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
             onClick={() => updatePage(page.id, { favorite: !page.favorite })}
             className="h-8 w-8"
           >
-            <Star className={`h-3.5 w-3.5 ${page.favorite ? 'fill-amber-400 text-amber-400' : ''}`} />
+            <Star className={`h-3.5 w-3.5 ${page.favorite ? 'fill-[#C49B57] text-[#C49B57]' : ''}`} />
           </SoapBubbleIconButton>
           <SoapBubbleButton
             onClick={() => {
@@ -262,7 +262,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
           value={page.title}
           onChange={(e) => updatePage(page.id, { title: e.target.value })}
           placeholder="Untitled Page"
-          className="w-full bg-transparent font-display text-2xl sm:text-3xl font-bold text-[var(--fg-primary)] placeholder:opacity-40 focus:outline-none"
+          className="w-full !bg-transparent font-display text-2xl sm:text-3xl font-bold text-[var(--fg-primary)] placeholder:opacity-40 focus:outline-none"
         />
         <div className="flex flex-wrap items-center gap-1.5">
           {page.tags.map((tag) => (
@@ -270,7 +270,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
               key={tag}
               type="button"
               onClick={() => updatePage(page.id, { tags: page.tags.filter((t) => t !== tag) })}
-              className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-cyan-300 hover:bg-rose-500/20 hover:text-rose-200"
+              className="rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/10 px-2.5 py-0.5 text-[10px] font-semibold text-[#6D28D9] dark:text-[#DDD6FE] hover:bg-rose-500/20 hover:text-rose-500"
               title="Click to remove tag"
             >
               #{tag} ×
@@ -291,7 +291,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
               value={tagDraft}
               onChange={(e) => setTagDraft(e.target.value)}
               placeholder="+ add tag"
-              className="w-24 rounded-full border border-white/10 bg-black/20 px-2.5 py-0.5 text-[10px] text-[var(--fg-primary)] placeholder:text-[var(--fg-secondary)] focus:border-cyan-400/50 focus:outline-none"
+              className="w-24 rounded-full border border-[var(--border-editorial)] px-2.5 py-0.5 text-[10px] text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
             />
           </form>
         </div>
@@ -306,7 +306,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
           ) : (
             <div className="space-y-1.5 max-h-40 overflow-y-auto">
               {page.versions.map((v) => (
-                <div key={v.id} className="flex items-center justify-between gap-2 text-xs rounded-lg border border-white/10 px-3 py-1.5">
+                <div key={v.id} className="flex items-center justify-between gap-2 text-xs rounded-lg border border-[var(--border-editorial)] px-3 py-1.5">
                   <span className="text-[var(--fg-secondary)]">
                     {new Date(v.savedAt).toLocaleString()} — {v.blocks.length} blocks
                   </span>
@@ -316,7 +316,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                       restorePageSnapshot(page.id, v.id);
                       onNotify('Restored version snapshot.');
                     }}
-                    className="font-semibold text-cyan-300 hover:underline"
+                    className="font-semibold text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
                   >
                     Restore
                   </button>
@@ -339,7 +339,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
               if (dragIdx !== null) moveBlock(dragIdx, idx);
               setDragIdx(null);
             }}
-            className="group relative flex items-start gap-2 rounded-xl border border-transparent hover:border-white/10 px-1.5 py-1 transition"
+            className="group relative flex items-start gap-2 rounded-xl border border-transparent hover:border-[var(--border-editorial)] px-1.5 py-1 transition"
           >
             {/* Left Drag & Action Handles */}
             <div className="mt-1.5 flex items-center gap-0.5 opacity-40 group-hover:opacity-100 transition shrink-0">
@@ -348,11 +348,11 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                 aria-label="Convert block type"
                 value={b.type}
                 onChange={(e) => updateBlock(b.id, { type: e.target.value as BlockType })}
-                className="w-4 bg-transparent text-[10px] text-[var(--fg-secondary)] cursor-pointer focus:outline-none"
+                className="w-4 !bg-transparent text-[10px] text-[var(--fg-secondary)] cursor-pointer focus:outline-none"
                 title="Convert block type"
               >
                 {BLOCK_MENU.map((m) => (
-                  <option key={m.type} value={m.type} className="bg-slate-900 text-white">
+                  <option key={m.type} value={m.type}>
                     {m.label}
                   </option>
                 ))}
@@ -362,14 +362,14 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
             {/* Block Body */}
             <div className="flex-1 min-w-0">
               {b.type === 'divider' ? (
-                <hr className="my-3 border-white/15" />
+                <hr className="my-3 border-[var(--border-editorial)]" />
               ) : b.type === 'checklist' ? (
                 <div className="flex items-start gap-2">
                   <input
                     type="checkbox"
                     checked={Boolean(b.checked)}
                     onChange={(e) => updateBlock(b.id, { checked: e.target.checked })}
-                    className="mt-1.5 h-4 w-4 accent-cyan-400 cursor-pointer"
+                    className="mt-1.5 h-4 w-4 accent-[#1F3D2B] dark:accent-[#8B5CF6] cursor-pointer"
                   />
                   <input
                     type="text"
@@ -382,17 +382,17 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                       }
                     }}
                     placeholder="To-do item..."
-                    className={`w-full bg-transparent text-sm py-0.5 focus:outline-none ${
+                    className={`w-full !bg-transparent text-sm py-0.5 focus:outline-none ${
                       b.checked ? 'line-through text-[var(--fg-secondary)]' : 'text-[var(--fg-primary)]'
                     }`}
                   />
                 </div>
               ) : b.type === 'toggle' ? (
-                <div className="rounded-xl border border-white/10 bg-black/20 p-2.5 space-y-1.5">
+                <div className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-2.5 space-y-1.5">
                   <button
                     type="button"
                     onClick={() => updateBlock(b.id, { open: !b.open })}
-                    className="flex items-center gap-1.5 text-xs font-semibold text-cyan-300"
+                    className="flex items-center gap-1.5 text-xs font-semibold text-[#1F3D2B] dark:text-[#62AD80]"
                   >
                     {b.open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
                     Toggle section
@@ -403,17 +403,17 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                       onChange={(e) => updateBlock(b.id, { content: e.target.value })}
                       rows={2}
                       placeholder="Hidden notes inside toggle..."
-                      className="w-full resize-y bg-transparent text-sm text-[var(--fg-primary)] focus:outline-none"
+                      className="w-full resize-y !bg-transparent text-sm text-[var(--fg-primary)] focus:outline-none"
                     />
                   )}
                 </div>
               ) : b.type === 'code' ? (
-                <div className="rounded-xl border border-white/10 bg-black/45 p-3 space-y-1.5">
-                  <div className="flex items-center justify-between text-[10px] font-mono-tech text-[var(--fg-secondary)]">
+                <div className="rounded-xl border border-[var(--border-editorial)] bg-[#0C0C0C] text-[#F4EFE6] p-3 space-y-1.5">
+                  <div className="flex items-center justify-between text-[10px] font-mono-tech text-[#B5AC9D]">
                     <input
                       value={b.language ?? 'text'}
                       onChange={(e) => updateBlock(b.id, { language: e.target.value })}
-                      className="bg-transparent uppercase tracking-wider focus:outline-none"
+                      className="!bg-transparent uppercase tracking-wider text-[#E8DCC4] focus:outline-none"
                     />
                     <span>CODE</span>
                   </div>
@@ -422,11 +422,11 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                     onChange={(e) => updateBlock(b.id, { content: e.target.value })}
                     rows={4}
                     placeholder="// Write code here..."
-                    className="w-full resize-y bg-transparent font-mono-tech text-xs text-emerald-200 focus:outline-none"
+                    className="w-full resize-y !bg-transparent font-mono-tech text-xs text-[#62AD80] focus:outline-none"
                   />
                 </div>
               ) : b.type === 'image' ? (
-                <div className="rounded-xl border border-white/10 bg-black/20 p-3 space-y-2">
+                <div className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-3 space-y-2">
                   {b.url ? (
                     <img
                       src={b.url}
@@ -435,8 +435,8 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                       className="rounded-lg max-h-96 object-contain"
                     />
                   ) : (
-                    <label className="inline-flex items-center gap-2 rounded-lg border border-dashed border-white/20 px-3 py-2 text-xs text-[var(--fg-secondary)] cursor-pointer hover:border-cyan-400/50">
-                      <ImageIcon className="h-4 w-4 text-cyan-300" />
+                    <label className="inline-flex items-center gap-2 rounded-lg border border-dashed border-[var(--border-editorial)] px-3 py-2 text-xs text-[var(--fg-secondary)] cursor-pointer hover:border-[#1F3D2B]">
+                      <ImageIcon className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" />
                       Upload image
                       <input
                         type="file"
@@ -455,14 +455,14 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                       value={b.url ?? ''}
                       onChange={(e) => updateBlock(b.id, { url: e.target.value })}
                       placeholder="Or paste image URL..."
-                      className="flex-1 min-w-[160px] rounded-lg border border-white/10 bg-black/25 px-2.5 py-1 text-xs focus:outline-none"
+                      className="flex-1 min-w-[160px] rounded-lg border border-[var(--border-editorial)] px-2.5 py-1 text-xs text-[var(--fg-primary)] focus:outline-none"
                     />
                     <input
                       type="text"
                       value={b.caption ?? ''}
                       onChange={(e) => updateBlock(b.id, { caption: e.target.value })}
                       placeholder="Caption..."
-                      className="w-40 rounded-lg border border-white/10 bg-black/25 px-2.5 py-1 text-xs focus:outline-none"
+                      className="w-40 rounded-lg border border-[var(--border-editorial)] px-2.5 py-1 text-xs text-[var(--fg-primary)] focus:outline-none"
                     />
                     {b.url && (
                       <input
@@ -472,69 +472,69 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                         value={b.widthPct ?? 100}
                         onChange={(e) => updateBlock(b.id, { widthPct: Number(e.target.value) })}
                         title="Resize image width"
-                        className="w-20 accent-cyan-400"
+                        className="w-20 accent-[#1F3D2B] dark:accent-[#8B5CF6]"
                       />
                     )}
                   </div>
                 </div>
               ) : b.type === 'link' || b.type === 'file' ? (
-                <div className="rounded-xl border border-white/10 bg-black/20 p-2.5 flex flex-wrap items-center gap-2">
+                <div className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] p-2.5 flex flex-wrap items-center gap-2">
                   {b.type === 'link' ? (
-                    <Link2 className="h-4 w-4 text-cyan-300 shrink-0" />
+                    <Link2 className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80] shrink-0" />
                   ) : (
-                    <Paperclip className="h-4 w-4 text-purple-300 shrink-0" />
+                    <Paperclip className="h-4 w-4 text-[#8B5CF6] shrink-0" />
                   )}
                   <input
                     type="text"
                     value={b.content}
                     onChange={(e) => updateBlock(b.id, { content: e.target.value })}
                     placeholder={b.type === 'link' ? 'Link label...' : 'File / PDF title...'}
-                    className="w-40 bg-transparent text-xs font-semibold focus:outline-none"
+                    className="w-40 !bg-transparent text-xs font-semibold text-[var(--fg-primary)] focus:outline-none"
                   />
                   <input
                     type="url"
                     value={b.url ?? ''}
                     onChange={(e) => updateBlock(b.id, { url: e.target.value })}
                     placeholder="https://..."
-                    className="flex-1 min-w-[160px] rounded-lg border border-white/10 bg-black/25 px-2.5 py-1 text-xs focus:outline-none"
+                    className="flex-1 min-w-[160px] rounded-lg border border-[var(--border-editorial)] px-2.5 py-1 text-xs text-[var(--fg-primary)] focus:outline-none"
                   />
                   {b.url && (
                     <a
                       href={b.url}
                       target="_blank"
                       rel="noreferrer"
-                      className="text-xs font-semibold text-cyan-300 hover:underline"
+                      className="text-xs font-semibold text-[#1F3D2B] dark:text-[#62AD80] hover:underline"
                     >
                       Open ↗
                     </a>
                   )}
                 </div>
               ) : b.type === 'callout' ? (
-                <div className="rounded-xl border border-cyan-400/30 bg-cyan-500/10 px-3.5 py-2.5 flex items-start gap-2">
-                  <Sparkles className="h-4 w-4 text-cyan-300 shrink-0 mt-0.5" />
+                <div className="rounded-xl border border-[#1F3D2B]/35 bg-[#1F3D2B]/10 dark:border-[#62AD80]/35 dark:bg-[#1F3D2B]/35 px-3.5 py-2.5 flex items-start gap-2">
+                  <Sparkles className="h-4 w-4 text-[#8B5CF6] shrink-0 mt-0.5" />
                   <textarea
                     value={b.content}
                     onChange={(e) => handleContentChange(b, e.target.value)}
                     rows={1}
                     placeholder="Callout note..."
-                    className="w-full resize-none bg-transparent text-sm text-[var(--fg-primary)] focus:outline-none"
+                    className="w-full resize-none !bg-transparent text-sm text-[var(--fg-primary)] focus:outline-none"
                   />
                 </div>
               ) : b.type === 'quote' ? (
-                <blockquote className="border-l-2 border-cyan-400 pl-3 italic">
+                <blockquote className="border-l-2 border-[#1F3D2B] dark:border-[#8B5CF6] pl-3 italic">
                   <textarea
                     value={b.content}
                     onChange={(e) => handleContentChange(b, e.target.value)}
                     rows={1}
                     placeholder="Quote..."
-                    className="w-full resize-none bg-transparent text-sm text-[var(--fg-secondary)] focus:outline-none"
+                    className="w-full resize-none !bg-transparent text-sm text-[var(--fg-secondary)] focus:outline-none"
                   />
                 </blockquote>
               ) : (
                 <div className="flex items-start gap-2">
-                  {b.type === 'bullet' && <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-cyan-400 shrink-0" />}
+                  {b.type === 'bullet' && <span className="mt-1.5 h-1.5 w-1.5 rounded-full bg-[#1F3D2B] dark:bg-[#8B5CF6] shrink-0" />}
                   {b.type === 'numbered' && (
-                    <span className="mt-0.5 font-mono-tech text-xs text-cyan-300 shrink-0">{idx + 1}.</span>
+                    <span className="mt-0.5 font-mono-tech text-xs text-[#1F3D2B] dark:text-[#62AD80] shrink-0">{idx + 1}.</span>
                   )}
                   <textarea
                     value={b.content}
@@ -555,7 +555,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                             ? 'Heading 3'
                             : 'Type / for commands, or start writing...'
                     }
-                    className={`w-full resize-none bg-transparent focus:outline-none ${
+                    className={`w-full resize-none !bg-transparent focus:outline-none ${
                       b.type === 'h1'
                         ? 'font-display text-2xl font-bold text-[var(--fg-primary)]'
                         : b.type === 'h2'
@@ -570,7 +570,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
 
               {/* Slash Command Popup */}
               {slashBlockId === b.id && filteredSlash.length > 0 && (
-                <div className="mt-1.5 rounded-xl border border-cyan-400/35 bg-slate-950/95 p-1.5 grid sm:grid-cols-3 gap-1 shadow-2xl">
+                <div className="mt-1.5 rounded-xl border border-[#8B5CF6]/45 bg-[var(--bg-card)] p-1.5 grid sm:grid-cols-3 gap-1 shadow-2xl">
                   {filteredSlash.map(({ type, label, hint, icon: Icon }) => (
                     <button
                       key={type}
@@ -580,12 +580,12 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                         setSlashBlockId(null);
                         setSlashFilter('');
                       }}
-                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-cyan-500/20"
+                      className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-left text-xs hover:bg-[#1F3D2B]/15"
                     >
-                      <Icon className="h-3.5 w-3.5 text-cyan-300 shrink-0" />
+                      <Icon className="h-3.5 w-3.5 text-[#1F3D2B] dark:text-[#62AD80] shrink-0" />
                       <span className="truncate">
-                        <strong className="block text-white">{label}</strong>
-                        <span className="text-[10px] text-slate-400">{hint}</span>
+                        <strong className="block text-[var(--fg-primary)]">{label}</strong>
+                        <span className="text-[10px] text-[var(--fg-secondary)]">{hint}</span>
                       </span>
                     </button>
                   ))}
@@ -595,16 +595,16 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
 
             {/* Right Hover Actions */}
             <div className="mt-1 flex items-center gap-0.5 opacity-0 group-hover:opacity-100 transition shrink-0">
-              <button type="button" onClick={() => moveBlock(idx, idx - 1)} title="Move up" className="p-1 text-slate-400 hover:text-white">
+              <button type="button" onClick={() => moveBlock(idx, idx - 1)} title="Move up" className="p-1 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]">
                 <ArrowUp className="h-3 w-3" />
               </button>
-              <button type="button" onClick={() => moveBlock(idx, idx + 1)} title="Move down" className="p-1 text-slate-400 hover:text-white">
+              <button type="button" onClick={() => moveBlock(idx, idx + 1)} title="Move down" className="p-1 text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]">
                 <ArrowDown className="h-3 w-3" />
               </button>
-              <button type="button" onClick={() => duplicateBlock(idx)} title="Duplicate" className="p-1 text-slate-400 hover:text-cyan-300">
+              <button type="button" onClick={() => duplicateBlock(idx)} title="Duplicate" className="p-1 text-[var(--fg-secondary)] hover:text-[#1F3D2B] dark:hover:text-[#62AD80]">
                 <Copy className="h-3 w-3" />
               </button>
-              <button type="button" onClick={() => deleteBlock(idx)} title="Delete" className="p-1 text-slate-400 hover:text-rose-400">
+              <button type="button" onClick={() => deleteBlock(idx)} title="Delete" className="p-1 text-[var(--fg-secondary)] hover:text-rose-500">
                 <Trash2 className="h-3 w-3" />
               </button>
             </div>
@@ -621,7 +621,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
               key={t}
               type="button"
               onClick={() => insertAfter(page.blocks.length - 1, t)}
-              className="rounded-full border border-white/10 px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--fg-secondary)] hover:border-cyan-400/40 hover:text-white"
+              className="rounded-full border border-[var(--border-editorial)] px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wider text-[var(--fg-secondary)] hover:border-[#1F3D2B] hover:text-[var(--fg-primary)]"
             >
               + {t}
             </button>
@@ -631,7 +631,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
 
       {/* Backlinks */}
       {backlinks.length > 0 && (
-        <div className="relative z-10 border-t border-white/10 pt-3">
+        <div className="relative z-10 border-t border-[var(--border-editorial)] pt-3">
           <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--fg-secondary)]">
             Backlinks ({backlinks.length})
           </p>
@@ -641,7 +641,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
                 key={bl.id}
                 type="button"
                 onClick={() => setActivePage(bl.id)}
-                className="rounded-full border border-cyan-400/35 bg-cyan-500/10 px-3 py-1 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/20"
+                className="rounded-full border border-[#1F3D2B]/35 bg-[#1F3D2B]/10 dark:border-[#62AD80]/35 dark:bg-[#1F3D2B]/40 px-3 py-1 text-xs font-semibold text-[#1F3D2B] dark:text-[#E8DCC4] hover:bg-[#1F3D2B] hover:text-[#F4EFE6]"
               >
                 {bl.title}
               </button>
@@ -652,12 +652,12 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
 
       {/* Comments Section */}
       {showComments && (
-        <div className="relative z-10 border-t border-white/10 pt-3 space-y-2.5">
+        <div className="relative z-10 border-t border-[var(--border-editorial)] pt-3 space-y-2.5">
           <p className="text-xs font-semibold text-[var(--fg-primary)]">Page Comments</p>
           <div className="space-y-2 max-h-40 overflow-y-auto">
             {page.comments.map((c) => (
-              <div key={c.id} className="rounded-xl border border-white/10 bg-black/20 px-3 py-2 text-xs">
-                <span className="font-semibold text-cyan-300">{c.author}</span>{' '}
+              <div key={c.id} className="rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-subcard)] px-3 py-2 text-xs">
+                <span className="font-semibold text-[#1F3D2B] dark:text-[#62AD80]">{c.author}</span>{' '}
                 <span className="text-[10px] text-[var(--fg-secondary)]">{new Date(c.createdAt).toLocaleString()}</span>
                 <p className="mt-1 text-[var(--fg-body)]">{c.text}</p>
               </div>
@@ -676,7 +676,7 @@ export const BlockEditor: React.FC<BlockEditorProps> = ({ page, onNotify }) => {
               value={commentText}
               onChange={(e) => setCommentText(e.target.value)}
               placeholder="Write a comment or @mention..."
-              className="flex-1 rounded-xl border border-white/15 bg-black/25 px-3 py-2 text-xs focus:border-cyan-400/50 focus:outline-none"
+              className="flex-1 rounded-xl border border-[var(--border-editorial)] px-3 py-2 text-xs text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
             />
             <SoapBubbleButton type="submit" className="h-9 px-4 text-xs font-semibold">
               Post

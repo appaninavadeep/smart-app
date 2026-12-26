@@ -247,7 +247,7 @@ export const Planner: React.FC = () => {
             {/* Header */}
             <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
               <div>
-                <p className="font-mono-tech text-[11px] tracking-[0.22em] text-indigo-500 dark:text-indigo-300">
+                <p className="font-mono-tech text-[11px] tracking-[0.22em] text-[#1F3D2B] dark:text-[#62AD80]">
                   SMART GOAL DIVIDER &amp; PLANNER
                 </p>
                 <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[var(--fg-primary)]">
@@ -261,25 +261,25 @@ export const Planner: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setSearchOpen(true)}
-                  className="plan-surface inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-indigo-400/50"
+                  className="plan-surface inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6]/50"
                   title="Search Workspace (Ctrl+K)"
                 >
-                  <Search className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
+                  <Search className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" />
                   Search
-                  <kbd className="hidden sm:inline rounded border border-white/15 px-1 text-[9px] text-[var(--fg-secondary)]">Ctrl K</kbd>
+                  <kbd className="hidden sm:inline rounded border border-[var(--border-editorial)] px-1 text-[9px] text-[var(--fg-secondary)]">Ctrl K</kbd>
                 </button>
                 <button
                   type="button"
                   onClick={sendReminderPreview}
-                  className="plan-surface inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-indigo-400/50"
+                  className="plan-surface inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-medium text-[var(--fg-primary)] hover:border-[#1F3D2B] dark:hover:border-[#8B5CF6]/50"
                 >
-                  <Bell className="h-4 w-4 text-indigo-600 dark:text-indigo-300" />
+                  <Bell className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" />
                   Test Reminder
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowCreate(true)}
-                  className="btn-shimmer inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-indigo-600 via-violet-600 to-purple-600 px-4 py-2.5 text-xs font-semibold text-white shadow-[0_0_20px_-6px_rgba(99,102,241,0.8)] hover:brightness-110"
+                  className="zv-btn-primary btn-shimmer inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-semibold"
                 >
                   <Plus className="h-4 w-4" />
                   New Goal
@@ -288,7 +288,7 @@ export const Planner: React.FC = () => {
             </div>
 
             {toast && (
-              <div className="plan-surface rounded-xl border border-indigo-400/45 px-4 py-2.5 text-xs font-medium text-indigo-700 dark:text-indigo-200">
+              <div className="plan-surface rounded-xl border border-[#8B5CF6]/45 px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)]">
                 {toast}
               </div>
             )}
@@ -297,7 +297,7 @@ export const Planner: React.FC = () => {
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="plan-surface rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-xs text-[var(--fg-secondary)]">
-                  <Target className="h-4 w-4 text-indigo-600 dark:text-indigo-400" /> Active Goals
+                  <Target className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" /> Active Goals
                 </div>
                 <p className="mt-2 font-display text-2xl font-bold text-[var(--fg-primary)]">
                   {goals.filter((g) => g.status === 'active').length}
@@ -305,19 +305,19 @@ export const Planner: React.FC = () => {
               </div>
               <div className="plan-surface rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-xs text-[var(--fg-secondary)]">
-                  <TrendingUp className="h-4 w-4 text-purple-600 dark:text-purple-400" /> Overall Progress
+                  <TrendingUp className="h-4 w-4 text-[#8B5CF6]" /> Overall Progress
                 </div>
                 <p className="mt-2 font-display text-2xl font-bold text-[var(--fg-primary)]">{overallPercent}%</p>
               </div>
               <div className="plan-surface rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-xs text-[var(--fg-secondary)]">
-                  <Flame className="h-4 w-4 text-amber-500 dark:text-amber-400" /> Current Streak
+                  <Flame className="h-4 w-4 text-[#C49B57]" /> Current Streak
                 </div>
                 <p className="mt-2 font-display text-2xl font-bold text-[var(--fg-primary)]">{streak} days</p>
               </div>
               <div className="plan-surface rounded-2xl p-4">
                 <div className="flex items-center gap-2 text-xs text-[var(--fg-secondary)]">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 dark:text-emerald-400" /> Today&apos;s Tasks
+                  <CheckCircle2 className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" /> Today&apos;s Tasks
                 </div>
                 <p className="mt-2 font-display text-2xl font-bold text-[var(--fg-primary)]">
                   {todayTasks.filter((t) => t.status === 'completed').length}/{todayTasks.length}
@@ -351,7 +351,7 @@ export const Planner: React.FC = () => {
                           type="button"
                           aria-label="Previous month"
                           onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() - 1, 1))}
-                          className="rounded-lg border border-[var(--plan-border)] p-1.5 text-[var(--fg-secondary)] hover:bg-indigo-500/10"
+                          className="rounded-lg border border-[var(--plan-border)] p-1.5 text-[var(--fg-secondary)] hover:bg-[#1F3D2B]/10"
                         >
                           <ChevronLeft className="h-4 w-4" />
                         </button>
@@ -359,7 +359,7 @@ export const Planner: React.FC = () => {
                           type="button"
                           aria-label="Next month"
                           onClick={() => setCalMonth(new Date(calMonth.getFullYear(), calMonth.getMonth() + 1, 1))}
-                          className="rounded-lg border border-[var(--plan-border)] p-1.5 text-[var(--fg-secondary)] hover:bg-indigo-500/10"
+                          className="rounded-lg border border-[var(--plan-border)] p-1.5 text-[var(--fg-secondary)] hover:bg-[#1F3D2B]/10"
                         >
                           <ChevronRight className="h-4 w-4" />
                         </button>
@@ -386,30 +386,30 @@ export const Planner: React.FC = () => {
                             type="button"
                             onClick={() => setSelectedDay(cell.key!)}
                             className={`min-h-[44px] sm:aspect-square rounded-xl border p-1.5 flex flex-col items-center justify-between text-xs transition ${isSelected
-                                ? 'border-indigo-500 bg-indigo-500/20 text-indigo-900 dark:text-white'
+                                ? 'border-[#8B5CF6] bg-[#1F3D2B] text-[#F4EFE6]'
                                 : isToday
-                                  ? 'border-purple-500/60 bg-purple-500/10 text-indigo-700 dark:text-indigo-200'
-                                  : 'plan-subsurface text-[var(--fg-secondary)] hover:border-indigo-400/50'
+                                  ? 'border-[#8B5CF6]/70 bg-[#8B5CF6]/12 text-[var(--fg-primary)]'
+                                  : 'plan-subsurface text-[var(--fg-secondary)] hover:border-[#1F3D2B]'
                               }`}
                           >
                             <span className="font-medium">{cell.day}</span>
                             <div className="flex gap-1">
-                              {hasCompleted && <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />}
+                              {hasCompleted && <span className="h-1.5 w-1.5 rounded-full bg-[#62AD80]" />}
                               {hasMissed && <span className="h-1.5 w-1.5 rounded-full bg-rose-500" />}
                               {tasksOnDay.some((t) => t.status === 'pending') && (
-                                <span className="h-1.5 w-1.5 rounded-full bg-indigo-500" />
+                                <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
                               )}
-                              {isDeadline && <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />}
+                              {isDeadline && <span className="h-1.5 w-1.5 rounded-full bg-[#C49B57]" />}
                             </div>
                           </button>
                         );
                       })}
                     </div>
                     <div className="mt-4 flex flex-wrap gap-4 text-[11px] text-[var(--fg-secondary)]">
-                      <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-indigo-500" /> Scheduled</span>
-                      <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-emerald-500" /> Completed</span>
+                      <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#8B5CF6]" /> Scheduled</span>
+                      <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#62AD80]" /> Completed</span>
                       <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-rose-500" /> Missed</span>
-                      <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-amber-500" /> Deadline</span>
+                      <span className="flex items-center gap-1.5"><span className="h-2 w-2 rounded-full bg-[#C49B57]" /> Deadline</span>
                     </div>
                   </div>
 
@@ -430,7 +430,7 @@ export const Planner: React.FC = () => {
                               <div key={task.id} className="rounded-xl plan-subsurface p-3">
                                 <div className="flex items-center justify-between gap-2">
                                   <span className="text-xs font-semibold text-[var(--fg-primary)] truncate">{g.title}</span>
-                                  <span className="font-mono-tech text-[10px] uppercase text-indigo-600 dark:text-indigo-300">
+                                  <span className="font-mono-tech text-[10px] uppercase text-[#1F3D2B] dark:text-[#62AD80]">
                                     {task.status}
                                   </span>
                                 </div>
@@ -467,7 +467,7 @@ export const Planner: React.FC = () => {
                               <p className="text-sm font-medium text-[var(--fg-primary)]">{g?.title ?? 'Goal'}</p>
                               <p className="text-xs text-[var(--fg-secondary)]">{log.notes || formatReadableDate(log.log_date)}</p>
                             </div>
-                            <span className="rounded-full bg-emerald-500/15 px-3 py-1 font-mono-tech text-xs font-medium text-emerald-700 dark:text-emerald-300">
+                            <span className="rounded-full bg-[#1F3D2B]/12 dark:bg-[#1F3D2B]/45 px-3 py-1 font-mono-tech text-xs font-medium text-[#1F3D2B] dark:text-[#E8DCC4]">
                               +{log.units_completed} {g?.unit_type ?? 'units'}
                             </span>
                           </div>
@@ -545,7 +545,7 @@ export const Planner: React.FC = () => {
                       setUnitType(p.unit);
                       setDeadline(addDays(startDate, p.days - 1));
                     }}
-                    className="rounded-full plan-subsurface px-3 py-1 text-[11px] text-[var(--fg-secondary)] hover:border-indigo-500 hover:text-indigo-700 dark:hover:text-indigo-200"
+                    className="rounded-full plan-subsurface px-3 py-1 text-[11px] text-[var(--fg-secondary)] hover:border-[#1F3D2B] hover:text-[#1F3D2B] dark:hover:text-[#E8DCC4]"
                   >
                     {p.title}
                   </button>
@@ -567,7 +567,7 @@ export const Planner: React.FC = () => {
                     value={title}
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Complete 500-Page Book"
-                    className="w-full rounded-xl border border-[var(--plan-border)] bg-white dark:bg-slate-950/60 px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--plan-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                   />
                 </div>
                 <div>
@@ -577,7 +577,7 @@ export const Planner: React.FC = () => {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                     placeholder="Why this goal matters..."
-                    className="w-full rounded-xl border border-[var(--plan-border)] bg-white dark:bg-slate-950/60 px-3.5 py-2 text-sm text-[var(--fg-primary)] focus:border-indigo-500 focus:outline-none"
+                    className="w-full rounded-xl border border-[var(--plan-border)] px-3.5 py-2 text-sm text-[var(--fg-primary)] focus:border-[#8B5CF6] focus:outline-none"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-3">
@@ -589,7 +589,7 @@ export const Planner: React.FC = () => {
                       required
                       value={totalWorkload}
                       onChange={(e) => setTotalWorkload(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--plan-border)] bg-white dark:bg-slate-950/60 px-3.5 py-2.5 text-sm text-[var(--fg-primary)]"
+                      className="w-full rounded-xl border border-[var(--plan-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)]"
                     />
                   </div>
                   <div>
@@ -600,7 +600,7 @@ export const Planner: React.FC = () => {
                       value={unitType}
                       onChange={(e) => setUnitType(e.target.value)}
                       placeholder="pages, chapters, hours"
-                      className="w-full rounded-xl border border-[var(--plan-border)] bg-white dark:bg-slate-950/60 px-3.5 py-2.5 text-sm text-[var(--fg-primary)]"
+                      className="w-full rounded-xl border border-[var(--plan-border)] px-3.5 py-2.5 text-sm text-[var(--fg-primary)]"
                     />
                   </div>
                 </div>
@@ -611,7 +611,7 @@ export const Planner: React.FC = () => {
                       type="date"
                       value={startDate}
                       onChange={(e) => setStartDate(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--plan-border)] bg-white dark:bg-slate-950/60 px-3 py-2 text-xs text-[var(--fg-primary)]"
+                      className="w-full rounded-xl border border-[var(--plan-border)] px-3 py-2 text-xs text-[var(--fg-primary)]"
                     />
                   </div>
                   <div>
@@ -620,7 +620,7 @@ export const Planner: React.FC = () => {
                       type="date"
                       value={deadline}
                       onChange={(e) => setDeadline(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--plan-border)] bg-white dark:bg-slate-950/60 px-3 py-2 text-xs text-[var(--fg-primary)]"
+                      className="w-full rounded-xl border border-[var(--plan-border)] px-3 py-2 text-xs text-[var(--fg-primary)]"
                     />
                   </div>
                   <div className="col-span-2 sm:col-span-1">
@@ -629,14 +629,14 @@ export const Planner: React.FC = () => {
                       type="time"
                       value={reminderTime}
                       onChange={(e) => setReminderTime(e.target.value)}
-                      className="w-full rounded-xl border border-[var(--plan-border)] bg-white dark:bg-slate-950/60 px-3 py-2 text-xs text-[var(--fg-primary)]"
+                      className="w-full rounded-xl border border-[var(--plan-border)] px-3 py-2 text-xs text-[var(--fg-primary)]"
                     />
                   </div>
                 </div>
 
                 {/* Automatic Distribution Preview */}
                 {previewDistribution && (
-                  <div className="rounded-xl border border-indigo-500/35 bg-indigo-500/10 p-3 text-xs text-indigo-900 dark:text-indigo-100">
+                  <div className="rounded-xl border border-[#1F3D2B]/35 bg-[#1F3D2B]/10 dark:border-[#62AD80]/30 dark:bg-[#1F3D2B]/35 p-3 text-xs text-[var(--fg-primary)]">
                     <p className="font-semibold">Automatic Workload Plan ({previewDistribution.days} days):</p>
                     <p className="mt-1 text-[var(--fg-secondary)]">
                       {previewDistribution.high === previewDistribution.low
@@ -651,13 +651,13 @@ export const Planner: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setShowCreate(false)}
-                    className="rounded-xl border border-[var(--plan-border)] px-4 py-2 text-xs text-[var(--fg-secondary)] hover:bg-black/5 dark:hover:bg-white/10"
+                    className="zv-btn-secondary rounded-xl px-4 py-2 text-xs font-medium"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
-                    className="rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 px-5 py-2 text-xs font-semibold text-white"
+                    className="zv-btn-primary rounded-xl px-5 py-2 text-xs font-semibold"
                   >
                     Create Goal
                   </button>
