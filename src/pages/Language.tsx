@@ -130,7 +130,21 @@ export const Language: React.FC = () => {
 
   const location = useLocation();
   const [section, setSection] = useState<SidebarSection>('learn');
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [visibleNotesLimit, setVisibleNotesLimit] = useState(40);
   const [showLangManager, setShowLangManager] = useState(false);
+
+  const switchSection = (next: SidebarSection) => {
+    if (next === 'learn' && section === 'learn') {
+      setSelectedStage(null);
+      setSelectedUnit(null);
+    }
+    if (next === 'notes') {
+      setVisibleNotesLimit(40);
+    }
+    setSection(next);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
   const [selectedUnit, setSelectedUnit] = useState<CurriculumUnit | null>(null);
   const [selectedStage, setSelectedStage] = useState<CurriculumStage | null>(null);
   const [unitPage, setUnitPage] = useState(0); // 0 = Units 1-12, 1 = Units 13-24, ... ∞
@@ -1036,12 +1050,17 @@ export const Language: React.FC = () => {
 
   return (
     <AppShell fullBleed>
-      <div className="min-h-dvh theme-language pt-20 pb-24 md:pb-8 lg:pl-[248px]">
+      <div
+        className={`min-h-dvh theme-language pt-20 pb-24 md:pb-8 transition-[padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          sidebarCollapsed ? 'lg:pl-[92px]' : 'lg:pl-[248px]'
+        }`}
+      >
         <div className="px-3 sm:px-6 lg:px-0">
           <GlassSidebar
             scopeId="language"
             ariaLabel="Language Matrix sections"
             mobileTriggerLabel="Sections"
+            onCollapsedChange={setSidebarCollapsed}
             title={
               <>
                 life <span className="text-emerald-400">lingvo</span>
@@ -1054,7 +1073,7 @@ export const Language: React.FC = () => {
               icon,
               iconColor: color,
               active: section === id,
-              onClick: () => setSection(id),
+              onClick: () => switchSection(id),
             }))}
           />
         </div>
@@ -1067,7 +1086,15 @@ export const Language: React.FC = () => {
           }`}
         >
           {/* CENTER MAIN COLUMN */}
-          <div key={section} className="slh-section-enter min-w-0 space-y-6">
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={section}
+              initial={{ opacity: 0, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+              className="min-w-0 space-y-6"
+            >
             {speechNotice && (
               <div className="rounded-xl border-2 border-[#ff9600]/50 bg-[#ff9600]/12 px-4 py-2.5 text-xs font-semibold text-amber-800 dark:text-[#ffc800]">
                 {speechNotice}
@@ -1162,7 +1189,7 @@ export const Language: React.FC = () => {
                   setGuidebookTab('items');
                   setGuidebookUnit(unitObj);
                 }}
-                onExploreMatrix={() => setSection('matrix')}
+                onExploreMatrix={() => switchSection('matrix')}
               />
             )}
 
@@ -1344,7 +1371,7 @@ export const Language: React.FC = () => {
                 {/* ALL WORDS & SENTENCES IN ALL 6 CHOSEN LANGUAGES WITH LEVEL & STAGE */}
                 {notesScope === 'catalog' ? (
                   <div className="space-y-4">
-                    {filteredCatalogNotes.map((entry) => (
+                    {filteredCatalogNotes.slice(0, visibleNotesLimit).map((entry) => (
                       <article
                         key={entry.item.id}
                         className="rounded-3xl border lm-card p-4 sm:p-5 space-y-3"
@@ -1471,6 +1498,17 @@ export const Language: React.FC = () => {
                         </div>
                       </article>
                     ))}
+                    {filteredCatalogNotes.length > visibleNotesLimit && (
+                      <div className="flex justify-center pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setVisibleNotesLimit((v) => v + 40)}
+                          className="rounded-full border border-emerald-400/45 bg-emerald-500/15 px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/25 active:scale-95"
+                        >
+                          Load More Notes ({filteredCatalogNotes.length - visibleNotesLimit} remaining)
+                        </button>
+                      </div>
+                    )}
                   </div>
                 ) : (
                 <div className="space-y-4">
@@ -1651,7 +1689,8 @@ export const Language: React.FC = () => {
                 }
               />
             )}
-          </div>
+            </motion.div>
+          </AnimatePresence>
 
           {/* RIGHT STICKY STATUS RAIL — Visible only on Language Matrix Home (Units view), hidden in Stages & Levels */}
           {section === 'learn' && !selectedUnit && !selectedStage && (

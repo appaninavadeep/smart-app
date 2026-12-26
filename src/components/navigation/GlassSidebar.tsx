@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { ChevronDown, Menu, X } from 'lucide-react';
 
@@ -37,6 +38,7 @@ interface GlassSidebarProps {
   aboveItems?: React.ReactNode;
   /** Optional mobile drawer trigger label; keeps mobile strip untouched while adding drawer access */
   mobileTriggerLabel?: string;
+  onCollapsedChange?: (collapsed: boolean) => void;
 }
 
 /**
@@ -54,12 +56,21 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
   footer,
   aboveItems,
   mobileTriggerLabel = 'Sections',
+  onCollapsedChange,
 }) => {
   const prefersReduced = useReducedMotion();
   const uid = useId();
   const pillScope = `${scopeId}-${uid}`;
 
   const [collapsed, setCollapsed] = useState(false);
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      onCollapsedChange?.(next);
+      return next;
+    });
+  };
   const [mobileOpen, setMobileOpen] = useState(false);
   const [internalExpanded, setInternalExpanded] = useState<Record<string, boolean>>(() => {
     const init: Record<string, boolean> = {};
@@ -247,7 +258,7 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
-              onClick={() => setCollapsed((c) => !c)}
+              onClick={toggleCollapsed}
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               className="zv-glass-icon-btn grid h-9 w-9 shrink-0 place-items-center rounded-xl transition active:scale-95 focus-visible:outline-2 focus-visible:outline-cyan-400"
@@ -329,59 +340,63 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
           </div>
         </div>
 
-        {/* Slide-In Mobile Glassmorphic Drawer */}
-        <AnimatePresence>
-          {mobileOpen && (
-            <div className="fixed inset-0 z-[70] lg:hidden">
-              <motion.div
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                transition={{ duration: 0.2 }}
-                onClick={() => setMobileOpen(false)}
-                className="fixed inset-0 bg-black/60 backdrop-blur-xs"
-              />
-              <motion.aside
-                aria-label={`${ariaLabel} drawer`}
-                initial={prefersReduced ? { opacity: 0 } : { x: '-100%' }}
-                animate={prefersReduced ? { opacity: 1 } : { x: 0 }}
-                exit={prefersReduced ? { opacity: 0 } : { x: '-100%' }}
-                transition={
-                  prefersReduced
-                    ? { duration: 0.1 }
-                    : { type: 'spring', stiffness: 340, damping: 32 }
-                }
-                className="zv-glass-sidebar fixed inset-y-3 left-3 z-10 flex w-[min(82vw,290px)] flex-col rounded-[24px] p-3.5 pt-safe pb-safe"
-              >
-                <div className="zv-glass-divider flex items-center justify-between gap-2 border-b pb-3 mb-2 px-1">
-                  <div className="min-w-0">
-                    <div className="zv-glass-title truncate text-sm font-bold">{title}</div>
-                    {subtitle && (
-                      <div className="zv-glass-subtitle truncate text-[10px] font-medium uppercase tracking-widest">
-                        {subtitle}
+        {/* Slide-In Mobile Glassmorphic Drawer (portaled cleanly above fixed header/footer) */}
+        {typeof document !== 'undefined' &&
+          createPortal(
+            <AnimatePresence>
+              {mobileOpen && (
+                <div className="fixed inset-0 z-[110] lg:hidden">
+                  <motion.div
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.22 }}
+                    onClick={() => setMobileOpen(false)}
+                    className="fixed inset-0 bg-black/65 backdrop-blur-xs"
+                  />
+                  <motion.aside
+                    aria-label={`${ariaLabel} drawer`}
+                    initial={prefersReduced ? { opacity: 0 } : { x: '-100%' }}
+                    animate={prefersReduced ? { opacity: 1 } : { x: 0 }}
+                    exit={prefersReduced ? { opacity: 0 } : { x: '-100%' }}
+                    transition={
+                      prefersReduced
+                        ? { duration: 0.1 }
+                        : { type: 'spring', stiffness: 320, damping: 32 }
+                    }
+                    className="zv-glass-sidebar fixed inset-y-3 left-3 z-10 flex w-[min(82vw,290px)] flex-col rounded-[24px] p-3.5 pt-safe pb-safe"
+                  >
+                    <div className="zv-glass-divider flex items-center justify-between gap-2 border-b pb-3 mb-2 px-1">
+                      <div className="min-w-0">
+                        <div className="zv-glass-title truncate text-sm font-bold">{title}</div>
+                        {subtitle && (
+                          <div className="zv-glass-subtitle truncate text-[10px] font-medium uppercase tracking-widest">
+                            {subtitle}
+                          </div>
+                        )}
                       </div>
-                    )}
-                  </div>
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    {headerAction}
-                    <button
-                      type="button"
-                      aria-label="Close sidebar drawer"
-                      onClick={() => setMobileOpen(false)}
-                      className="zv-glass-icon-btn grid h-9 w-9 place-items-center rounded-xl transition active:scale-95"
-                    >
-                      <X className="h-4 w-4" />
-                    </button>
-                  </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {headerAction}
+                        <button
+                          type="button"
+                          aria-label="Close sidebar drawer"
+                          onClick={() => setMobileOpen(false)}
+                          className="zv-glass-icon-btn grid h-9 w-9 place-items-center rounded-xl transition active:scale-95"
+                        >
+                          <X className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {renderNavList(false, true)}
+
+                    {footer && <div className="zv-glass-divider mt-2 border-t pt-2.5">{footer}</div>}
+                  </motion.aside>
                 </div>
-
-                {renderNavList(false, true)}
-
-                {footer && <div className="zv-glass-divider mt-2 border-t pt-2.5">{footer}</div>}
-              </motion.aside>
-            </div>
+              )}
+            </AnimatePresence>,
+            document.body
           )}
-        </AnimatePresence>
       </div>
     </>
   );

@@ -52,13 +52,15 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             <SoapBubbleSurface
               radius={9999}
               interactive={0.35}
-              className="flex items-center gap-2 px-3 py-1.5"
+              className="flex items-center px-2 py-1.5"
             >
-            <Link to="/" className="relative z-10 flex items-center gap-2 min-h-[32px]">
+            <Link
+              to="/"
+              aria-label="Zenvora landing page"
+              title="Zenvora Home"
+              className="relative z-10 flex items-center justify-center min-h-[32px]"
+            >
               <img src="/icons/icon.svg" alt="Zenvora logo" className="h-6 w-6 rounded-md" />
-              <span className="font-display text-xs sm:text-sm font-bold tracking-[0.1em] text-[var(--fg-primary)]">
-                ZEN<span className="text-sky-600 dark:text-cyan-400">VORA</span>
-              </span>
             </Link>
           </SoapBubbleSurface>
           </div>
