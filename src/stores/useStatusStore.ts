@@ -40,6 +40,7 @@ const OFFLINE_MESSAGES = [
 const RESTORED_MESSAGES = ['Connection restored!', 'Checking pending workspace sync...'];
 
 let navTimerId: number | null = null;
+let lastNavFlightAt = 0;
 let restoredTimerId: number | null = null;
 let offlineProbeTimerId: number | null = null;
 let listenersBound = false;
@@ -178,6 +179,10 @@ export const useStatusStore = create<StatusStoreState>((set, get) => ({
     }),
 
   triggerNavPetFlight: () => {
+    const now = Date.now();
+    // Deduplicate back-to-back calls from click handler + route effect within 150ms
+    if (now - lastNavFlightAt < 150) return;
+    lastNavFlightAt = now;
     if (navTimerId !== null && typeof window !== 'undefined') {
       window.clearTimeout(navTimerId);
       navTimerId = null;

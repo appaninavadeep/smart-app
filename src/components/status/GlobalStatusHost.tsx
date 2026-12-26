@@ -53,13 +53,13 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
 
   return (
     <>
-      {/* Non-blocking 2-second Left -> Right transparent pet runner during section transitions */}
+      {/* Non-blocking 2-second Left -> Right transparent pet runner above all headers & menus */}
       {!suppressFullscreen && navPetFlightId > 0 && !showNetworkModal && !activeFullscreenOp && (
         <div
           key={`pet-nav-${navPetFlightId}`}
           aria-hidden="true"
           data-zv-nav-pet="true"
-          className="pointer-events-none fixed inset-x-0 top-[72px] sm:top-[82px] z-[80] px-2 sm:px-6 bg-transparent"
+          className="pointer-events-none fixed inset-x-0 top-[72px] sm:top-[82px] z-[140] px-2 sm:px-6 bg-transparent"
         >
           <div className="zv-pet-lane mx-auto max-w-5xl h-20 sm:h-24 md:h-28 flex items-center">
             <div className="zv-pet-runner zv-pet-runner-once h-20 w-20 sm:h-24 sm:w-24 md:h-28 md:w-28">

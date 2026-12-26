@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 import { FullscreenMenu } from '@/components/navigation/FullscreenMenu';
 import { FooterNavBar } from '@/components/navigation/FooterNavBar';
 import {
@@ -36,6 +37,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
   const navigate = useNavigate();
 
   const handleSectionHomeClick = (to: string) => {
+    useStatusStore.getState().triggerNavPetFlight();
     window.dispatchEvent(new CustomEvent('slh:section-home', { detail: { to } }));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
@@ -100,7 +102,10 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             <SoapBubbleIconButton
               aria-label="Settings"
               title="Settings"
-              onClick={() => navigate('/settings')}
+              onClick={() => {
+                useStatusStore.getState().triggerNavPetFlight();
+                navigate('/settings');
+              }}
               className="slh-mobile-target h-10 w-10 sm:h-9 sm:w-9 text-slate-700 dark:text-slate-200"
             >
               <Settings className="h-4 w-4 sm:h-3.5 sm:w-3.5" />
