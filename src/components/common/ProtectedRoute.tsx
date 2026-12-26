@@ -6,11 +6,9 @@ import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAni
 export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const user = useAppStore((s) => s.user);
   const authInitialized = useAppStore((s) => s.authInitialized);
-  const continueAsGuest = useAppStore((s) => s.continueAsGuest);
   const location = useLocation();
   const [oauthWaitExpired, setOauthWaitExpired] = useState(false);
 
-  const wantsGuest = new URLSearchParams(location.search).get('guest') === '1';
   const hasPendingOAuth =
     typeof window !== 'undefined' &&
     !oauthWaitExpired &&
@@ -22,26 +20,6 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
     const timer = window.setTimeout(() => setOauthWaitExpired(true), 4000);
     return () => window.clearTimeout(timer);
   }, [hasPendingOAuth, user]);
-
-  useEffect(() => {
-    if (wantsGuest && !user) {
-      continueAsGuest();
-    }
-  }, [wantsGuest, user, continueAsGuest]);
-
-  if (wantsGuest && !user) {
-    return (
-      <UniversalStatusAnimation
-        variant="fullscreen"
-        title="Opening Workspace"
-        messages={[
-          'Preparing your Zenvora workspace...',
-          'Establishing a secure session...',
-          'Almost there...',
-        ]}
-      />
-    );
-  }
 
   if (!authInitialized || (!user && hasPendingOAuth)) {
     return (
@@ -62,7 +40,7 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
     );
   }
 
-  if (!user) {
+  if (!user || user.id === 'guest-local') {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
   }
 

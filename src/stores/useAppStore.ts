@@ -375,6 +375,9 @@ export const useAppStore = create<AppState>()(
 
       initAuth: async () => {
         applyThemeToDocument(get().theme);
+        if (get().user?.id === 'guest-local') {
+          set({ user: null });
+        }
         if (!isSupabaseConfigured || !supabase) {
           set({ authInitialized: true });
           return;
@@ -465,9 +468,11 @@ export const useAppStore = create<AppState>()(
               );
             } else {
               const currentUser = get().user;
-              const clearStaleSupabase = !timedOut && !oauthCode && !hasHashToken && currentUser?.auth_mode === 'supabase';
+              const clearStaleSession =
+                currentUser?.id === 'guest-local' ||
+                (!timedOut && !oauthCode && !hasHashToken && currentUser?.auth_mode === 'supabase');
               set({
-                ...(clearStaleSupabase ? { user: null } : {}),
+                ...(clearStaleSession ? { user: null } : {}),
                 ...(oauthExchangeError ? { lastSyncError: oauthExchangeError } : {}),
                 authInitialized: true,
               });
@@ -497,7 +502,7 @@ export const useAppStore = create<AppState>()(
               return {
                 ok: false,
                 error:
-                  'Account creation email limit reached. Check your inbox/Spam for the confirmation email already sent — OR turn OFF "Confirm email" in Supabase Dashboard → Authentication → Providers → Email — OR click "Skip Login & Open Instant Guest Mode" below.',
+                  'Account creation email limit reached. Check your inbox/Spam for the confirmation email already sent — OR turn OFF "Confirm email" in Supabase Dashboard → Authentication → Providers → Email.',
               };
             }
             return { ok: false, error: error.message };
@@ -670,7 +675,7 @@ export const useAppStore = create<AppState>()(
               return {
                 ok: false,
                 error:
-                  'Account creation email limit reached. Check your inbox/Spam for the confirmation email already sent — OR turn OFF "Confirm email" in Supabase Dashboard → Authentication → Providers → Email — OR click "Skip Login & Open Instant Guest Mode" below.',
+                  'Account creation email limit reached. Check your inbox/Spam for the confirmation email already sent — OR turn OFF "Confirm email" in Supabase Dashboard → Authentication → Providers → Email.',
               };
             }
             return { ok: false, error: error.message };
@@ -712,32 +717,9 @@ export const useAppStore = create<AppState>()(
       },
 
       continueAsGuest: () => {
-        const existing = get().user;
-        if (existing) return;
-        const uid = `guest-local`;
-        const now = new Date().toISOString();
-        const profile: UserProfile = {
-          id: uid,
-          full_name: 'Guest Explorer',
-          email: 'guest@local.device',
-          selected_languages: ['en', 'hi', 'kn', 'ml', 'ta', 'te'],
-          daily_reminder_time: '08:00',
-          notifications_enabled: false,
-          push_enabled: false,
-          theme_preference: get().theme,
-          view_mode: get().viewMode,
-          onboarding_completed: true,
-          created_at: now,
-          auth_mode: 'local',
-        };
-        const starter = get().goals.length === 0 ? createStarterGoal(uid) : null;
-        set((s) => ({
-          user: profile,
-          folders: s.folders.length ? s.folders : createInitialFolders(uid),
-          goals: starter ? [starter.goal] : s.goals,
-          dailyTasks: starter ? starter.tasks : s.dailyTasks,
-          authInitialized: true,
-        }));
+        if (get().user?.id === 'guest-local') {
+          set({ user: null, authInitialized: true });
+        }
       },
 
       loginWithGoogle: async (redirectToPath) => {
@@ -789,7 +771,7 @@ export const useAppStore = create<AppState>()(
         if (!isSupabaseConfigured || !supabase) {
           return {
             ok: false,
-            error: 'Email OTP requires Supabase configuration (.env). Use Email Password or Guest Mode locally.',
+            error: 'Email OTP requires Supabase configuration (.env). Use Email Password locally.',
           };
         }
 

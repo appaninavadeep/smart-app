@@ -27,16 +27,17 @@ export const OAUTH_NEXT_STORAGE_KEY = 'slh-oauth-next';
 
 export function sanitizePostAuthPath(path?: string | null): string {
   if (!path || !path.startsWith('/') || path.startsWith('//')) {
-    return '/planner';
+    return '/language';
   }
   const pathname = path.split('?')[0]?.split('#')[0] ?? path;
   if (
     pathname === '/login' ||
     pathname === '/register' ||
     pathname === '/auth/callback' ||
-    pathname === '/forgot-password'
+    pathname === '/forgot-password' ||
+    pathname === '/hub'
   ) {
-    return '/planner';
+    return '/language';
   }
   return path;
 }

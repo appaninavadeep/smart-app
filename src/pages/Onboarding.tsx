@@ -20,7 +20,7 @@ export const Onboarding: React.FC = () => {
       daily_reminder_time: reminderTime,
       onboarding_completed: true,
     });
-    navigate('/hub', { replace: true });
+    navigate('/language', { replace: true });
   };
 
   return (

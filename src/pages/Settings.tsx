@@ -24,7 +24,6 @@ import { testAudioOutput } from '@/utils/speech';
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
-  const continueAsGuest = useAppStore((s) => s.continueAsGuest);
   const updateProfile = useAppStore((s) => s.updateProfile);
   const updatePassword = useAppStore((s) => s.updatePassword);
   const logout = useAppStore((s) => s.logout);
@@ -73,11 +72,10 @@ export const Settings: React.FC = () => {
   const saveProfile = async (e: React.FormEvent) => {
     e.preventDefault();
     if (savingPrefs) return;
+    const activeUser = useAppStore.getState().user;
+    if (!activeUser || activeUser.id === 'guest-local') return;
     setSavingPrefs(true);
     try {
-      if (!useAppStore.getState().user) {
-        continueAsGuest();
-      }
       const cleanLangs: LanguageCode[] = Array.from(new Set(langs)).slice(0, 6);
       const nextLangs: LanguageCode[] = cleanLangs.length
         ? cleanLangs

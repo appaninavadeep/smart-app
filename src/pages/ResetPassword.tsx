@@ -57,7 +57,7 @@ export const ResetPassword: React.FC = () => {
       return;
     }
     setDone(true);
-    window.setTimeout(() => navigate('/hub', { replace: true }), 1400);
+    window.setTimeout(() => navigate('/language', { replace: true }), 1400);
   };
 
   return (

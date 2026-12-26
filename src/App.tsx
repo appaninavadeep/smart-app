@@ -112,6 +112,24 @@ function shouldShowBrandIntroOnBoot(): boolean {
   return path === '/' || path === '/hub' || isStandalonePwa;
 }
 
+const RootLandingOrLanguage: React.FC<{ introReady: boolean }> = ({ introReady }) => {
+  const user = useAppStore((s) => s.user);
+  const authInitialized = useAppStore((s) => s.authInitialized);
+
+  const isAuthenticated = Boolean(user && user.id !== 'guest-local');
+
+  // Keep Landing Page hidden while intro animation plays or when logged in
+  if (!authInitialized || !introReady) {
+    return <div className="min-h-dvh bg-[#070c14]" />;
+  }
+
+  if (isAuthenticated) {
+    return <Navigate to="/language" replace />;
+  }
+
+  return <LandingPage introReady={introReady} />;
+};
+
 const AnimatedRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
   const location = useLocation();
   const routeKey =
@@ -135,7 +153,7 @@ const AnimatedRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
     >
       <Suspense fallback={<RouteLoader />}>
         <Routes location={location}>
-          <Route path="/" element={<LandingPage introReady={introReady} />} />
+          <Route path="/" element={<RootLandingOrLanguage introReady={introReady} />} />
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
           <Route path="/register" element={<Register />} />
@@ -149,7 +167,7 @@ const AnimatedRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
               </ProtectedRoute>
             }
           />
-          <Route path="/hub" element={<Navigate to="/planner" replace />} />
+          <Route path="/hub" element={<Navigate to="/language" replace />} />
           <Route
             path="/planner"
             element={

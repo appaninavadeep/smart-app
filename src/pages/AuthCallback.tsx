@@ -53,7 +53,7 @@ export const AuthCallback: React.FC = () => {
     if (urlError) return;
     if (!authInitialized || !user) return;
 
-    let target = '/planner';
+    let target = '/language';
     try {
       target = sanitizePostAuthPath(sessionStorage.getItem(OAUTH_NEXT_STORAGE_KEY));
       sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
@@ -78,7 +78,7 @@ export const AuthCallback: React.FC = () => {
     if (retrying) return;
     setRetryError(null);
     setRetrying(true);
-    let nextPath = '/planner';
+    let nextPath = '/language';
     try {
       nextPath = sanitizePostAuthPath(sessionStorage.getItem(OAUTH_NEXT_STORAGE_KEY));
     } catch {

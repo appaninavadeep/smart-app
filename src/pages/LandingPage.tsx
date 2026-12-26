@@ -178,7 +178,6 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
 }) => {
   const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
-  const continueAsGuest = useAppStore((s) => s.continueAsGuest);
   const prefersReduced = useReducedMotion();
   const heroRef = useRef<HTMLDivElement | null>(null);
   const textZoneRef = useRef<HTMLDivElement | null>(null);
@@ -399,7 +398,10 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
 
   const openRoute = (to: string) => {
     useStatusStore.getState().runPetGateNavigation(() => {
-      if (!user) continueAsGuest();
+      if (!user || user.id === 'guest-local') {
+        navigate('/login', { state: { from: to } });
+        return;
+      }
       navigate(to);
     });
   };
@@ -408,8 +410,8 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
     const hasOAuthReturn =
       window.location.search.includes('code=') ||
       window.location.hash.includes('access_token=');
-    if (hasOAuthReturn && user) {
-      navigate('/planner', { replace: true });
+    if (hasOAuthReturn && user && user.id !== 'guest-local') {
+      navigate('/language', { replace: true });
     }
   }, [user, navigate]);
 

@@ -88,7 +88,6 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
   const loginUser = useAppStore((s) => s.loginUser);
   const registerUser = useAppStore((s) => s.registerUser);
   const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
-  const continueAsGuest = useAppStore((s) => s.continueAsGuest);
   const sendEmailOtp = useAppStore((s) => s.sendEmailOtp);
   const verifyEmailOtp = useAppStore((s) => s.verifyEmailOtp);
 
@@ -121,7 +120,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
   const [notifPref, setNotifPref] = useState(true);
 
   const locState = location.state as { from?: string; allowAuthSwitch?: boolean } | null;
-  const from = locState?.from || '/planner';
+  const from = locState?.from || '/language';
   const allowAuthSwitch = Boolean(locState?.allowAuthSwitch);
 
   useEffect(() => {
@@ -199,8 +198,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
   };
 
   const openModuleRoute = (to: string) => {
+    if (!user || user.id === 'guest-local') {
+      navigate('/login', { state: { from: to } });
+      return;
+    }
     skipAutoRedirectRef.current = true;
-    if (!user) continueAsGuest();
     navigate(to);
   };
 
@@ -983,16 +985,6 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                   </>
                 )}
               </p>
-
-              <SoapBubbleButton
-                onClick={() => {
-                  continueAsGuest();
-                  navigate('/planner', { replace: true });
-                }}
-                className="mt-3 w-full h-11 text-xs font-semibold text-emerald-300"
-              >
-                Continue as Guest (Instant Access)
-              </SoapBubbleButton>
             </div>
           </SoapBubbleSurface>
         </motion.div>

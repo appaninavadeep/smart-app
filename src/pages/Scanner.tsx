@@ -191,6 +191,17 @@ export const Scanner: React.FC = () => {
 
   useEffect(() => () => stopCamera(), [stopCamera]);
 
+  // Attach live MediaStream whenever the <video> element mounts or remounts (open, Retake, Add Page, ID mode)
+  useEffect(() => {
+    const vid = videoRef.current;
+    const stream = streamRef.current;
+    if (!cameraActive || pendingCaptureUrl || !vid || !stream) return;
+    if (vid.srcObject !== stream) {
+      vid.srcObject = stream;
+    }
+    void vid.play().catch(() => undefined);
+  }, [cameraActive, pendingCaptureUrl, toolMode]);
+
   const startCamera = useCallback(
     async (mode: 'environment' | 'user' = facingMode, deviceId?: string) => {
       setCameraError(null);
@@ -207,17 +218,27 @@ export const Scanner: React.FC = () => {
           ? { deviceId: { exact: deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } }
           : { facingMode: { ideal: mode }, width: { ideal: 1920 }, height: { ideal: 1080 } };
 
-        const stream = await navigator.mediaDevices.getUserMedia({
-          video: videoConstraints,
-          audio: false,
-        });
-        streamRef.current = stream;
-        if (videoRef.current) {
-          videoRef.current.srcObject = stream;
-          await videoRef.current.play();
+        let stream: MediaStream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: videoConstraints,
+            audio: false,
+          });
+        } catch {
+          // Graceful fallback if exact device/resolution constraints are rejected by a mobile lens
+          stream = await navigator.mediaDevices.getUserMedia({
+            video: { facingMode: { ideal: mode } },
+            audio: false,
+          });
         }
+
+        streamRef.current = stream;
         const track = stream.getVideoTracks()[0];
-        const caps = (track.getCapabilities?.() ?? {}) as { torch?: boolean };
+        const settings = track?.getSettings?.();
+        if (settings?.deviceId) {
+          setSelectedDeviceId(settings.deviceId);
+        }
+        const caps = (track?.getCapabilities?.() ?? {}) as { torch?: boolean };
         setTorchSupported(Boolean(caps.torch));
         setCameraActive(true);
 
@@ -288,10 +309,13 @@ export const Scanner: React.FC = () => {
 
   const captureVideoFrame = () => {
     const video = videoRef.current;
-    if (!video) return null;
+    if (!video || video.readyState < 2 || video.videoWidth === 0 || video.videoHeight === 0) {
+      showToast('Camera stream is still starting — wait a moment and tap Capture.');
+      return null;
+    }
     const canvas = document.createElement('canvas');
-    canvas.width = video.videoWidth || 1280;
-    canvas.height = video.videoHeight || 720;
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
     ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
@@ -866,7 +890,7 @@ export const Scanner: React.FC = () => {
 
   return (
     <AppShell fullBleed>
-      <div className="min-h-dvh theme-camera pt-20 pb-24 md:pb-12 px-3 sm:px-6 lg:pl-[256px]">
+      <div className="min-h-dvh w-full max-w-full overflow-x-clip theme-camera pt-20 pb-24 md:pb-12 px-3 sm:px-6 lg:pl-[256px]">
         {/* Floating Rounded Glassmorphic Scanner Sidebar */}
         <GlassSidebar
           scopeId="scanner"
@@ -899,17 +923,17 @@ export const Scanner: React.FC = () => {
           }))}
         />
 
-        <div className="mx-auto max-w-6xl space-y-6 bg-transparent">
+        <div className="mx-auto w-full min-w-0 max-w-6xl space-y-6 bg-transparent">
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-transparent">
-            <div>
-              <p className="font-mono-tech text-[11px] tracking-[0.22em] text-sky-600 dark:text-cyan-300">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 bg-transparent min-w-0">
+            <div className="min-w-0 flex-1">
+              <p className="font-mono-tech text-[11px] tracking-[0.18em] sm:tracking-[0.22em] text-sky-600 dark:text-cyan-300 break-words">
                 INTELLIGENT DOCUMENT WORKSPACE · AUTO-SYNCED TO VAULT
               </p>
-              <h1 className="mt-1 font-display text-3xl sm:text-4xl font-bold text-[var(--fg-primary)]">
+              <h1 className="mt-1 font-display text-2xl sm:text-4xl font-bold text-[var(--fg-primary)] break-words">
                 Smart Document Scanner
               </h1>
-              <p className="mt-1 text-sm text-[var(--fg-secondary)]">
+              <p className="mt-1 text-xs sm:text-sm text-[var(--fg-secondary)] break-words">
                 Camera captures auto-save straight to Vault. Crop, straighten corners, enhance ink, run OCR, sign PDFs &amp; decode QR codes privately.
               </p>
             </div>
@@ -1137,8 +1161,8 @@ export const Scanner: React.FC = () => {
               </div>
 
               {cameraActive && (
-                <div className="relative mx-auto max-w-lg overflow-hidden rounded-2xl bg-black aspect-[4/3]">
-                  <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
+                <div className="relative mx-auto w-full max-w-lg overflow-hidden rounded-2xl bg-black aspect-[3/4] sm:aspect-[4/3]">
+                  <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
                   <div className="pointer-events-none absolute inset-8 rounded-xl border-2 border-dashed border-cyan-400/80" />
                   <div className="absolute bottom-4 inset-x-0 flex justify-center gap-3">
                     <button
@@ -1190,9 +1214,9 @@ export const Scanner: React.FC = () => {
 
           {/* MAIN WORKSPACE: CAMERA + ENHANCE + MULTI-PAGE + PDF EDITOR + PDF EXPORT */}
           {(toolMode === 'scan' || toolMode === 'multi' || toolMode === 'pdf') && (
-            <div className="grid gap-6 lg:grid-cols-3">
+            <div className="grid min-w-0 gap-6 lg:grid-cols-3">
               {/* Left 2 Columns: Live Camera OR Active Page Studio */}
-              <div className="lg:col-span-2 cam-surface rounded-3xl p-4 sm:p-5 space-y-4">
+              <div className="lg:col-span-2 min-w-0 w-full overflow-hidden cam-surface rounded-3xl p-3.5 sm:p-5 space-y-4">
                 {cameraActive ? (
                   pendingCaptureUrl ? (
                     <div className="space-y-4">
@@ -1238,12 +1262,12 @@ export const Scanner: React.FC = () => {
                       </div>
                     </div>
                   ) : (
-                    <div className="relative overflow-hidden rounded-2xl bg-black aspect-[4/3]">
-                      <video ref={videoRef} playsInline muted className="h-full w-full object-cover" />
-                      <div className="pointer-events-none absolute inset-6 rounded-xl border-2 border-dashed border-cyan-400/70">
+                    <div className="relative w-full max-w-full overflow-hidden rounded-2xl bg-black aspect-[3/4] sm:aspect-[4/3]">
+                      <video ref={videoRef} autoPlay playsInline muted className="h-full w-full object-cover" />
+                      <div className="pointer-events-none absolute inset-4 sm:inset-6 rounded-xl border-2 border-dashed border-cyan-400/70">
                         <div className="animate-scanline absolute inset-x-0 top-0 h-0.5 bg-gradient-to-r from-transparent via-cyan-300 to-transparent shadow-[0_0_16px_#22d3ee]" />
                       </div>
-                      <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+                      <div className="absolute top-3 left-2.5 right-2.5 flex items-center justify-between gap-2 min-w-0">
                         {videoDevices.length > 1 ? (
                           <select
                             aria-label="Select camera"
@@ -1252,7 +1276,7 @@ export const Scanner: React.FC = () => {
                               setSelectedDeviceId(e.target.value);
                               void startCamera(facingMode, e.target.value);
                             }}
-                            className="max-w-[180px] rounded-full bg-black/70 px-3 py-1.5 text-[11px] text-white backdrop-blur"
+                            className="min-w-0 max-w-[145px] sm:max-w-[200px] truncate rounded-full bg-black/70 px-3 py-1.5 text-[11px] text-white backdrop-blur"
                           >
                             {videoDevices.map((d, idx) => (
                               <option key={d.deviceId} value={d.deviceId}>
@@ -1613,7 +1637,7 @@ export const Scanner: React.FC = () => {
               </div>
 
               {/* Right Column: Multi-Page Queue (Drag & Drop) + PDF Config & Export */}
-              <div className="cam-surface rounded-3xl p-5 flex flex-col gap-4">
+              <div className="cam-surface min-w-0 w-full overflow-hidden rounded-3xl p-4 sm:p-5 flex flex-col gap-4">
                 <div className="flex items-center justify-between">
                   <h2 className="font-display text-sm font-semibold text-[var(--fg-primary)]">
                     Pages Queue ({pages.length})

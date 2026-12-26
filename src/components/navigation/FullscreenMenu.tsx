@@ -54,7 +54,6 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const user = useAppStore((s) => s.user);
-  const continueAsGuest = useAppStore((s) => s.continueAsGuest);
   const notifications = useAppStore((s) => s.notifications);
   const markNotificationRead = useAppStore((s) => s.markNotificationRead);
   const markAllNotificationsRead = useAppStore((s) => s.markAllNotificationsRead);
@@ -142,8 +141,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
   const handleNavigateSubRoute = (to: string, requireWorkspace = false) => {
     closeMenu(false);
     useStatusStore.getState().runPetGateNavigation(() => {
-      if (requireWorkspace && !user) {
-        continueAsGuest();
+      if (requireWorkspace && (!user || user.id === 'guest-local')) {
+        navigate('/login', { state: { from: to } });
+        return;
       }
       navigate(to);
     });
@@ -525,11 +525,11 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                                   {user.full_name}
                                 </p>
                                 <p className="truncate text-xs text-[#b3b8d4]">
-                                  {user.auth_mode === 'local' ? 'Local Guest Session' : user.email}
+                                  {user.auth_mode === 'local' ? user.email || 'Local Account Session' : user.email}
                                 </p>
                                 <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-medium text-[#61dca3]">
                                   <ShieldCheck className="h-3.5 w-3.5" />
-                                  {user.auth_mode === 'local' ? 'Local browser session' : 'Authenticated account'}
+                                  {user.auth_mode === 'local' ? 'Local account session' : 'Authenticated account'}
                                 </span>
                               </div>
                             </div>
