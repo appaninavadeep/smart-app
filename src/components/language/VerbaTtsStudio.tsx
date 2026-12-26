@@ -2,13 +2,13 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   Download,
-  Loader2,
   Pause,
   Play,
   Sparkles,
   Square,
   Volume2,
 } from 'lucide-react';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import {
   countUnicodeChars,
   DEFAULT_TTS_SPEED,
@@ -512,7 +512,7 @@ export const VerbaTtsStudio: React.FC<VerbaTtsStudioProps> = ({
           className="inline-flex items-center gap-2 rounded-full border border-emerald-400/45 bg-emerald-500/20 px-5 py-2.5 text-xs font-extrabold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/30 disabled:opacity-45"
         >
           {isBusy ? (
-            <Loader2 className="h-4 w-4 animate-spin" />
+            <UniversalStatusAnimation variant="button" messages={['Synthesizing...']} />
           ) : (
             <Volume2 className="h-4 w-4" />
           )}

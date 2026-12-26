@@ -22,6 +22,7 @@ import {
   sanitizePostAuthPath,
   supabase,
 } from '@/services/supabase';
+import { useStatusStore } from '@/stores/useStatusStore';
 import {
   deleteVaultBlob,
   deleteSessionVaultBlob,
@@ -360,7 +361,11 @@ export const useAppStore = create<AppState>()(
             authInitialized: true,
           });
           applyThemeToDocument(profile.theme_preference);
-        } catch {
+          useStatusStore.getState().reportNetworkSuccess();
+        } catch (err) {
+          useStatusStore.getState().reportNetworkFailure(err, `sync-${uid}`, () =>
+            get().syncFromSupabase(uid, email, fallbackName, createdAt)
+          );
           // Session user is already active; keep workspace open without blocking UI
           set({ authInitialized: true });
         } finally {

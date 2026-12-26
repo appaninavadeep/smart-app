@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAppStore } from '@/stores/useAppStore';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 
 export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const user = useAppStore((s) => s.user);
@@ -30,27 +31,34 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
 
   if (wantsGuest && !user) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[var(--bg-base)] text-[var(--fg-primary)]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 rounded-full border-2 border-cyan-400/20 border-t-cyan-400 animate-spin" />
-          <p className="font-mono-tech text-xs tracking-[0.25em] text-cyan-300 uppercase">
-            Opening Workspace...
-          </p>
-        </div>
-      </div>
+      <UniversalStatusAnimation
+        variant="fullscreen"
+        title="Opening Workspace"
+        messages={[
+          'Preparing your Zenvora workspace...',
+          'Establishing a secure session...',
+          'Almost there...',
+        ]}
+      />
     );
   }
 
   if (!authInitialized || (!user && hasPendingOAuth)) {
     return (
-      <div className="grid min-h-dvh place-items-center bg-[var(--bg-base)] text-[var(--fg-primary)]">
-        <div className="flex flex-col items-center gap-4">
-          <div className="h-12 w-12 rounded-full border-2 border-cyan-400/20 border-t-cyan-400 animate-spin" />
-          <p className="font-mono-tech text-xs tracking-[0.25em] text-cyan-300 uppercase">
-            Signing you in...
-          </p>
-        </div>
-      </div>
+      <UniversalStatusAnimation
+        variant="fullscreen"
+        title={hasPendingOAuth ? 'Completing Google Sign-In' : 'Restoring Session'}
+        messages={
+          hasPendingOAuth
+            ? [
+                'Connecting to Google...',
+                'Verifying your account...',
+                'Establishing a secure connection...',
+                'Completing authentication...',
+              ]
+            : ['Fetching your information...', 'Verifying your session...', 'Almost there...']
+        }
+      />
     );
   }
 

@@ -1,4 +1,4 @@
-import React, { Component, Suspense, lazy, useCallback, useEffect, useState, type ErrorInfo, type ReactNode } from 'react';
+import React, { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ErrorInfo, type ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig, motion } from 'framer-motion';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
@@ -8,7 +8,10 @@ import { PwaInstallPrompt } from '@/components/common/PwaInstallPrompt';
 import { BrandIntroSplash } from '@/components/common/BrandIntroSplash';
 import { TopographicBackground } from '@/components/common/TopographicBackground';
 import { BubbleThemeProvider } from '@/components/common/BubbleThemeProvider';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
+import { GlobalStatusHost } from '@/components/status/GlobalStatusHost';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 import { registerServiceWorker } from '@/utils/notifications';
 
 const Login = lazy(() => import('@/pages/Login').then((m) => ({ default: m.Login })));
@@ -30,16 +33,73 @@ const queryClient = new QueryClient({
   },
 });
 
-const RouteLoader: React.FC = () => (
-  <div className="grid min-h-dvh place-items-center bg-[var(--bg-base)] text-[var(--fg-primary)]">
-    <div className="flex flex-col items-center gap-3">
-      <div className="h-10 w-10 rounded-full border-2 border-cyan-400/20 border-t-cyan-400 animate-spin" />
-      <p className="font-mono-tech text-[11px] tracking-[0.22em] text-cyan-300 uppercase">
-        Loading Workspace...
-      </p>
-    </div>
-  </div>
-);
+const RouteLoader: React.FC = () => {
+  const hasFullscreenOp = useStatusStore((s) =>
+    Object.values(s.operations).some((op) => op.mode === 'fullscreen')
+  );
+  if (hasFullscreenOp) return null;
+  return (
+    <UniversalStatusAnimation
+      variant="fullscreen"
+      title="Loading Workspace"
+      messages={['Preparing your Zenvora section...', 'Almost ready...']}
+    />
+  );
+};
+
+const WORKSPACE_SECTIONS = new Set([
+  '/language',
+  '/planner',
+  '/scanner',
+  '/vault',
+  '/profile',
+  '/settings',
+]);
+
+const NavigationTransitionWatcher: React.FC<{ introVisible: boolean }> = ({ introVisible }) => {
+  const { pathname } = useLocation();
+  const prevPathRef = useRef<string | null>(null);
+  const triggerNavigationTransition = useStatusStore((s) => s.triggerNavigationTransition);
+
+  useEffect(() => {
+    const prev = prevPathRef.current;
+    prevPathRef.current = pathname;
+    if (!prev || prev === pathname || introVisible) return;
+
+    const base = (p: string) => `/${p.split('/').filter(Boolean)[0] ?? ''}`;
+    const prevBase = base(prev);
+    const nextBase = base(pathname);
+
+    if (
+      pathname.startsWith('/auth/') ||
+      pathname === '/login' ||
+      pathname === '/register' ||
+      pathname === '/reset-password'
+    ) {
+      return;
+    }
+
+    const fromLandingToSection = prevBase === '/' && nextBase !== '/';
+    const fromLanguageToOther =
+      prevBase === '/language' && nextBase !== '/language';
+    const betweenWorkspaceSections =
+      WORKSPACE_SECTIONS.has(prevBase) &&
+      WORKSPACE_SECTIONS.has(nextBase) &&
+      prevBase !== nextBase;
+    const openingSettings = nextBase === '/settings' && prevBase !== '/settings';
+
+    if (
+      fromLandingToSection ||
+      fromLanguageToOther ||
+      betweenWorkspaceSections ||
+      openingSettings
+    ) {
+      triggerNavigationTransition(pathname);
+    }
+  }, [pathname, introVisible, triggerNavigationTransition]);
+
+  return null;
+};
 
 class AppErrorBoundary extends Component<
   { children: ReactNode },
@@ -211,6 +271,8 @@ export function App() {
         <BubbleThemeProvider>
           <BrowserRouter>
             <BrandIntroSplash visible={showIntro} onComplete={handleIntroComplete} />
+            <NavigationTransitionWatcher introVisible={showIntro} />
+            <GlobalStatusHost suppressFullscreen={showIntro} />
             <RouteBackground />
             <div className="relative z-10 min-h-dvh">
               <AppErrorBoundary>

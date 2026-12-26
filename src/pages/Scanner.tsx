@@ -37,6 +37,7 @@ import {
 import { AppShell } from '@/components/navigation/AppShell';
 import { GlassSidebar } from '@/components/navigation/GlassSidebar';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { DocumentAnnotator } from '@/components/scanner/DocumentAnnotator';
 import { OcrPanel } from '@/components/scanner/OcrPanel';
 import { PerspectiveCornerEditor } from '@/components/scanner/PerspectiveCornerEditor';
@@ -956,7 +957,19 @@ export const Scanner: React.FC = () => {
             </div>
           </div>
 
-          {statusMsg && (
+          {savingToVault && (
+            <UniversalStatusAnimation
+              variant="inline"
+              title="Saving to Document Vault"
+              messages={[
+                'Securing document pages...',
+                'Storing directly inside your Vault...',
+                'Almost finished...',
+              ]}
+            />
+          )}
+
+          {statusMsg && !savingToVault && (
             <div className="cam-surface rounded-xl border border-sky-400/45 px-4 py-2.5 text-xs font-medium text-sky-700 dark:text-cyan-200">
               {statusMsg}
             </div>
@@ -2040,6 +2053,14 @@ export const Scanner: React.FC = () => {
               </div>
             </div>
 
+            {savingToVault && (
+              <UniversalStatusAnimation
+                variant="inline"
+                title="Saving to Vault"
+                messages={['Uploading document safely...', 'Syncing folder index...']}
+              />
+            )}
+
             <div className="flex justify-end gap-2 pt-2">
               <button
                 type="button"
@@ -2052,8 +2073,9 @@ export const Scanner: React.FC = () => {
               <button
                 type="submit"
                 disabled={savingToVault}
-                className="rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 px-5 py-2 text-xs font-semibold text-white disabled:opacity-50"
+                className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-sky-500 to-emerald-500 px-5 py-2 text-xs font-semibold text-white disabled:opacity-50"
               >
+                {savingToVault && <UniversalStatusAnimation variant="button" messages={['Saving...']} />}
                 {savingToVault ? 'Saving to Vault...' : 'Save to Vault'}
               </button>
             </div>

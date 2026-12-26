@@ -8,6 +8,7 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/navigation/AppShell';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { useAppStore } from '@/stores/useAppStore';
 import { type LanguageCode } from '@/types';
 import { LanguagePicker } from '@/components/common/LanguagePicker';
@@ -148,11 +149,20 @@ export const Settings: React.FC = () => {
             <LanguagePicker selected={langs} onChange={setLangs} compact />
           </div>
 
+          {savingPrefs && (
+            <UniversalStatusAnimation
+              variant="inline"
+              title="Saving Preferences"
+              messages={['Updating profile & language preferences...', 'Syncing settings...']}
+            />
+          )}
+
           <button
             type="submit"
             disabled={savingPrefs}
-            className="rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 px-5 py-2.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
           >
+            {savingPrefs && <UniversalStatusAnimation variant="button" messages={['Saving...']} />}
             {savingPrefs ? 'Saving Preferences...' : 'Save Preferences'}
           </button>
         </form>

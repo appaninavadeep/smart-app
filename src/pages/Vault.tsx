@@ -17,6 +17,7 @@ import {
 import { AppShell } from '@/components/navigation/AppShell';
 import { GlassSidebar } from '@/components/navigation/GlassSidebar';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { useAppStore } from '@/stores/useAppStore';
 import { formatBytes } from '@/utils/imageProcessor';
 import { getVaultBlob } from '@/utils/vaultDb';
@@ -44,6 +45,7 @@ export const Vault: React.FC = () => {
   const [renameVal, setRenameVal] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<VaultDocument | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const [vaultBusyMsg, setVaultBusyMsg] = useState<string | null>(null);
 
   useEffect(() => {
     const onSectionHome = (e: Event) => {
@@ -91,48 +93,71 @@ export const Vault: React.FC = () => {
   };
 
   const handlePreview = async (doc: VaultDocument) => {
-    const url = await resolveDocUrl(doc);
-    if (!url) {
-      showToast('File binary could not be located on this device.');
-      return;
+    setVaultBusyMsg(`Loading "${doc.title}"...`);
+    try {
+      const url = await resolveDocUrl(doc);
+      if (!url) {
+        showToast('File binary could not be located on this device.');
+        return;
+      }
+      setPreviewDoc({ doc, url });
+    } finally {
+      setVaultBusyMsg(null);
     }
-    setPreviewDoc({ doc, url });
   };
 
   const handleDownload = async (doc: VaultDocument) => {
-    const url = await resolveDocUrl(doc);
-    if (!url) {
-      showToast('File binary could not be located on this device.');
-      return;
+    setVaultBusyMsg(`Preparing download for "${doc.title}"...`);
+    try {
+      const url = await resolveDocUrl(doc);
+      if (!url) {
+        showToast('File binary could not be located on this device.');
+        return;
+      }
+      const a = document.createElement('a');
+      a.href = url;
+      const ext = doc.mime_type.includes('pdf') ? 'pdf' : 'jpg';
+      a.download = `${doc.title.replace(/\s+/g, '_')}.${ext}`;
+      a.click();
+      if (url.startsWith('blob:')) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    } finally {
+      setVaultBusyMsg(null);
     }
-    const a = document.createElement('a');
-    a.href = url;
-    const ext = doc.mime_type.includes('pdf') ? 'pdf' : 'jpg';
-    a.download = `${doc.title.replace(/\s+/g, '_')}.${ext}`;
-    a.click();
-    if (url.startsWith('blob:')) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const handleUploadFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     const targetFolder = selectedFolder === 'all' ? folders[0]?.id ?? null : selectedFolder;
-    for (const file of files) {
-      await uploadDocument({
-        title: file.name.replace(/\.[^.]+$/, ''),
-        folderId: targetFolder,
-        blob: file,
-        mimeType: file.type || 'application/pdf',
-        pageCount: 1,
-        source: 'upload',
-      });
+    if (!files.length) return;
+    setVaultBusyMsg(`Uploading ${files.length} document${files.length > 1 ? 's' : ''} securely...`);
+    try {
+      for (const file of files) {
+        await uploadDocument({
+          title: file.name.replace(/\.[^.]+$/, ''),
+          folderId: targetFolder,
+          blob: file,
+          mimeType: file.type || 'application/pdf',
+          pageCount: 1,
+          source: 'upload',
+        });
+      }
+      showToast(`Uploaded ${files.length} document(s) securely.`);
+    } finally {
+      setVaultBusyMsg(null);
+      e.target.value = '';
     }
-    if (files.length) showToast(`Uploaded ${files.length} document(s) securely.`);
-    e.target.value = '';
   };
 
   return (
     <AppShell>
       <div className="theme-vault space-y-6 lg:pl-[240px]">
+        {vaultBusyMsg && (
+          <UniversalStatusAnimation
+            variant="inline"
+            title="Vault Operation"
+            messages={[vaultBusyMsg, 'Securing your files...', 'Almost ready...']}
+          />
+        )}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="font-mono-tech text-[11px] tracking-[0.22em] text-emerald-300">

@@ -5,11 +5,11 @@ import {
   Download,
   FileText,
   Languages,
-  Loader2,
   Search,
   Sparkles,
   X,
 } from 'lucide-react';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import type { ScannedPage } from '@/types';
 import { OCR_LANGUAGES, runOcrOnImage } from '@/utils/scannerTools';
 
@@ -140,7 +140,7 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
           onClick={handleRunOcr}
           className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-emerald-500 to-cyan-500 px-4 py-2 text-xs font-semibold text-slate-950 disabled:opacity-45"
         >
-          {running ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+          {running ? <UniversalStatusAnimation variant="button" messages={['Extracting...']} /> : <Sparkles className="h-3.5 w-3.5" />}
           {running ? `Extracting (${progressPct}%)` : 'Extract Text from Active Page'}
         </button>
 
@@ -152,7 +152,15 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
       </div>
 
       {running && (
-        <div className="space-y-1.5">
+        <div className="space-y-2.5">
+          <UniversalStatusAnimation
+            variant="inline"
+            title={`Extracting Text (${progressPct}%)`}
+            messages={[
+              progressStatus || 'Reading document locally...',
+              'Recognizing characters & preserving spacing...',
+            ]}
+          />
           <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
             <div
               className="h-full rounded-full bg-gradient-to-r from-sky-400 to-emerald-400 transition-all"

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, Loader2, Lock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
 import { supabase } from '@/services/supabase';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 
 export const ResetPassword: React.FC = () => {
   const navigate = useNavigate();
@@ -145,7 +146,7 @@ export const ResetPassword: React.FC = () => {
               disabled={loading || hasSession === null}
               className="w-full flex items-center justify-center gap-2 rounded-xl bg-cyan-500 py-2.5 text-sm font-semibold text-slate-950 hover:bg-cyan-400 disabled:opacity-60"
             >
-              {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+              {loading && <UniversalStatusAnimation variant="button" messages={['Updating...']} />}
               Update Password
             </button>
           </form>

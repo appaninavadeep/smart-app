@@ -1,6 +1,6 @@
-/* Zenvora Service Worker v8 — Network-First Updates & Safe Offline Fallback */
-const CACHE_NAME = 'zenvora-v8';
-const APP_SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg'];
+/* Zenvora Service Worker v9 — Network-First Updates, Offline Media & Safe Fallback */
+const CACHE_NAME = 'zenvora-v9';
+const APP_SHELL = ['/', '/offline.html', '/manifest.webmanifest', '/icons/icon.svg', '/media/status-bird.mp4'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -22,9 +22,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET' || !request.url.startsWith(self.location.origin)) return;
 
-  // Never intercept Vite dev/HMR modules or API routes
+  // Never intercept Vite dev/HMR modules, API routes, or live connectivity probes
   const url = new URL(request.url);
   if (
+    url.searchParams.has('ping') ||
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/@') ||
     url.pathname.startsWith('/src/') ||

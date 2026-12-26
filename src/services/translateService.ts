@@ -1,4 +1,5 @@
 import type { MatrixLangCode, MatrixTone, MatrixTranslateResult } from '@/types/matrix';
+import { useStatusStore } from '@/stores/useStatusStore';
 
 const MAX_CLIENT_CACHE = 40;
 const clientCache = new Map<string, MatrixTranslateResult>();
@@ -38,17 +39,31 @@ export async function translateText(params: {
   const hit = clientCache.get(key);
   if (hit) return hit;
 
-  const response = await fetch('/api/translate', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    signal: params.signal,
-    body: JSON.stringify({
-      text: cleanText,
-      sourceLang: params.sourceLang,
-      targetLang: params.targetLang,
-      tone: params.tone,
-    }),
-  });
+  let response: Response;
+  try {
+    response = await fetch('/api/translate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: params.signal,
+      body: JSON.stringify({
+        text: cleanText,
+        sourceLang: params.sourceLang,
+        targetLang: params.targetLang,
+        tone: params.tone,
+      }),
+    });
+  } catch (err) {
+    if (err instanceof DOMException && err.name === 'AbortError') {
+      throw err;
+    }
+    useStatusStore.getState().reportNetworkFailure(err);
+    throw new TranslateApiError(
+      'Unable to reach the translation service. Check your internet connection and retry.',
+      0,
+      'NETWORK_ERROR'
+    );
+  }
+  useStatusStore.getState().reportNetworkSuccess();
 
   if (!response.ok) {
     let msg = `Translation failed (HTTP ${response.status}).`;

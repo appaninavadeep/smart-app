@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Loader2, RefreshCw } from 'lucide-react';
+import { AlertCircle, CheckCircle2, RefreshCw } from 'lucide-react';
 import {
   OAUTH_NEXT_STORAGE_KEY,
   extractOAuthErrorFromUrl,
   sanitizePostAuthPath,
 } from '@/services/supabase';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { SoapBubbleButton, SoapBubbleSurface } from '@/components/soap-bubble';
 
 export const AuthCallback: React.FC = () => {
@@ -16,10 +18,16 @@ export const AuthCallback: React.FC = () => {
   const lastSyncError = useAppStore((s) => s.lastSyncError);
   const initAuth = useAppStore((s) => s.initAuth);
   const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
+  const reportNetworkFailure = useStatusStore((s) => s.reportNetworkFailure);
+  const finishOperation = useStatusStore((s) => s.finishOperation);
 
   const [urlError] = useState<string | null>(() => extractOAuthErrorFromUrl());
   const [retrying, setRetrying] = useState(false);
   const [retryError, setRetryError] = useState<string | null>(null);
+
+  useEffect(() => {
+    finishOperation('google-auth');
+  }, [finishOperation]);
 
   useEffect(() => {
     const resetRetry = () => setRetrying(false);
@@ -32,7 +40,7 @@ export const AuthCallback: React.FC = () => {
     const timer = window.setTimeout(() => {
       setRetrying(false);
       setRetryError((prev) => prev || 'Navigation to Google took too long or was blocked. Please try again.');
-    }, 6000);
+    }, 8000);
     return () => window.clearTimeout(timer);
   }, [retrying]);
 
@@ -55,7 +63,7 @@ export const AuthCallback: React.FC = () => {
 
     const timer = window.setTimeout(() => {
       navigate(target, { replace: true });
-    }, 80);
+    }, 120);
     return () => window.clearTimeout(timer);
   }, [authInitialized, user, urlError, navigate]);
 
@@ -79,10 +87,12 @@ export const AuthCallback: React.FC = () => {
     try {
       const res = await loginWithGoogle(nextPath);
       if (!res.ok) {
+        if (res.error) reportNetworkFailure(res.error);
         setRetryError(res.error ?? 'Could not restart Google sign-in.');
         setRetrying(false);
       }
     } catch (err) {
+      reportNetworkFailure(err);
       setRetryError(err instanceof Error ? err.message : 'Could not restart Google sign-in.');
       setRetrying(false);
     }
@@ -123,7 +133,7 @@ export const AuthCallback: React.FC = () => {
               >
                 <span className="inline-flex items-center justify-center gap-2">
                   {retrying ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
+                    <UniversalStatusAnimation variant="button" messages={['Connecting...']} />
                   ) : (
                     <RefreshCw className="h-4 w-4" />
                   )}
@@ -147,12 +157,18 @@ export const AuthCallback: React.FC = () => {
               <p className="text-xs text-slate-400">Opening your Zenvora workspace...</p>
             </div>
           ) : (
-            <div className="mt-6 flex flex-col items-center gap-3 py-4">
-              <Loader2 className="h-8 w-8 animate-spin text-cyan-400" />
-              <p className="text-sm font-semibold text-white">Completing Google Sign-In...</p>
-              <p className="text-xs text-slate-400">
-                Verifying your Supabase session and preparing your workspace.
-              </p>
+            <div className="mt-6">
+              <UniversalStatusAnimation
+                variant="inline"
+                title="Completing Google Sign-In"
+                messages={[
+                  'Connecting to Google...',
+                  'Verifying your account...',
+                  'Establishing a secure connection...',
+                  'Fetching your information...',
+                  'Almost there...',
+                ]}
+              />
             </div>
           )}
         </div>

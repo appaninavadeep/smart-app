@@ -12,7 +12,6 @@ import {
   Heart,
   History,
   Languages,
-  Loader2,
   Mic,
   MicOff,
   Pause,
@@ -26,6 +25,7 @@ import {
   Volume2,
   AlertCircle,
 } from 'lucide-react';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import {
   MATRIX_LANG_MAP,
   MATRIX_LANGUAGES,
@@ -830,11 +830,22 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                     disabled={loading || !sourceText.trim()}
                     className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-cyan-500 to-sky-600 px-5 py-2.5 text-xs font-bold text-slate-950 shadow-lg hover:brightness-110 disabled:opacity-50 transition"
                   >
-                    {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Volume2 className="h-4 w-4" />}
+                    {loading ? <UniversalStatusAnimation variant="button" messages={['Converting...']} /> : <Volume2 className="h-4 w-4" />}
                     {loading ? 'Converting...' : autoSpeak ? 'Translate & Speak' : 'Translate'}
                   </button>
                 </div>
               </div>
+              {loading && (
+                <UniversalStatusAnimation
+                  variant="inline"
+                  title="Language Translation"
+                  messages={[
+                    'Translating your message...',
+                    'Refining tone & natural phrasing...',
+                    'Almost ready...',
+                  ]}
+                />
+              )}
             </div>
           </div>
 
@@ -875,7 +886,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                       className="inline-flex items-center gap-1.5 rounded-lg bg-cyan-500/20 border border-cyan-400/45 px-3 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-cyan-500/30 disabled:opacity-50"
                     >
                       {audioStatus === 'loading' ? (
-                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        <UniversalStatusAnimation variant="button" messages={['Preparing audio...']} />
                       ) : (
                         <Play className="h-3.5 w-3.5" />
                       )}

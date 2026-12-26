@@ -17,7 +17,6 @@ import {
   Globe2,
   Home,
   KeyRound,
-  Loader2,
   Lock,
   Mail,
   ShieldCheck,
@@ -26,6 +25,8 @@ import {
 } from 'lucide-react';
 import { FullscreenMenu } from '@/components/navigation/FullscreenMenu';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
+import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { extractOAuthErrorFromUrl, isSupabaseConfigured } from '@/services/supabase';
 import { SoapBubbleButton, SoapBubbleSurface } from '@/components/soap-bubble';
 import { LanguagePicker } from '@/components/common/LanguagePicker';
@@ -149,14 +150,31 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
     return () => window.removeEventListener('pageshow', resetGoogleLoading);
   }, []);
 
+  const startOperation = useStatusStore((s) => s.startOperation);
+  const finishOperation = useStatusStore((s) => s.finishOperation);
+  const reportNetworkFailure = useStatusStore((s) => s.reportNetworkFailure);
+
+  useEffect(() => {
+    const resetRetry = () => {
+      setGoogleLoading(false);
+      finishOperation('google-auth');
+    };
+    window.addEventListener('pageshow', resetRetry);
+    return () => {
+      window.removeEventListener('pageshow', resetRetry);
+      finishOperation('google-auth');
+    };
+  }, [finishOperation]);
+
   useEffect(() => {
     if (!googleLoading) return;
     const timer = window.setTimeout(() => {
       setGoogleLoading(false);
+      finishOperation('google-auth');
       setAuthError((prev) => prev || 'Navigation to Google took too long or was blocked. Please try again.');
-    }, 6000);
+    }, 9000);
     return () => window.clearTimeout(timer);
-  }, [googleLoading]);
+  }, [googleLoading, finishOperation]);
 
   const loginForm = useForm<LoginForm>({
     resolver: zodResolver(loginSchema),
@@ -282,13 +300,38 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
     setAuthError(null);
     setInfoMsg(null);
     setGoogleLoading(true);
+    startOperation({
+      key: 'google-auth',
+      mode: 'fullscreen',
+      category: 'auth',
+      title: 'Google Authentication',
+      messages: [
+        'Connecting to Google...',
+        'Verifying your account...',
+        'Establishing a secure connection...',
+        'Almost there...',
+      ],
+      onRetry: () => {
+        setGoogleLoading(false);
+        finishOperation('google-auth');
+        void handleGoogleAuth();
+      },
+      onDismiss: () => {
+        setGoogleLoading(false);
+        finishOperation('google-auth');
+      },
+    });
     try {
       const res = await loginWithGoogle(from);
       if (!res.ok) {
+        finishOperation('google-auth');
+        if (res.error) reportNetworkFailure(res.error);
         setAuthError(res.error ?? 'Google authentication failed.');
         setGoogleLoading(false);
       }
     } catch (err) {
+      finishOperation('google-auth');
+      reportNetworkFailure(err);
       setAuthError(err instanceof Error ? err.message : 'Google authentication failed.');
       setGoogleLoading(false);
     }
@@ -437,7 +480,11 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                 className="mt-4 w-full h-11 text-xs font-semibold text-white"
               >
                 <span className="inline-flex items-center justify-center gap-2.5">
-                  {googleLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <AuthGoogleIcon />}
+                  {googleLoading ? (
+                    <UniversalStatusAnimation variant="button" messages={['Connecting...']} />
+                  ) : (
+                    <AuthGoogleIcon />
+                  )}
                   {googleLoading
                     ? 'Connecting to Google...'
                     : authMode === 'login'
@@ -586,7 +633,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                         disabled={otpLoading}
                         className="slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-3 text-xs sm:text-sm font-bold text-[#070c14] shadow-[0_10px_28px_-10px_rgba(97,220,163,0.75)] transition hover:brightness-110 disabled:opacity-60"
                       >
-                        {otpLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                        {otpLoading && <UniversalStatusAnimation variant="button" messages={['Sending...']} />}
                         {otpLoading ? 'Sending Email OTP...' : 'Send Email OTP'}
                       </button>
                     </motion.form>
@@ -623,7 +670,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                         disabled={otpLoading}
                         className="slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-3 text-xs sm:text-sm font-bold text-[#070c14] disabled:opacity-60"
                       >
-                        {otpLoading && <Loader2 className="h-4 w-4 animate-spin" />}
+                        {otpLoading && <UniversalStatusAnimation variant="button" messages={['Verifying...']} />}
                         {otpLoading ? 'Verifying...' : authMode === 'login' ? 'Verify & Sign In' : 'Verify & Create Account'}
                       </button>
                       <div className="flex items-center justify-between gap-2 text-xs pt-0.5">
@@ -736,7 +783,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                       className="slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-3 text-xs sm:text-sm font-bold text-[#070c14] shadow-[0_10px_28px_-10px_rgba(97,220,163,0.75)] transition hover:brightness-110 disabled:opacity-60"
                     >
                       {loginForm.formState.isSubmitting ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
+                        <UniversalStatusAnimation variant="button" messages={['Signing in...']} />
                       ) : (
                         <Sparkles className="h-4 w-4" />
                       )}
@@ -901,7 +948,9 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                       disabled={registerForm.formState.isSubmitting}
                       className="slh-mobile-target w-full flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#61dca3] to-[#22d3ee] py-3 text-xs sm:text-sm font-bold text-[#070c14] shadow-[0_10px_28px_-10px_rgba(97,220,163,0.75)] transition hover:brightness-110 disabled:opacity-60"
                     >
-                      {registerForm.formState.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                      {registerForm.formState.isSubmitting && (
+                        <UniversalStatusAnimation variant="button" messages={['Creating...']} />
+                      )}
                       {registerForm.formState.isSubmitting ? 'Creating workspace...' : 'Create Account'}
                     </button>
                   </motion.form>

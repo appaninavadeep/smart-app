@@ -23,6 +23,7 @@ import {
   X,
 } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 import { SUPPORTED_LANGUAGES } from '@/types';
 import { getNotificationPermissionState } from '@/utils/notifications';
 
@@ -185,7 +186,15 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
       label: 'Settings',
       hint: 'Theme, language & reminders',
       icon: Settings,
-      onSelect: () => setSubPanel((cur) => (cur === 'settings' ? null : 'settings')),
+      onSelect: () => {
+        setSubPanel((cur) => {
+          const next = cur === 'settings' ? null : 'settings';
+          if (next === 'settings') {
+            useStatusStore.getState().triggerNavigationTransition('/settings', 'Opening Settings');
+          }
+          return next;
+        });
+      },
       active: subPanel === 'settings' || (location.pathname === '/settings' && !subPanel),
       badge: 0,
     },
