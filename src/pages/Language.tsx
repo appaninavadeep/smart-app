@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router-dom';
 import {
   SoapBubbleButton,
   SoapBubbleIconButton,
@@ -23,16 +23,13 @@ import {
   Globe2,
   Home,
   Infinity as InfinityIcon,
-  Lock,
   MessageSquareText,
   Plus,
   Search,
-  Shield,
   Sparkles,
   Star,
   Trophy,
   Turtle,
-  User,
   Volume2,
   X,
   Zap,
@@ -51,7 +48,6 @@ import {
   getUnitQuizDistractors,
   getUnitsRange,
   LESSONS_PER_STAGE,
-  SENTENCE_START_UNIT,
   STAGES_PER_UNIT,
   UNITS_PER_PAGE,
   type CurriculumStage,
@@ -65,7 +61,6 @@ import {
   type VocabEntry,
 } from '@/types';
 import { playLevelWinSound, playStageWinSound, playUnitTransitionSound, prefetchLessonSpeech, preloadLevelWinSound, speakText, stopUnitTransitionSound } from '@/utils/speech';
-import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { LevelOrbBotPet } from '@/components/language/BotPets3D';
 import { StageCompletePet, UnitGrandPet } from '@/components/language/CelebrationPets';
@@ -85,9 +80,8 @@ import {
   UnitStagesView,
   type StageCompletionRecord,
 } from '@/components/language/StageJourneyMap';
-import type { TtsLanguageCode } from '@/types/tts';
 
-type SidebarSection = 'learn' | 'letters' | 'notes' | 'studio' | 'matrix';
+type SidebarSection = 'learn' | 'letters' | 'notes' | 'matrix';
 
 type LessonStep =
   | { kind: 'learn'; word: VocabEntry; isSentence: boolean; literalOrder?: string; grammarTip?: string }
@@ -487,10 +481,6 @@ export const Language: React.FC = () => {
   const currentScriptChart =
     INDIAN_SCRIPT_CHARTS.find((c) => c.code === selectedScript) ?? INDIAN_SCRIPT_CHARTS[0];
 
-  const leaderboardUnlocked = completedLevels.length >= 2;
-  const lessonsNeeded = Math.max(0, 2 - completedLevels.length);
-  const dailyXpProgress = Math.min(30, langXp);
-  const dailyComboProgress = Math.min(5, bestCombo);
   const comboMeta = getComboMultiplier(currentCombo);
 
   /** Shared card: Native Script + English Caption BELOW + Voice Assistant BELOW */
@@ -1041,7 +1031,6 @@ export const Language: React.FC = () => {
     { id: 'matrix', label: 'MATRIX', icon: Globe2, color: '#58cc02' },
     { id: 'letters', label: 'LETTERS', icon: BookOpen, color: '#49c0f8' },
     { id: 'notes', label: 'ALL NOTES', icon: FileText, color: '#10b981' },
-    { id: 'studio', label: 'VOICE STUDIO', icon: Volume2, color: '#22d3ee' },
   ];
 
   return (
@@ -1049,7 +1038,9 @@ export const Language: React.FC = () => {
       <div className="min-h-dvh theme-language pt-20 pb-24 md:pb-8 lg:pl-[240px]">
         <div
           className={`mx-auto max-w-[1320px] grid grid-cols-1 gap-6 px-3 sm:px-6 ${
-            section === 'learn' ? 'lg:grid-cols-[minmax(0,1fr)_320px]' : 'lg:grid-cols-1'
+            section === 'learn' && !selectedUnit && !selectedStage
+              ? 'lg:grid-cols-[minmax(0,1fr)_320px]'
+              : 'lg:grid-cols-1'
           }`}
         >
           {/* LEFT SIDEBAR — Fixed Full-Height Navy Night-Landscape Panel */}
@@ -1081,14 +1072,6 @@ export const Language: React.FC = () => {
                 </button>
               );
             })}
-
-            <Link
-              to="/profile"
-              className="slh-sidebar-footer shrink-0 flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-xs font-extrabold tracking-wider text-slate-600 dark:text-slate-300 hover:bg-black/5 dark:hover:bg-[#1a2b32] border-2 border-transparent"
-            >
-              <User className="h-5 w-5 shrink-0 text-[#9333ea] dark:text-[#ce82ff]" />
-              <span>PROFILE</span>
-            </Link>
           </aside>
 
           {/* CENTER MAIN COLUMN */}
@@ -1596,19 +1579,6 @@ export const Language: React.FC = () => {
               </div>
             )}
 
-            {/* ---------- 5. VERBA-STYLE VOICE STUDIO ---------- */}
-            {section === 'studio' && (
-              <VerbaTtsStudio
-                initialLanguage={
-                  (['en', 'hi', 'kn', 'ta', 'te', 'ml', 'bn', 'mr', 'gu', 'pa', 'or', 'as'].includes(
-                    activeLangCodes.find((c) => c !== 'en') ?? 'kn'
-                  )
-                    ? (activeLangCodes.find((c) => c !== 'en') ?? 'kn')
-                    : 'kn') as TtsLanguageCode
-                }
-              />
-            )}
-
             {/* ---------- 6. UNIFIED AI LANGUAGE MATRIX (20 Languages + Existing 6-Lang Cards) ---------- */}
             {section === 'matrix' && (
               <AiLanguageMatrix
@@ -1691,8 +1661,8 @@ export const Language: React.FC = () => {
             )}
           </div>
 
-          {/* RIGHT STICKY STATUS RAIL — Visible only in ROAD (learn) session */}
-          {section === 'learn' && (
+          {/* RIGHT STICKY STATUS RAIL — Visible only on Language Matrix Home (Units view), hidden in Stages & Levels */}
+          {section === 'learn' && !selectedUnit && !selectedStage && (
           <aside className="space-y-4 lg:sticky lg:top-20 lg:h-fit">
             {/* Top Stat Strip: Languages, Streak, XP, Combo Packs, Unlimited Free */}
             <div className="flex items-center justify-between gap-2 px-1">
@@ -1784,27 +1754,6 @@ export const Language: React.FC = () => {
               </div>
             </div>
 
-            {/* Unlock Leaderboards Card — Transparent over live cursor background */}
-            <div data-transparent-card="leaderboard" className="rounded-2xl border border-white/15 bg-transparent p-4 space-y-3">
-              <h3 className="font-display text-base font-extrabold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
-                {leaderboardUnlocked ? 'Gold League Active' : 'Unlock Leaderboards!'}
-              </h3>
-              <div className="flex items-center gap-3">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-xl border border-white/20 bg-transparent">
-                  {leaderboardUnlocked ? (
-                    <Shield className="h-6 w-6 text-[#ffc800]" />
-                  ) : (
-                    <Lock className="h-6 w-6 text-white/70" />
-                  )}
-                </div>
-                <p className="text-xs leading-relaxed text-white/80 drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
-                  {leaderboardUnlocked
-                    ? `Keep earning XP & 5× combo packs (${bestCombo}× best streak).`
-                    : `Complete ${lessonsNeeded} more lesson${lessonsNeeded === 1 ? '' : 's'} to start competing.`}
-                </p>
-              </div>
-            </div>
-
             {/* Structured Non-Repeating Curriculum — Transparent over live cursor background */}
             <div data-transparent-card="curriculum" className="rounded-2xl border border-white/15 bg-transparent p-4 space-y-3">
               <h3 className="font-display text-sm font-extrabold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.85)]">
@@ -1817,13 +1766,6 @@ export const Language: React.FC = () => {
                   className="w-full h-11 rounded-2xl border border-emerald-400/55 bg-transparent px-4 text-xs font-extrabold uppercase tracking-wider text-emerald-300 transition hover:bg-emerald-500/15 hover:border-emerald-300"
                 >
                   Open Unit {activeUnitNumber} / ∞
-                </button>
-                <button
-                  type="button"
-                  onClick={() => openUnitOrNextStage(SENTENCE_START_UNIT)}
-                  className="w-full h-11 rounded-2xl border border-sky-400/55 bg-transparent px-4 text-xs font-extrabold uppercase tracking-wider text-sky-300 transition hover:bg-sky-500/15 hover:border-sky-300"
-                >
-                  Unit {SENTENCE_START_UNIT} Beginner Sentences
                 </button>
                 <button
                   type="button"

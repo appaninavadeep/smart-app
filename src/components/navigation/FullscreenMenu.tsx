@@ -15,11 +15,9 @@ import {
   LogIn,
   LogOut,
   Menu,
-  Moon,
   Settings,
   ShieldCheck,
   SlidersHorizontal,
-  Sun,
   Trash2,
   User,
   X,
@@ -56,8 +54,6 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
 
   const user = useAppStore((s) => s.user);
   const continueAsGuest = useAppStore((s) => s.continueAsGuest);
-  const theme = useAppStore((s) => s.theme);
-  const setTheme = useAppStore((s) => s.setTheme);
   const notifications = useAppStore((s) => s.notifications);
   const markNotificationRead = useAppStore((s) => s.markNotificationRead);
   const markAllNotificationsRead = useAppStore((s) => s.markAllNotificationsRead);
@@ -65,11 +61,6 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
   const logout = useAppStore((s) => s.logout);
 
   const unreadCount = notifications.filter((n) => !n.read).length;
-  const resolvedDark =
-    theme === 'dark' ||
-    (theme === 'system' &&
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-color-scheme: dark)').matches);
 
   const closeMenu = (restoreFocus = false) => {
     setOpen(false);
@@ -585,35 +576,6 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                         <div className="flex items-center justify-between">
                           <h2 className="font-display text-base font-bold text-white">Settings</h2>
                           <SlidersHorizontal className="h-4 w-4 text-[#61dca3]" />
-                        </div>
-
-                        {/* Theme Switcher */}
-                        <div className="rounded-xl border border-[rgba(83,93,125,0.3)] bg-[#070c14]/50 p-3">
-                          <p className="text-xs font-semibold text-white mb-2">Appearance Theme</p>
-                          <div className="grid grid-cols-2 gap-2">
-                            <button
-                              type="button"
-                              onClick={() => setTheme('dark')}
-                              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                                resolvedDark
-                                  ? 'bg-[#61dca3] text-[#070c14]'
-                                  : 'border border-[rgba(83,93,125,0.4)] text-[#b3b8d4] hover:text-white'
-                              }`}
-                            >
-                              <Moon className="h-3.5 w-3.5" /> Dark
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => setTheme('light')}
-                              className={`flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition ${
-                                !resolvedDark
-                                  ? 'bg-[#61dca3] text-[#070c14]'
-                                  : 'border border-[rgba(83,93,125,0.4)] text-[#b3b8d4] hover:text-white'
-                              }`}
-                            >
-                              <Sun className="h-3.5 w-3.5" /> Light
-                            </button>
-                          </div>
                         </div>
 
                         {/* Notification & Language Status */}

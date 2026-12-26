@@ -1,27 +1,15 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
-  Bell,
-  Box,
-  Laptop,
-  Layers,
   LogOut,
-  Moon,
-  Sun,
   Trash2,
   Volume2,
 } from 'lucide-react';
 import { AppShell } from '@/components/navigation/AppShell';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { useAppStore } from '@/stores/useAppStore';
-import { type LanguageCode, type ThemePreference } from '@/types';
+import { type LanguageCode } from '@/types';
 import { LanguagePicker } from '@/components/common/LanguagePicker';
-import {
-  getNotificationPermissionState,
-  requestBrowserNotificationPermission,
-  subscribeWebPush,
-} from '@/utils/notifications';
-import { isPushConfigured, isSupabaseConfigured } from '@/services/supabase';
 import {
   getVerbaConfig,
   pingVerbaEndpoint,
@@ -34,10 +22,6 @@ import { testAudioOutput } from '@/utils/speech';
 export const Settings: React.FC = () => {
   const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
-  const theme = useAppStore((s) => s.theme);
-  const viewMode = useAppStore((s) => s.viewMode);
-  const setTheme = useAppStore((s) => s.setTheme);
-  const setViewMode = useAppStore((s) => s.setViewMode);
   const updateProfile = useAppStore((s) => s.updateProfile);
   const updatePassword = useAppStore((s) => s.updatePassword);
   const logout = useAppStore((s) => s.logout);
@@ -50,7 +34,6 @@ export const Settings: React.FC = () => {
   const [langs, setLangs] = useState<LanguageCode[]>(
     user?.selected_languages ?? ['en', 'kn', 'ml', 'hi']
   );
-  const [notifPerm, setNotifPerm] = useState(getNotificationPermissionState());
   const [message, setMessage] = useState<string | null>(null);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
@@ -174,39 +157,6 @@ export const Settings: React.FC = () => {
           </button>
         </form>
 
-        {/* Appearance & 3D Mode */}
-        <div className="glass-panel rounded-3xl p-6 space-y-5">
-          <h2 className="font-display text-base font-bold text-white">Display &amp; Rendering</h2>
-
-          <div>
-            <p className="text-xs text-slate-300 mb-2">Theme (color-scheme)</p>
-            <div className="grid grid-cols-3 gap-2">
-              {(
-                [
-                  { id: 'dark', label: 'Dark', icon: Moon },
-                  { id: 'light', label: 'Light', icon: Sun },
-                  { id: 'system', label: 'System', icon: Laptop },
-                ] as Array<{ id: ThemePreference; label: string; icon: React.ComponentType<{ className?: string }> }>
-              ).map(({ id, label, icon: Icon }) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setTheme(id)}
-                  className={`flex items-center justify-center gap-2 rounded-xl border py-2.5 text-xs font-medium transition ${
-                    theme === id
-                      ? 'border-cyan-400 bg-cyan-500/20 text-cyan-200'
-                      : 'border-white/10 bg-white/5 text-slate-300 hover:bg-white/10'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-        </div>
-
         {/* Voice & Verba-TTS-Indic-Zero Settings */}
         <div className="glass-panel rounded-3xl p-6 space-y-4">
           <div className="flex items-center justify-between gap-2 flex-wrap">
@@ -295,49 +245,6 @@ export const Settings: React.FC = () => {
                 {verbaTesting ? 'Testing...' : 'Save & Test Voice'}
               </button>
             </div>
-          </div>
-        </div>
-
-        {/* Notifications & Cloud Status */}
-        <div className="glass-panel rounded-3xl p-6 space-y-4">
-          <h2 className="font-display text-base font-bold text-white">Notifications &amp; Backend Status</h2>
-          <div className="grid sm:grid-cols-2 gap-3 text-xs">
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
-              <p className="text-slate-400">Supabase Backend</p>
-              <p className="mt-1 font-semibold text-white">
-                {isSupabaseConfigured ? 'Connected' : 'Not configured (.env required)'}
-              </p>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-white/5 p-3.5">
-              <p className="text-slate-400">Web Push Infrastructure</p>
-              <p className="mt-1 font-semibold text-white">
-                {isPushConfigured ? 'VAPID Configured' : 'Browser-only (VAPID key required)'}
-              </p>
-            </div>
-          </div>
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              onClick={async () => {
-                const perm = await requestBrowserNotificationPermission();
-                setNotifPerm(perm);
-                notify(`Browser notification permission: ${perm}`);
-              }}
-              className="inline-flex items-center gap-2 rounded-xl border border-cyan-400/40 bg-cyan-500/15 px-4 py-2 text-xs font-medium text-cyan-200"
-            >
-              <Bell className="h-4 w-4" />
-              Browser Alerts ({notifPerm})
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                const res = await subscribeWebPush();
-                notify(res.ok ? 'Web Push subscribed!' : res.reason ?? 'Could not subscribe.');
-              }}
-              className="rounded-xl border border-white/15 bg-white/5 px-4 py-2 text-xs text-slate-200 hover:bg-white/10"
-            >
-              Subscribe Web Push
-            </button>
           </div>
         </div>
 
