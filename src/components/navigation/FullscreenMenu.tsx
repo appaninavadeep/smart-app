@@ -42,6 +42,12 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
   const [open, setOpen] = useState(false);
   const [hoveredKey, setHoveredKey] = useState<string | null>(null);
   const [subPanel, setSubPanel] = useState<MenuSubPanel>(null);
+  const [revealOrigin, setRevealOrigin] = useState<{
+    x: number;
+    y: number;
+    r: number;
+    isLeft: boolean;
+  }>({ x: 32, y: 28, r: 1200, isLeft: true });
 
   const navigate = useNavigate();
   const location = useLocation();
@@ -70,6 +76,21 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
     setHoveredKey(null);
     setSubPanel(null);
     window.requestAnimationFrame(() => triggerRef.current?.focus());
+  };
+
+  const toggleMenu = () => {
+    if (open) {
+      closeMenu();
+      return;
+    }
+    const rect = triggerRef.current?.getBoundingClientRect();
+    const vw = typeof window !== 'undefined' ? window.innerWidth : 1200;
+    const vh = typeof window !== 'undefined' ? window.innerHeight : 800;
+    const x = rect ? Math.round(rect.left + rect.width / 2) : Math.round(vw / 2);
+    const y = rect ? Math.round(rect.top + rect.height / 2) : 28;
+    const r = Math.ceil(Math.hypot(Math.max(x, vw - x), Math.max(y, vh - y)));
+    setRevealOrigin({ x, y, r, isLeft: x < vw / 2 });
+    setOpen(true);
   };
 
   // Close cleanly on route change
@@ -193,14 +214,36 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                 role="dialog"
                 aria-modal="true"
                 aria-label="Site navigation menu"
-                initial={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -10 }}
-                transition={{ duration: prefersReduced ? 0.12 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                initial={
+                  prefersReduced
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0.4,
+                        clipPath: `circle(0px at ${revealOrigin.x}px ${revealOrigin.y}px)`,
+                      }
+                }
+                animate={
+                  prefersReduced
+                    ? { opacity: 1 }
+                    : {
+                        opacity: 1,
+                        clipPath: `circle(${revealOrigin.r}px at ${revealOrigin.x}px ${revealOrigin.y}px)`,
+                      }
+                }
+                exit={
+                  prefersReduced
+                    ? { opacity: 0 }
+                    : {
+                        opacity: 0.2,
+                        clipPath: `circle(0px at ${revealOrigin.x}px ${revealOrigin.y}px)`,
+                      }
+                }
+                transition={{ duration: prefersReduced ? 0.12 : 0.34, ease: [0.22, 1, 0.36, 1] }}
+                style={{ transformOrigin: `${revealOrigin.x}px ${revealOrigin.y}px` }}
                 onClick={(e) => {
                   if (e.target === e.currentTarget) closeMenu();
                 }}
-                className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain bg-[#070c14]/96 backdrop-blur-lg text-[#e6ebf2] touch-manipulation"
+                className="fixed inset-0 z-[120] flex flex-col overflow-y-auto overscroll-contain bg-[#070c14]/96 backdrop-blur-md text-[#e6ebf2] touch-manipulation"
               >
                 {/* Existing-theme ambient glow & subtle dot grid */}
                 <div className="topo-dot-grid opacity-20" />
@@ -217,10 +260,12 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                   }}
                 />
 
-                {/* Top Overlay Header */}
+                {/* Top Overlay Header (matches exact button side: left or right) */}
                 <div
                   onClick={(e) => e.stopPropagation()}
-                  className="relative z-10 mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-4 sm:px-8 pt-safe pt-4 pb-3"
+                  className={`relative z-10 mx-auto flex w-full max-w-6xl shrink-0 items-center justify-between px-4 sm:px-8 pt-safe pt-4 pb-3 ${
+                    revealOrigin.isLeft ? 'flex-row-reverse' : 'flex-row'
+                  }`}
                 >
                   <button
                     type="button"
@@ -626,7 +671,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
       <button
         ref={triggerRef}
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggleMenu}
         aria-label={open ? 'Close navigation menu' : label}
         aria-expanded={open}
         aria-haspopup="dialog"
