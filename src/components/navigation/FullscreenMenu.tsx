@@ -405,17 +405,17 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                   </nav>
 
                   {/* Contextual Sub-Panel: Notifications / Profile / Settings */}
-                  <AnimatePresence mode="wait">
-                    {subPanel !== null && (
-                      <div className="w-full space-y-3">
-                        <button
-                          type="button"
-                          onClick={() => setSubPanel(null)}
-                          className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/85 px-3.5 py-2 text-xs font-semibold text-white hover:border-[#61dca3]/60 touch-manipulation"
-                        >
-                          <ArrowLeft className="h-4 w-4 text-[#61dca3]" /> Back to Menu
-                        </button>
+                  {subPanel !== null && (
+                    <div className="w-full space-y-3">
+                      <button
+                        type="button"
+                        onClick={() => setSubPanel(null)}
+                        className="lg:hidden inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[rgba(83,93,125,0.45)] bg-[#0f1b31]/85 px-3.5 py-2 text-xs font-semibold text-white hover:border-[#61dca3]/60 touch-manipulation"
+                      >
+                        <ArrowLeft className="h-4 w-4 text-[#61dca3]" /> Back to Menu
+                      </button>
 
+                      <AnimatePresence mode="wait">
                         {subPanel === 'notifications' && (
                       <motion.section
                         key="panel-notifications"
@@ -468,7 +468,7 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                                 onClick={() => {
                                   markNotificationRead(n.id);
                                   if (n.link) {
-                                    handleNavigateSubRoute(n.link);
+                                    handleNavigateSubRoute(n.link, true);
                                   }
                                 }}
                                 className={`w-full rounded-xl border px-3.5 py-2.5 text-left transition ${
@@ -655,9 +655,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
                         )}
                       </motion.section>
                     )}
-                      </div>
-                    )}
-                  </AnimatePresence>
+                      </AnimatePresence>
+                    </div>
+                  )}
                 </div>
               </motion.div>
             )}
