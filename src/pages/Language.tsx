@@ -64,7 +64,7 @@ import {
   type LanguageCode,
   type VocabEntry,
 } from '@/types';
-import { playLevelWinSound, playStageWinSound, prefetchLessonSpeech, preloadLevelWinSound, speakText } from '@/utils/speech';
+import { playLevelWinSound, playStageWinSound, playUnitTransitionSound, prefetchLessonSpeech, preloadLevelWinSound, speakText, stopUnitTransitionSound } from '@/utils/speech';
 import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { JellyfishPet } from '@/components/language/JellyfishPet';
@@ -691,7 +691,7 @@ export const Language: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => {
-                      playLevelWinSound();
+                      playUnitTransitionSound();
                       setActiveLesson(null);
                       setUnitTransition({
                         completedUnit: unit,
@@ -1144,6 +1144,7 @@ export const Language: React.FC = () => {
                           completedRecs.reduce((a, r) => a + r.scorePct, 0) / completedRecs.length
                         )
                       : 100;
+                    playUnitTransitionSound();
                     setUnitTransition({
                       completedUnit: selectedUnit,
                       nextUnit: dest,
@@ -2119,6 +2120,7 @@ export const Language: React.FC = () => {
             nextUnit={unitTransition.nextUnit}
             overallUnitPct={unitTransition.overallUnitPct}
             onComplete={() => {
+              stopUnitTransitionSound();
               const dest = unitTransition.nextUnit;
               setUnitTransition(null);
               setSelectedUnit(dest);
