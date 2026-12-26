@@ -61,7 +61,17 @@ import {
   type LanguageCode,
   type VocabEntry,
 } from '@/types';
-import { playLevelWinSound, playStageWinSound, playUnitTransitionSound, prefetchLessonSpeech, preloadLevelWinSound, speakText, stopUnitTransitionSound } from '@/utils/speech';
+import {
+  playLevelWinSound,
+  playQuizRightSound,
+  playQuizWrongSound,
+  playStageWinSound,
+  playUnitTransitionSound,
+  prefetchLessonSpeech,
+  preloadLevelWinSound,
+  speakText,
+  stopUnitTransitionSound,
+} from '@/utils/speech';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
 import { LevelOrbBotPet } from '@/components/language/BotPets3D';
 import { StageCompletePet, UnitGrandPet } from '@/components/language/CelebrationPets';
@@ -937,6 +947,8 @@ export const Language: React.FC = () => {
                           disabled={Boolean(pickedId)}
                           onClick={() => {
                             const ok = opt.id === step.word.id;
+                            if (ok) playQuizRightSound();
+                            else playQuizWrongSound();
                             const res = recordLanguageAnswer(ok);
                             const correctTr = getTranslation(step.word, step.targetLang);
                             setActiveLesson((cur) =>

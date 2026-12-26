@@ -32,6 +32,7 @@ import {
 import { LevelOrbBotPet, StageBotPet } from './BotPets3D';
 import { UnitGrandPet } from './CelebrationPets';
 import { FloatingHomeAgent } from './FloatingHomeAgent';
+import { playLevelTapSound, playStageTapSound } from '@/utils/speech';
 import {
   getCurriculumUnit,
   getStageLessonItems,
@@ -674,7 +675,10 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
                   )}
                   <button
                     type="button"
-                    onClick={() => onSelectStage(stage)}
+                    onClick={() => {
+                      playStageTapSound();
+                      onSelectStage(stage);
+                    }}
                     aria-label={`Open Unit ${unit.unit} Stage ${stage.stageNumber}: ${stage.title}`}
                     style={{
                       background: stage.isQuizStage
@@ -800,7 +804,10 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
 
         <button
           type="button"
-          onClick={() => onStartStageLesson(0)}
+          onClick={() => {
+            playLevelTapSound();
+            onStartStageLesson(0);
+          }}
           className="zv-btn-primary slh-mobile-target inline-flex items-center gap-1.5 rounded-2xl px-4 py-2 text-xs font-extrabold uppercase tracking-wider"
         >
           <Zap className="h-4 w-4 text-[#E8DCC4]" />
@@ -854,6 +861,7 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        playLevelTapSound();
                         setSelectedIdx(idx);
                         onStartStageLesson(idx);
                       }}
@@ -960,7 +968,10 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
               )}
               <button
                 type="button"
-                onClick={() => onStartStageLesson(stage.isQuizStage ? 0 : selectedIdx)}
+                onClick={() => {
+                  playLevelTapSound();
+                  onStartStageLesson(stage.isQuizStage ? 0 : selectedIdx);
+                }}
                 className="zv-btn-primary flex-1 rounded-2xl py-2.5 text-xs font-extrabold uppercase tracking-wider active:translate-y-0.5"
               >
                 {stage.isQuizStage ? 'Launch 10-Question Quiz →' : `Open Lesson ${selectedIdx + 1} →`}

@@ -457,66 +457,90 @@ function speakWithNativeBrowser(
   return { ok: true, mode: 'native', voiceName: match.voice?.name };
 }
 
-// Dedicated win-fanfare audio players (never interrupt or get cancelled by lesson TTS)
+// Dedicated sound-effect audio players (never interrupt or get cancelled by lesson TTS)
 let winAudioEl: HTMLAudioElement | null = null;
 let stageWinAudioEl: HTMLAudioElement | null = null;
 let unitTransitionAudioEl: HTMLAudioElement | null = null;
+let quizRightAudioEl: HTMLAudioElement | null = null;
+let quizWrongAudioEl: HTMLAudioElement | null = null;
+let ghostTapAudioEl: HTMLAudioElement | null = null;
+let stageTapAudioEl: HTMLAudioElement | null = null;
+let levelTapAudioEl: HTMLAudioElement | null = null;
+
+function ensureAudio(cur: HTMLAudioElement | null, src: string, volume: number): HTMLAudioElement {
+  if (cur) return cur;
+  const el = new Audio(src);
+  el.preload = 'auto';
+  el.volume = volume;
+  return el;
+}
+
+function playEffect(el: HTMLAudioElement | null, fallbackHz: number, durationMs = 140, rate = 1): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (!el) {
+      playAudioBeep(fallbackHz, durationMs);
+      return;
+    }
+    el.playbackRate = rate;
+    el.currentTime = 0;
+    void el.play().catch(() => {
+      playAudioBeep(fallbackHz, durationMs);
+    });
+  } catch {
+    playAudioBeep(fallbackHz, durationMs);
+  }
+}
 
 export function preloadLevelWinSound(): void {
   if (typeof window === 'undefined') return;
   try {
-    if (!winAudioEl) {
-      winAudioEl = new Audio('/sounds/level-win.mp3');
-      winAudioEl.preload = 'auto';
-      winAudioEl.volume = 0.85;
-    }
-    if (!stageWinAudioEl) {
-      stageWinAudioEl = new Audio('/sounds/stage-win.mp3');
-      stageWinAudioEl.preload = 'auto';
-      stageWinAudioEl.volume = 0.88;
-    }
-    if (!unitTransitionAudioEl) {
-      unitTransitionAudioEl = new Audio('/sounds/unit-transition.mp3');
-      unitTransitionAudioEl.preload = 'auto';
-      unitTransitionAudioEl.volume = 0.9;
-    }
+    winAudioEl = ensureAudio(winAudioEl, '/sounds/level-win.mp3', 0.85);
+    stageWinAudioEl = ensureAudio(stageWinAudioEl, '/sounds/stage-win.mp3', 0.88);
+    unitTransitionAudioEl = ensureAudio(unitTransitionAudioEl, '/sounds/unit-transition.mp3', 0.9);
+    quizRightAudioEl = ensureAudio(quizRightAudioEl, '/sounds/quiz-right.mp3', 0.88);
+    quizWrongAudioEl = ensureAudio(quizWrongAudioEl, '/sounds/quiz-wrong.mp3', 0.85);
+    ghostTapAudioEl = ensureAudio(ghostTapAudioEl, '/sounds/ghost-tap.mp3', 0.85);
+    stageTapAudioEl = ensureAudio(stageTapAudioEl, '/sounds/stage-tap.mp3', 0.85);
+    levelTapAudioEl = ensureAudio(levelTapAudioEl, '/sounds/stage-tap.mp3', 0.8);
   } catch {
     // ignore audio init error
   }
 }
 
 export function playLevelWinSound(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    if (!winAudioEl) {
-      winAudioEl = new Audio('/sounds/level-win.mp3');
-      winAudioEl.preload = 'auto';
-      winAudioEl.volume = 0.85;
-    }
-    winAudioEl.currentTime = 0;
-    void winAudioEl.play().catch(() => {
-      playAudioBeep(784, 140);
-    });
-  } catch {
-    playAudioBeep(784, 140);
-  }
+  preloadLevelWinSound();
+  playEffect(winAudioEl, 784, 140);
 }
 
 export function playStageWinSound(): void {
-  if (typeof window === 'undefined') return;
-  try {
-    if (!stageWinAudioEl) {
-      stageWinAudioEl = new Audio('/sounds/stage-win.mp3');
-      stageWinAudioEl.preload = 'auto';
-      stageWinAudioEl.volume = 0.88;
-    }
-    stageWinAudioEl.currentTime = 0;
-    void stageWinAudioEl.play().catch(() => {
-      playAudioBeep(880, 160);
-    });
-  } catch {
-    playAudioBeep(880, 160);
-  }
+  preloadLevelWinSound();
+  playEffect(stageWinAudioEl, 880, 160);
+}
+
+export function playQuizRightSound(): void {
+  preloadLevelWinSound();
+  playEffect(quizRightAudioEl, 988, 150);
+}
+
+export function playQuizWrongSound(): void {
+  preloadLevelWinSound();
+  playEffect(quizWrongAudioEl, 260, 180);
+}
+
+export function playGhostTapSound(): void {
+  preloadLevelWinSound();
+  playEffect(ghostTapAudioEl, 1046, 160);
+}
+
+export function playStageTapSound(): void {
+  preloadLevelWinSound();
+  playEffect(stageTapAudioEl, 740, 100);
+}
+
+export function playLevelTapSound(): void {
+  preloadLevelWinSound();
+  playEffect(levelTapAudioEl, 880, 90, 1.25);
 }
 
 export function playUnitTransitionSound(ifNotPlaying = false): void {

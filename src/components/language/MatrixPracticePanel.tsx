@@ -13,6 +13,7 @@ import {
 import { MATRIX_LANG_MAP, type MatrixLangCode, type MatrixVocabItem } from '@/types/matrix';
 import { INITIAL_VOCABULARY } from '@/data/vocabulary';
 import type { LanguageCode } from '@/types';
+import { playQuizRightSound, playQuizWrongSound } from '@/utils/speech';
 
 interface MatrixPracticePanelProps {
   sourceText: string;
@@ -462,7 +463,12 @@ export const MatrixPracticePanel: React.FC<MatrixPracticePanelProps> = ({
                   onClick={() => {
                     if (quizChoice) return;
                     setQuizChoice(opt);
-                    if (opt === quizItem.translated) onRewardXp?.(10);
+                    if (opt === quizItem.translated) {
+                      playQuizRightSound();
+                      onRewardXp?.(10);
+                    } else {
+                      playQuizWrongSound();
+                    }
                   }}
                   className={`rounded-xl border px-3 py-2.5 text-left text-xs font-semibold transition ${cls}`}
                 >

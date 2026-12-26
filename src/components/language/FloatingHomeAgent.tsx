@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { playGhostTapSound } from '@/utils/speech';
 
 type AgentExpression = 'curious' | 'happy' | 'surprised' | 'wink' | 'sleepy' | 'excited';
 type TransitionStyle = 'glide' | 'bounce' | 'float' | 'dash';
@@ -166,6 +167,7 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
   }, [prefersReduced]);
 
   const handleTap = () => {
+    playGhostTapSound();
     const nextExp = EXPRESSIONS[(EXPRESSIONS.indexOf(expression) + 1) % EXPRESSIONS.length];
     const pool = WHISPERS[nextExp];
     const nextMsg = pool[Math.floor(Math.random() * pool.length)];
@@ -209,7 +211,7 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
             initial={{ opacity: 0, y: 6, scale: 0.9 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -4, scale: 0.92 }}
-            className="mb-1 whitespace-nowrap rounded-full border border-cyan-300/45 bg-[#07111e]/90 px-3 py-1 text-[11px] font-bold text-[#e6f9f5] shadow-lg backdrop-blur-xs"
+            className="mb-1 whitespace-nowrap rounded-full border border-[#8B5CF6]/55 bg-[#0C0C0C]/92 px-3 py-1 text-[11px] font-bold text-[#F4EFE6] shadow-lg backdrop-blur-xs"
           >
             {whisper}
           </motion.div>
@@ -236,7 +238,7 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
             ? { duration: 0.45, ease: 'easeOut' }
             : { duration: expression === 'sleepy' ? 3.2 : 2.1, repeat: Infinity, ease: 'easeInOut' }
         }
-        className="pointer-events-auto relative grid h-[88px] w-[88px] sm:h-[98px] sm:w-[98px] place-items-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-300 touch-manipulation"
+        className="pointer-events-auto relative grid h-[88px] w-[88px] sm:h-[98px] sm:w-[98px] place-items-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] touch-manipulation"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
         {/* Reference Pastel-Mint Ghost / Bioluminescent Wisp SVG matching uploaded GIF */}

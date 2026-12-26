@@ -1,5 +1,5 @@
 /* Zenvora Service Worker v10 — New Zenvora PNG/SVG Icons, Offline Media & Safe Fallback */
-const CACHE_NAME = 'zenvora-v10';
+const CACHE_NAME = 'zenvora-v11';
 const APP_SHELL = [
   '/',
   '/offline.html',
@@ -11,6 +11,13 @@ const APP_SHELL = [
   '/icons/zenvora-512.png',
   '/icons/zenvora-maskable-512.png',
   '/media/status-bird.mp4',
+  '/sounds/level-win.mp3',
+  '/sounds/stage-win.mp3',
+  '/sounds/unit-transition.mp3',
+  '/sounds/quiz-right.mp3',
+  '/sounds/quiz-wrong.mp3',
+  '/sounds/ghost-tap.mp3',
+  '/sounds/stage-tap.mp3',
 ];
 
 self.addEventListener('install', (event) => {
