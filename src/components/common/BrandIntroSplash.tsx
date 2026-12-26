@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 
 interface BrandIntroSplashProps {
@@ -8,31 +8,48 @@ interface BrandIntroSplashProps {
 
 const BRAND_LETTERS = ['Z', 'E', 'N', 'V', 'O', 'R', 'A'] as const;
 const SPLIT_SPHERES = [
-  { color: '#8c23d7', targetX: -144, targetY: 4, size: 18 },
-  { color: '#a239ff', targetX: -96, targetY: -8, size: 22 },
-  { color: '#ff2684', targetX: -48, targetY: 6, size: 24 },
-  { color: '#e32299', targetX: 0, targetY: -4, size: 20 },
-  { color: '#06a2f6', targetX: 48, targetY: 5, size: 24 },
-  { color: '#197ad8', targetX: 96, targetY: -7, size: 22 },
-  { color: '#275fbc', targetX: 144, targetY: 4, size: 18 },
+  { color: '#8c23d7', pct: -1, targetY: 5, size: 17 },
+  { color: '#a239ff', pct: -0.66, targetY: -8, size: 21 },
+  { color: '#ff2684', pct: -0.33, targetY: 6, size: 23 },
+  { color: '#e32299', pct: 0, targetY: -5, size: 19 },
+  { color: '#06a2f6', pct: 0.33, targetY: 6, size: 23 },
+  { color: '#197ad8', pct: 0.66, targetY: -7, size: 21 },
+  { color: '#275fbc', pct: 1, targetY: 5, size: 17 },
 ] as const;
 
 type SceneStage = 'drop' | 'split' | 'wordmark' | 'tagline' | 'portal';
 
+const EASE_OUT_EXPO: [number, number, number, number] = [0.22, 1, 0.36, 1];
+
 /**
  * Full-screen ZENVORA brand launch introduction:
- * - Scene 1 (0.00s): Glossy black drop falls down from top onto light stage with squash impact
- * - Scene 2 (0.54s): Impact splits the black drop outward into radiant multi-color gradient orbs
- * - Scene 3 (1.14s): Orbs form BOTH the ZENVORA 3-ribbon Logo Mark and medium-weight ZENVORA wordmark + gradient arc
- * - Scene 4 (2.02s): Tagline "Learn. Organize. Grow." rises smoothly below the brand lockup
- * - Scene 5 (2.82s): Converges cleanly into the centered glowing ZENVORA capsule -> opens dark Landing Hero
+ * - Scene 1 (0.00s): Glossy black drop falls onto center stage with fluid squash impact
+ * - Scene 2 (0.52s): Impact splits the black drop radially into multi-color spheres (0px layout jump)
+ * - Scene 3 (1.12s): Spheres resolve into ZENVORA 3-ribbon Logo Mark + wordmark + gradient arc
+ * - Scene 4 (1.92s): Tagline "Learn. Organize. Grow." glides upward cleanly beneath lockup
+ * - Scene 5 (2.78s): Full-bleed dark transition & centered glowing ZENVORA capsule -> Landing Hero
  */
 export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
   visible,
   onComplete,
 }) => {
-  const prefersReduced = useReducedMotion();
+  const uid = useId().replace(/:/g, '');
+  const prefersReduced = Boolean(useReducedMotion());
   const [stage, setStage] = useState<SceneStage>('drop');
+  const [burstSpread, setBurstSpread] = useState<number>(138);
+  const onCompleteRef = useRef(onComplete);
+  onCompleteRef.current = onComplete;
+
+  // Responsive burst radius so split orbs stay centered and never clip on 320px phones
+  useEffect(() => {
+    const syncSpread = () => {
+      const vw = window.innerWidth || 390;
+      setBurstSpread(Math.round(Math.max(102, Math.min(168, vw * 0.33))));
+    };
+    syncSpread();
+    window.addEventListener('resize', syncSpread, { passive: true });
+    return () => window.removeEventListener('resize', syncSpread);
+  }, []);
 
   useEffect(() => {
     if (!visible) return;
@@ -51,34 +68,32 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
 
     if (prefersReduced) {
       setStage('tagline');
-      const doneTimer = window.setTimeout(onComplete, 1150);
+      const doneTimer = window.setTimeout(() => onCompleteRef.current(), 1100);
       return () => window.clearTimeout(doneTimer);
     }
 
     setStage('drop');
-    const t1 = window.setTimeout(() => setStage('split'), 540);
-    const t2 = window.setTimeout(() => setStage('wordmark'), 1160);
-    const t3 = window.setTimeout(() => setStage('tagline'), 2040);
-    const t4 = window.setTimeout(() => setStage('portal'), 2840);
-    const t5 = window.setTimeout(onComplete, 3660);
+    const timers = [
+      window.setTimeout(() => setStage('split'), 520),
+      window.setTimeout(() => setStage('wordmark'), 1120),
+      window.setTimeout(() => setStage('tagline'), 1920),
+      window.setTimeout(() => setStage('portal'), 2780),
+      window.setTimeout(() => onCompleteRef.current(), 3560),
+    ];
 
     return () => {
-      window.clearTimeout(t1);
-      window.clearTimeout(t2);
-      window.clearTimeout(t3);
-      window.clearTimeout(t4);
-      window.clearTimeout(t5);
+      timers.forEach((id) => window.clearTimeout(id));
     };
-  }, [visible, prefersReduced, onComplete]);
+  }, [visible, prefersReduced]);
 
   useEffect(() => {
     if (!visible) return;
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onComplete();
+      if (e.key === 'Escape') onCompleteRef.current();
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [visible, onComplete]);
+  }, [visible]);
 
   const showBrandLockup = stage === 'wordmark' || stage === 'tagline';
   const showTagline = stage === 'tagline';
@@ -96,7 +111,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
           animate={{ opacity: 1 }}
           exit={{
             opacity: 0,
-            transition: { duration: prefersReduced ? 0.22 : 0.42, ease: [0.22, 1, 0.36, 1] },
+            transition: { duration: prefersReduced ? 0.22 : 0.44, ease: EASE_OUT_EXPO },
           }}
           className="fixed inset-0 z-[120] overflow-hidden select-none flex items-center justify-center px-4 sm:px-8"
           style={{
@@ -104,14 +119,15 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
               'linear-gradient(155deg, #ffffff 0%, #f4f7fc 55%, #e9eef9 100%)',
           }}
         >
-          {/* Ambient color halo appearing as colors split */}
+          {/* Ambient color halo appearing smoothly as colors split */}
           <motion.div
             aria-hidden="true"
+            initial={false}
             animate={{
-              opacity: isPortal ? 0 : stage === 'drop' ? 0.2 : 0.9,
-              scale: stage === 'drop' ? 0.8 : 1.05,
+              opacity: isPortal ? 0 : stage === 'drop' ? 0.16 : 0.88,
+              scale: stage === 'drop' ? 0.86 : 1.04,
             }}
-            transition={{ duration: 0.55 }}
+            transition={{ duration: 0.52, ease: EASE_OUT_EXPO }}
             className="pointer-events-none absolute inset-0"
             style={{
               background:
@@ -119,48 +135,48 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
             }}
           />
 
-          {/* Scene 5: Expanding Obsidian Dark Curtain -> Matches #070c14 Landing Canvas */}
+          {/* Scene 5: Full-bleed dark curtain crossfade (no scaled box edges) -> #070c14 Landing Canvas */}
           <motion.div
             aria-hidden="true"
             initial={false}
-            animate={isPortal ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.72 }}
-            transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+            animate={{ opacity: isPortal ? 1 : 0 }}
+            transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
             className="pointer-events-none fixed inset-0 z-10"
             style={{
               background:
-                'radial-gradient(circle at 50% 46%, rgba(19, 36, 62, 0.95) 0%, #070c14 58%, #070c14 100%)',
+                'radial-gradient(circle at 50% 46%, rgba(19, 36, 62, 0.96) 0%, #070c14 58%, #070c14 100%)',
             }}
           />
 
-          {/* Main Centered Choreography Container */}
-          <div className="relative z-20 flex w-full max-w-2xl flex-col items-center justify-center text-center">
-            {/* SCENE 1: Black Liquid Drop Falling Down -> Impact Squash */}
-            <AnimatePresence>
+          {/* Fixed-coordinate grid stage so concurrent entering/exiting scenes NEVER jump vertically */}
+          <div className="relative z-20 grid w-full max-w-2xl min-h-[240px] sm:min-h-[260px] place-items-center text-center">
+            <AnimatePresence mode="sync">
+              {/* SCENE 1: Black Liquid Drop Falling Down -> Impact Squash */}
               {stage === 'drop' && !prefersReduced && (
                 <motion.div
                   key="scene-black-drop"
-                  initial={{ opacity: 0.4, y: -170, scaleX: 0.82, scaleY: 1.28 }}
+                  initial={{ opacity: 0.35, y: -136, scaleX: 0.84, scaleY: 1.24 }}
                   animate={{
-                    opacity: [0.6, 1, 1, 1],
-                    y: [-170, 0, 8, 0],
-                    scaleX: [0.82, 0.92, 1.32, 1.15],
-                    scaleY: [1.28, 1.12, 0.72, 0.88],
+                    opacity: [0.65, 1, 1, 1],
+                    y: [-136, 0, 7, 0],
+                    scaleX: [0.84, 0.94, 1.3, 1.12],
+                    scaleY: [1.24, 1.1, 0.74, 0.9],
                   }}
-                  exit={{ opacity: 0, scale: 0.5, transition: { duration: 0.14 } }}
+                  exit={{ opacity: 0, scale: 0.45, transition: { duration: 0.16, ease: 'easeIn' } }}
                   transition={{
-                    duration: 0.52,
-                    times: [0, 0.68, 0.85, 1],
-                    ease: [0.45, 0, 0.55, 1],
+                    duration: 0.5,
+                    times: [0, 0.68, 0.86, 1],
+                    ease: [0.42, 0, 0.58, 1],
                   }}
-                  className="relative flex flex-col items-center"
+                  className="[grid-area:1/1] flex flex-col items-center justify-center will-change-transform"
                 >
                   <svg
                     viewBox="0 0 84 92"
-                    className="h-14 w-14 sm:h-18 sm:w-18 drop-shadow-[0_14px_22px_rgba(0,0,0,0.28)]"
+                    className="h-14 w-14 sm:h-16 sm:w-16 drop-shadow-[0_14px_22px_rgba(0,0,0,0.26)]"
                     aria-hidden="true"
                   >
                     <defs>
-                      <radialGradient id="zv-black-drop" cx="34%" cy="30%" r="72%">
+                      <radialGradient id={`${uid}-black-drop`} cx="34%" cy="30%" r="72%">
                         <stop offset="0%" stopColor="#334155" />
                         <stop offset="38%" stopColor="#0f172a" />
                         <stop offset="100%" stopColor="#03040a" />
@@ -168,7 +184,7 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                     </defs>
                     <path
                       d="M 42 8 C 54 25 70 43 70 58 C 70 73.5 57.5 84 42 84 C 26.5 84 14 73.5 14 58 C 14 43 30 25 42 8 Z"
-                      fill="url(#zv-black-drop)"
+                      fill={`url(#${uid}-black-drop)`}
                     />
                     <ellipse
                       cx="33"
@@ -180,68 +196,61 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                       transform="rotate(-18 33 38)"
                     />
                   </svg>
-                  {/* Impact shadow underneath the falling drop */}
                   <motion.div
-                    initial={{ scaleX: 0.3, opacity: 0.1 }}
-                    animate={{ scaleX: [0.35, 0.9, 1.35], opacity: [0.1, 0.28, 0.4] }}
-                    transition={{ duration: 0.52, ease: 'easeIn' }}
-                    className="-mt-1 h-2.5 w-14 rounded-full bg-black/35 blur-[3px]"
+                    initial={{ scaleX: 0.35, opacity: 0.1 }}
+                    animate={{ scaleX: [0.35, 0.9, 1.32], opacity: [0.1, 0.28, 0.38] }}
+                    transition={{ duration: 0.5, ease: 'easeIn' }}
+                    className="-mt-1 h-2.5 w-14 rounded-full bg-black/30 blur-[3px]"
                   />
                 </motion.div>
               )}
-            </AnimatePresence>
 
-            {/* SCENE 2: Colors Split Outward on Black Drop Impact */}
-            <AnimatePresence>
+              {/* SCENE 2: Colors Split Outward on Black Drop Impact */}
               {stage === 'split' && !prefersReduced && (
                 <motion.div
                   key="scene-color-split"
                   initial={{ opacity: 1 }}
-                  exit={{ opacity: 0, scale: 0.92, transition: { duration: 0.2 } }}
-                  className="relative flex h-24 w-full max-w-md items-center justify-center"
+                  exit={{ opacity: 0, scale: 0.72, transition: { duration: 0.2, ease: EASE_OUT_EXPO } }}
+                  className="[grid-area:1/1] relative flex h-24 w-full max-w-md items-center justify-center will-change-transform"
                 >
-                  {/* Expanding color shockwave ring at impact point */}
                   <motion.span
                     aria-hidden="true"
-                    initial={{ scale: 0.25, opacity: 0.75 }}
-                    animate={{ scale: 3.4, opacity: 0 }}
-                    transition={{ duration: 0.56, ease: 'easeOut' }}
+                    initial={{ scale: 0.25, opacity: 0.72 }}
+                    animate={{ scale: 3.1, opacity: 0 }}
+                    transition={{ duration: 0.54, ease: 'easeOut' }}
                     className="pointer-events-none absolute h-12 w-12 rounded-full border-2 border-[#e32299]/55"
                   />
                   <motion.span
                     aria-hidden="true"
-                    initial={{ scale: 0.2, opacity: 0.65 }}
-                    animate={{ scale: 2.6, opacity: 0 }}
-                    transition={{ duration: 0.48, delay: 0.06, ease: 'easeOut' }}
+                    initial={{ scale: 0.2, opacity: 0.62 }}
+                    animate={{ scale: 2.45, opacity: 0 }}
+                    transition={{ duration: 0.46, delay: 0.06, ease: 'easeOut' }}
                     className="pointer-events-none absolute h-12 w-12 rounded-full border-2 border-[#06a2f6]/55"
                   />
-
-                  {/* Central obsidian core fading out as colors split apart */}
                   <motion.span
                     aria-hidden="true"
-                    initial={{ scale: 1.1, opacity: 0.95 }}
-                    animate={{ scale: 0.2, opacity: 0 }}
-                    transition={{ duration: 0.32, ease: 'easeOut' }}
+                    initial={{ scale: 1.05, opacity: 0.9 }}
+                    animate={{ scale: 0.18, opacity: 0 }}
+                    transition={{ duration: 0.28, ease: 'easeOut' }}
                     className="absolute h-6 w-6 rounded-full bg-[#060414]"
                   />
 
-                  {/* Multi-color split droplets bursting radially outward from the impact */}
                   {SPLIT_SPHERES.map((sp, idx) => (
                     <motion.span
                       key={idx}
-                      initial={{ x: 0, y: 0, scale: 0.35, opacity: 0.9 }}
+                      initial={{ x: 0, y: 0, scale: 0.35, opacity: 0.85 }}
                       animate={{
-                        x: sp.targetX,
+                        x: sp.pct * burstSpread,
                         y: [0, sp.targetY - 12, 0],
-                        scale: [0.4, 1.18, 1],
+                        scale: [0.42, 1.15, 1],
                         opacity: 1,
                       }}
                       transition={{
                         duration: 0.52,
                         delay: Math.abs(idx - 3) * 0.025,
-                        ease: [0.22, 1, 0.36, 1],
+                        ease: EASE_OUT_EXPO,
                       }}
-                      className="absolute rounded-full shadow-[0_8px_18px_rgba(15,23,42,0.22)]"
+                      className="absolute rounded-full shadow-[0_8px_18px_rgba(15,23,42,0.2)] will-change-transform"
                       style={{
                         width: `${sp.size}px`,
                         height: `${sp.size}px`,
@@ -251,213 +260,242 @@ export const BrandIntroSplash: React.FC<BrandIntroSplashProps> = ({
                   ))}
                 </motion.div>
               )}
-            </AnimatePresence>
 
-            {/* SCENE 3 & 4: ZENVORA 3-Ribbon Logo + Morphed Letter-by-Letter Wordmark + Arc + Tagline */}
-            {showBrandLockup && (
-              <motion.div
-                initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.94 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
-                className="flex flex-col items-center"
-              >
-                <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
-                  {/* ZENVORA 3-Ribbon Brand Logo formed from the split colors */}
-                  <motion.div
-                    initial={prefersReduced ? false : { scale: 0.65, rotate: -6, opacity: 0 }}
-                    animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                    transition={{ duration: 0.48, ease: [0.22, 1, 0.36, 1] }}
-                    className="relative grid h-16 w-16 sm:h-20 sm:w-20 place-items-center overflow-hidden rounded-[24%] bg-[#060414] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.26)]"
+              {/* SCENE 3 & 4: ZENVORA 3-Ribbon Logo + Wordmark + Gradient Arc + Tagline */}
+              {showBrandLockup && (
+                <motion.div
+                  key="scene-brand-lockup"
+                  initial={prefersReduced ? { opacity: 1 } : { opacity: 0, scale: 0.94 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={
+                    prefersReduced
+                      ? { opacity: 0, transition: { duration: 0.2 } }
+                      : { opacity: 0, scale: 0.9, transition: { duration: 0.28, ease: EASE_OUT_EXPO } }
+                  }
+                  transition={{ duration: 0.44, ease: EASE_OUT_EXPO }}
+                  className="[grid-area:1/1] flex flex-col items-center will-change-transform"
+                >
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-4 sm:gap-5">
+                    {/* ZENVORA 3-Ribbon Brand Logo with cross-browser fill-box centers */}
+                    <motion.div
+                      initial={prefersReduced ? false : { scale: 0.72, rotate: -6, opacity: 0 }}
+                      animate={{ scale: 1, rotate: 0, opacity: 1 }}
+                      transition={{ duration: 0.46, ease: EASE_OUT_EXPO }}
+                      className="relative grid h-16 w-16 sm:h-20 sm:w-20 place-items-center overflow-hidden rounded-[24%] bg-[#060414] shadow-[0_16px_38px_-10px_rgba(15,23,42,0.26)] will-change-transform"
+                    >
+                      <svg viewBox="0 0 512 512" className="h-full w-full" aria-hidden="true">
+                        <defs>
+                          <radialGradient id={`${uid}-lock-bg`} cx="50%" cy="48%" r="72%">
+                            <stop offset="0%" stopColor="#09071a" />
+                            <stop offset="65%" stopColor="#04020f" />
+                            <stop offset="100%" stopColor="#020108" />
+                          </radialGradient>
+                          <linearGradient id={`${uid}-lock-purple`} x1="20%" y1="0%" x2="80%" y2="100%">
+                            <stop offset="0%" stopColor="#9e38fa" />
+                            <stop offset="55%" stopColor="#8c23d7" />
+                            <stop offset="100%" stopColor="#721ac4" />
+                          </linearGradient>
+                          <linearGradient id={`${uid}-lock-pink`} x1="20%" y1="0%" x2="80%" y2="100%">
+                            <stop offset="0%" stopColor="#ff2684" />
+                            <stop offset="50%" stopColor="#e32299" />
+                            <stop offset="100%" stopColor="#c618ac" />
+                          </linearGradient>
+                          <linearGradient id={`${uid}-lock-blue`} x1="20%" y1="0%" x2="80%" y2="100%">
+                            <stop offset="0%" stopColor="#06a2f6" />
+                            <stop offset="52%" stopColor="#197ad8" />
+                            <stop offset="100%" stopColor="#275fbc" />
+                          </linearGradient>
+                        </defs>
+                        <rect width="512" height="512" fill={`url(#${uid}-lock-bg)`} />
+
+                        <motion.path
+                          d="M 118 275 C 142 275 163 295 163 322 C 163 347 141 363 114 363 C 96 363 83 360 79 351 C 75 342 76 327 78 313 C 81 290 97 275 118 275 Z"
+                          fill={`url(#${uid}-lock-purple)`}
+                          initial={prefersReduced ? false : { scale: 0.45, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.38, delay: 0.05, ease: EASE_OUT_EXPO }}
+                          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                        />
+                        <motion.path
+                          d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
+                          fill={`url(#${uid}-lock-pink)`}
+                          initial={prefersReduced ? false : { y: 22, scale: 0.78, opacity: 0 }}
+                          animate={{ y: 0, scale: 1, opacity: 1 }}
+                          transition={{ duration: 0.42, delay: 0.12, ease: EASE_OUT_EXPO }}
+                          style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                        />
+                        <g transform="translate(137, 0)">
+                          <motion.path
+                            d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
+                            fill={`url(#${uid}-lock-blue)`}
+                            initial={prefersReduced ? false : { y: 22, scale: 0.78, opacity: 0 }}
+                            animate={{ y: 0, scale: 1, opacity: 1 }}
+                            transition={{ duration: 0.44, delay: 0.19, ease: EASE_OUT_EXPO }}
+                            style={{ transformBox: 'fill-box', transformOrigin: 'center' }}
+                          />
+                        </g>
+                      </svg>
+                    </motion.div>
+
+                    {/* ZENVORA Wordmark (compositor-only GPU transform/opacity) + Signature Arc */}
+                    <div className="flex flex-col items-center sm:items-start">
+                      <div
+                        className="flex items-center justify-center font-medium tracking-[0.2em] text-[#0b1020]"
+                        style={{
+                          fontFamily: "'Space Grotesk', system-ui, sans-serif",
+                          fontSize: 'clamp(1.75rem, 4.8vw, 3.25rem)',
+                          lineHeight: 1.05,
+                        }}
+                      >
+                        {BRAND_LETTERS.map((char, i) => (
+                          <motion.span
+                            key={char + i}
+                            initial={
+                              prefersReduced
+                                ? { opacity: 1, y: 0, scale: 1 }
+                                : { opacity: 0, y: 12, scale: 0.86 }
+                            }
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            transition={{
+                              duration: prefersReduced ? 0.15 : 0.36,
+                              delay: prefersReduced ? 0 : i * 0.048,
+                              ease: EASE_OUT_EXPO,
+                            }}
+                            className="inline-block will-change-transform"
+                          >
+                            {char}
+                          </motion.span>
+                        ))}
+                      </div>
+
+                      <svg
+                        viewBox="0 0 320 24"
+                        className="mt-1 h-4 w-48 sm:w-64 overflow-visible"
+                        aria-hidden="true"
+                      >
+                        <defs>
+                          <linearGradient id={`${uid}-arc-grad`} x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stopColor="#8c23d7" />
+                            <stop offset="50%" stopColor="#e32299" />
+                            <stop offset="100%" stopColor="#06a2f6" />
+                          </linearGradient>
+                        </defs>
+                        <motion.path
+                          d="M 10 6 Q 158 24 308 6"
+                          fill="none"
+                          stroke={`url(#${uid}-arc-grad)`}
+                          strokeWidth="3.8"
+                          strokeLinecap="round"
+                          initial={{ pathLength: prefersReduced ? 1 : 0, opacity: prefersReduced ? 1 : 0 }}
+                          animate={{ pathLength: 1, opacity: 1 }}
+                          transition={{
+                            pathLength: {
+                              duration: prefersReduced ? 0.15 : 0.58,
+                              delay: prefersReduced ? 0 : 0.22,
+                              ease: EASE_OUT_EXPO,
+                            },
+                            opacity: { duration: 0.18, delay: prefersReduced ? 0 : 0.2 },
+                          }}
+                        />
+                        <motion.path
+                          d="M 294 2 L 310 6 L 301 16"
+                          fill="none"
+                          stroke="#06a2f6"
+                          strokeWidth="3.2"
+                          strokeLinecap="round"
+                          strokeLinejoin="round"
+                          initial={{ pathLength: prefersReduced ? 1 : 0, opacity: prefersReduced ? 1 : 0 }}
+                          animate={{ pathLength: 1, opacity: 1 }}
+                          transition={{ duration: 0.24, delay: prefersReduced ? 0 : 0.7 }}
+                        />
+                      </svg>
+                    </div>
+                  </div>
+
+                  {/* SCENE 4: Tagline "Learn. Organize. Grow." */}
+                  <motion.p
+                    initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+                    animate={showTagline ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+                    transition={{ duration: 0.42, ease: EASE_OUT_EXPO }}
+                    className="mt-4 sm:mt-5 text-[11px] sm:text-sm font-medium uppercase tracking-[0.28em] text-[#334155]"
                   >
+                    Learn. Organize. Grow.
+                  </motion.p>
+                </motion.div>
+              )}
+
+              {/* SCENE 5: Converges cleanly into centered ZENVORA 3-Ribbon Obsidian Capsule -> Hero */}
+              {isPortal && (
+                <motion.div
+                  key="scene-portal"
+                  initial={{ opacity: 0, scale: 0.76 }}
+                  animate={{ opacity: 1, scale: [0.82, 1.04, 1] }}
+                  exit={{ opacity: 0, scale: 0.96, transition: { duration: 0.24 } }}
+                  transition={{ duration: 0.54, times: [0, 0.72, 1], ease: EASE_OUT_EXPO }}
+                  className="[grid-area:1/1] relative flex flex-col items-center will-change-transform"
+                >
+                  <motion.div
+                    aria-hidden="true"
+                    initial={{ opacity: 0, scale: 0.78 }}
+                    animate={{ opacity: [0.35, 0.8, 0.42], scale: [0.88, 1.28, 1.4] }}
+                    transition={{ duration: 0.68, ease: 'easeOut' }}
+                    className="pointer-events-none absolute -inset-8 rounded-full blur-2xl"
+                    style={{
+                      background:
+                        'radial-gradient(circle, rgba(97, 220, 163, 0.36) 0%, rgba(6, 162, 246, 0.24) 45%, transparent 72%)',
+                    }}
+                  />
+                  <div className="relative grid h-20 w-20 sm:h-24 sm:w-24 place-items-center overflow-hidden rounded-[26px] bg-[#060414] shadow-[0_24px_64px_-12px_rgba(97,220,163,0.45),0_0_0_1px_rgba(255,255,255,0.16)]">
                     <svg viewBox="0 0 512 512" className="h-full w-full" aria-hidden="true">
                       <defs>
-                        <linearGradient id="zv-lock-purple" x1="20%" y1="0%" x2="80%" y2="100%">
+                        <radialGradient id={`${uid}-cap-bg`} cx="50%" cy="48%" r="72%">
+                          <stop offset="0%" stopColor="#09071a" />
+                          <stop offset="65%" stopColor="#04020f" />
+                          <stop offset="100%" stopColor="#020108" />
+                        </radialGradient>
+                        <linearGradient id={`${uid}-cap-purple`} x1="20%" y1="0%" x2="80%" y2="100%">
                           <stop offset="0%" stopColor="#9e38fa" />
+                          <stop offset="55%" stopColor="#8c23d7" />
                           <stop offset="100%" stopColor="#721ac4" />
                         </linearGradient>
-                        <linearGradient id="zv-lock-pink" x1="20%" y1="0%" x2="80%" y2="100%">
+                        <linearGradient id={`${uid}-cap-pink`} x1="20%" y1="0%" x2="80%" y2="100%">
                           <stop offset="0%" stopColor="#ff2684" />
+                          <stop offset="50%" stopColor="#e32299" />
                           <stop offset="100%" stopColor="#c618ac" />
                         </linearGradient>
-                        <linearGradient id="zv-lock-blue" x1="20%" y1="0%" x2="80%" y2="100%">
+                        <linearGradient id={`${uid}-cap-blue`} x1="20%" y1="0%" x2="80%" y2="100%">
                           <stop offset="0%" stopColor="#06a2f6" />
+                          <stop offset="52%" stopColor="#197ad8" />
                           <stop offset="100%" stopColor="#275fbc" />
                         </linearGradient>
                       </defs>
-
-                      <motion.path
+                      <rect width="512" height="512" fill={`url(#${uid}-cap-bg)`} />
+                      <path
                         d="M 118 275 C 142 275 163 295 163 322 C 163 347 141 363 114 363 C 96 363 83 360 79 351 C 75 342 76 327 78 313 C 81 290 97 275 118 275 Z"
-                        fill="url(#zv-lock-purple)"
-                        initial={prefersReduced ? false : { scale: 0.35, opacity: 0 }}
-                        animate={{ scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.38, delay: 0.05, ease: [0.22, 1, 0.36, 1] }}
-                        style={{ transformOrigin: '118px 324px' }}
+                        fill={`url(#${uid}-cap-purple)`}
                       />
-                      <motion.path
+                      <path
                         d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
-                        fill="url(#zv-lock-pink)"
-                        initial={prefersReduced ? false : { y: 20, scale: 0.75, opacity: 0 }}
-                        animate={{ y: 0, scale: 1, opacity: 1 }}
-                        transition={{ duration: 0.42, delay: 0.12, ease: [0.22, 1, 0.36, 1] }}
-                        style={{ transformOrigin: '215px 260px' }}
+                        fill={`url(#${uid}-cap-pink)`}
                       />
                       <g transform="translate(137, 0)">
-                        <motion.path
+                        <path
                           d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
-                          fill="url(#zv-lock-blue)"
-                          initial={prefersReduced ? false : { y: 20, scale: 0.75, opacity: 0 }}
-                          animate={{ y: 0, scale: 1, opacity: 1 }}
-                          transition={{ duration: 0.44, delay: 0.19, ease: [0.22, 1, 0.36, 1] }}
-                          style={{ transformOrigin: '215px 260px' }}
+                          fill={`url(#${uid}-cap-blue)`}
                         />
                       </g>
                     </svg>
-                  </motion.div>
-
-                  {/* ZENVORA Wordmark + Violet-Pink-Cyan Curve */}
-                  <div className="flex flex-col items-center sm:items-start">
-                    <div
-                      className="flex items-center justify-center font-medium tracking-[0.2em] text-[#0b1020]"
-                      style={{
-                        fontFamily: "'Space Grotesk', system-ui, sans-serif",
-                        fontSize: 'clamp(1.85rem, 4.8vw, 3.25rem)',
-                        lineHeight: 1.05,
-                      }}
-                    >
-                      {BRAND_LETTERS.map((char, i) => (
-                        <motion.span
-                          key={char + i}
-                          initial={
-                            prefersReduced
-                              ? { opacity: 1, y: 0 }
-                              : { opacity: 0, y: 12, scale: 0.75, filter: 'blur(6px)' }
-                          }
-                          animate={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
-                          transition={{
-                            duration: prefersReduced ? 0.15 : 0.4,
-                            delay: prefersReduced ? 0 : i * 0.052,
-                            ease: [0.22, 1, 0.36, 1],
-                          }}
-                          className="inline-block"
-                        >
-                          {char}
-                        </motion.span>
-                      ))}
-                    </div>
-
-                    <svg
-                      viewBox="0 0 320 24"
-                      className="mt-1 h-4 w-52 sm:w-64 overflow-visible"
-                      aria-hidden="true"
-                    >
-                      <defs>
-                        <linearGradient id="zv-arc-grad" x1="0%" y1="0%" x2="100%" y2="0%">
-                          <stop offset="0%" stopColor="#8c23d7" />
-                          <stop offset="50%" stopColor="#e32299" />
-                          <stop offset="100%" stopColor="#06a2f6" />
-                        </linearGradient>
-                      </defs>
-                      <motion.path
-                        d="M 10 6 Q 158 24 308 6"
-                        fill="none"
-                        stroke="url(#zv-arc-grad)"
-                        strokeWidth="3.8"
-                        strokeLinecap="round"
-                        initial={{ pathLength: prefersReduced ? 1 : 0, opacity: prefersReduced ? 1 : 0 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={{
-                          pathLength: { duration: prefersReduced ? 0.15 : 0.62, delay: prefersReduced ? 0 : 0.24, ease: [0.22, 1, 0.36, 1] },
-                          opacity: { duration: 0.18, delay: prefersReduced ? 0 : 0.22 },
-                        }}
-                      />
-                      <motion.path
-                        d="M 294 2 L 310 6 L 301 16"
-                        fill="none"
-                        stroke="#06a2f6"
-                        strokeWidth="3.2"
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        initial={{ pathLength: prefersReduced ? 1 : 0, opacity: prefersReduced ? 1 : 0 }}
-                        animate={{ pathLength: 1, opacity: 1 }}
-                        transition={{ duration: 0.24, delay: prefersReduced ? 0 : 0.74 }}
-                      />
-                    </svg>
                   </div>
-                </div>
-
-                {/* SCENE 4: Tagline "Learn. Organize. Grow." */}
-                <motion.p
-                  initial={prefersReduced ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-                  animate={showTagline ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-                  transition={{ duration: 0.44, ease: [0.22, 1, 0.36, 1] }}
-                  className="mt-4 sm:mt-5 text-[11px] sm:text-sm font-medium uppercase tracking-[0.28em] text-[#334155]"
-                >
-                  Learn. Organize. Grow.
-                </motion.p>
-              </motion.div>
-            )}
-
-            {/* SCENE 5: Converges cleanly into centered ZENVORA 3-Ribbon Obsidian Capsule -> Hero */}
-            {isPortal && (
-              <motion.div
-                key="scene-portal"
-                initial={{ opacity: 0, scale: 0.62, filter: 'blur(8px)' }}
-                animate={{ opacity: 1, scale: [0.78, 1.06, 1], filter: 'blur(0px)' }}
-                transition={{ duration: 0.56, ease: [0.22, 1, 0.36, 1] }}
-                className="relative flex flex-col items-center"
-              >
-                <motion.div
-                  aria-hidden="true"
-                  initial={{ opacity: 0, scale: 0.75 }}
-                  animate={{ opacity: [0.35, 0.85, 0.4], scale: [0.85, 1.35, 1.5] }}
-                  transition={{ duration: 0.72, ease: 'easeOut' }}
-                  className="pointer-events-none absolute -inset-8 rounded-full blur-2xl"
-                  style={{
-                    background:
-                      'radial-gradient(circle, rgba(97, 220, 163, 0.36) 0%, rgba(6, 162, 246, 0.24) 45%, transparent 72%)',
-                  }}
-                />
-                <div className="relative grid h-20 w-20 sm:h-24 sm:w-24 place-items-center overflow-hidden rounded-[26px] bg-[#060414] shadow-[0_24px_64px_-12px_rgba(97,220,163,0.45),0_0_0_1px_rgba(255,255,255,0.16)]">
-                  <svg viewBox="0 0 512 512" className="h-full w-full" aria-hidden="true">
-                    <defs>
-                      <linearGradient id="zv-cap-purple" x1="20%" y1="0%" x2="80%" y2="100%">
-                        <stop offset="0%" stopColor="#9e38fa" />
-                        <stop offset="100%" stopColor="#721ac4" />
-                      </linearGradient>
-                      <linearGradient id="zv-cap-pink" x1="20%" y1="0%" x2="80%" y2="100%">
-                        <stop offset="0%" stopColor="#ff2684" />
-                        <stop offset="100%" stopColor="#c618ac" />
-                      </linearGradient>
-                      <linearGradient id="zv-cap-blue" x1="20%" y1="0%" x2="80%" y2="100%">
-                        <stop offset="0%" stopColor="#06a2f6" />
-                        <stop offset="100%" stopColor="#275fbc" />
-                      </linearGradient>
-                    </defs>
-                    <path
-                      d="M 118 275 C 142 275 163 295 163 322 C 163 347 141 363 114 363 C 96 363 83 360 79 351 C 75 342 76 327 78 313 C 81 290 97 275 118 275 Z"
-                      fill="url(#zv-cap-purple)"
-                    />
-                    <path
-                      d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
-                      fill="url(#zv-cap-pink)"
-                    />
-                    <g transform="translate(137, 0)">
-                      <path
-                        d="M 163 150 C 188 150 218 164 234 194 L 298 310 C 309 332 296 362 268 362 C 244 362 225 348 214 330 L 147 212 C 139 194 143 166 156 154 C 159 151 161 150 163 150 Z"
-                        fill="url(#zv-cap-blue)"
-                      />
-                    </g>
-                  </svg>
-                </div>
-              </motion.div>
-            )}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Accessible Skip Control */}
           {!isPortal && (
             <button
               type="button"
-              onClick={onComplete}
+              onClick={() => onCompleteRef.current()}
               className="fixed bottom-6 right-5 sm:bottom-8 sm:right-8 z-30 rounded-full border border-slate-900/15 bg-white/85 px-4 py-2 text-xs font-medium text-slate-700 shadow-sm backdrop-blur-sm transition hover:border-slate-900/35 hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900 touch-manipulation"
             >
               Skip Intro
