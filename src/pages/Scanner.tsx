@@ -58,6 +58,18 @@ export const Scanner: React.FC = () => {
   // Export state
   const [docTitle, setDocTitle] = useState(`Scan-${new Date().toISOString().slice(0, 10)}`);
   const [targetFolderId, setTargetFolderId] = useState<string>(folders[1]?.id ?? folders[0]?.id ?? '');
+
+  useEffect(() => {
+    const onSectionHome = (e: Event) => {
+      const detail = (e as CustomEvent<{ to?: string }>).detail;
+      if (detail?.to === '/scanner') {
+        setCropping(false);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('slh:section-home', onSectionHome);
+    return () => window.removeEventListener('slh:section-home', onSectionHome);
+  }, []);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
 
   const activePage = pages.find((p) => p.id === activePageId) ?? pages[0] ?? null;

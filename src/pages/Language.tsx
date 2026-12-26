@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import {
   SoapBubbleButton,
   SoapBubbleIconButton,
@@ -125,6 +125,7 @@ export const Language: React.FC = () => {
   ).slice(0, MAX_ACTIVE_LANGUAGES);
   const activeLanguages = SUPPORTED_LANGUAGES.filter((l) => activeLangCodes.includes(l.code));
 
+  const location = useLocation();
   const [section, setSection] = useState<SidebarSection>('learn');
   const [showLangManager, setShowLangManager] = useState(false);
   const [selectedUnit, setSelectedUnit] = useState<CurriculumUnit | null>(null);
@@ -223,6 +224,41 @@ export const Language: React.FC = () => {
       if (noticeTimerRef.current !== null) window.clearTimeout(noticeTimerRef.current);
     };
   }, []);
+
+  // Reset cleanly to Language Matrix Home when user presses Footer / Nav Languages button
+  useEffect(() => {
+    const resetToLanguageHome = () => {
+      setActiveLesson(null);
+      setUnitTransition(null);
+      setSelectedStage(null);
+      setSelectedUnit(null);
+      setGuidebookUnit(null);
+      setCorrectionTarget(null);
+      setShowLangManager(false);
+      setSection('learn');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    const onSectionHome = (e: Event) => {
+      const detail = (e as CustomEvent<{ to?: string }>).detail;
+      if (detail?.to === '/language') resetToLanguageHome();
+    };
+    window.addEventListener('slh:section-home', onSectionHome);
+    return () => window.removeEventListener('slh:section-home', onSectionHome);
+  }, []);
+
+  useEffect(() => {
+    const st = location.state as { resetHomeAt?: number } | null;
+    if (st?.resetHomeAt) {
+      setActiveLesson(null);
+      setUnitTransition(null);
+      setSelectedStage(null);
+      setSelectedUnit(null);
+      setGuidebookUnit(null);
+      setCorrectionTarget(null);
+      setShowLangManager(false);
+      setSection('learn');
+    }
+  }, [location.state]);
 
   // Pre-warm Speech audio silently when opening a Lesson or Matrix word so pressing Speak plays at 0ms!
   useEffect(() => {

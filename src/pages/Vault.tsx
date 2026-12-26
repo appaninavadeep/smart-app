@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Camera,
@@ -43,6 +43,23 @@ export const Vault: React.FC = () => {
   const [renameVal, setRenameVal] = useState('');
   const [deleteTarget, setDeleteTarget] = useState<VaultDocument | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onSectionHome = (e: Event) => {
+      const detail = (e as CustomEvent<{ to?: string }>).detail;
+      if (detail?.to === '/vault') {
+        setSelectedFolder('all');
+        setSearch('');
+        setShowNewFolder(false);
+        setPreviewDoc(null);
+        setRenameTarget(null);
+        setDeleteTarget(null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
+    window.addEventListener('slh:section-home', onSectionHome);
+    return () => window.removeEventListener('slh:section-home', onSectionHome);
+  }, []);
 
   const filteredDocs = useMemo(() => {
     const q = search.trim().toLowerCase();

@@ -34,6 +34,11 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
   const clearSyncError = useAppStore((s) => s.clearSyncError);
   const navigate = useNavigate();
 
+  const handleSectionHomeClick = (to: string) => {
+    window.dispatchEvent(new CustomEvent('slh:section-home', { detail: { to } }));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   return (
     <div className="relative min-h-dvh flex flex-col bg-transparent text-[var(--fg-primary)]">
       {/* Persistent Top Soap Bubble Navigation */}
@@ -71,6 +76,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
               <NavLink
                 key={to}
                 to={to}
+                state={{ resetHomeAt: Date.now() }}
+                onClick={() => handleSectionHomeClick(to)}
                 className={({ isActive }) =>
                   `relative z-10 flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition ${
                     isActive
@@ -135,6 +142,8 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             <NavLink
               key={to}
               to={to}
+              state={{ resetHomeAt: Date.now() }}
+              onClick={() => handleSectionHomeClick(to)}
               style={{ WebkitTapHighlightColor: 'transparent' }}
               className={({ isActive }) =>
                 `slh-mobile-target relative z-10 flex flex-1 min-w-0 flex-col items-center justify-center gap-0.5 rounded-full px-1.5 py-1.5 min-h-[46px] text-[10px] font-semibold transition active:scale-95 touch-manipulation ${

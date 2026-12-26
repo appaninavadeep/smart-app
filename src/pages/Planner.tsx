@@ -88,8 +88,22 @@ export const Planner: React.FC = () => {
         setSearchOpen((v) => !v);
       }
     };
+    const onSectionHome = (e: Event) => {
+      const detail = (e as CustomEvent<{ to?: string }>).detail;
+      if (detail?.to === '/planner') {
+        setTab('workspace');
+        setShowCreate(false);
+        setSearchOpen(false);
+        setDeleteTarget(null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    };
     window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
+    window.addEventListener('slh:section-home', onSectionHome);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('slh:section-home', onSectionHome);
+    };
   }, []);
   const [showCreate, setShowCreate] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<Goal | null>(null);
