@@ -54,12 +54,12 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
   }, [onComplete]);
 
   const confettiPieces = [
-    { x: -120, y: -70, c: '#fde047', d: 0 },
-    { x: 115, y: -80, c: '#22d3ee', d: 0.12 },
-    { x: -85, y: -110, c: '#58cc02', d: 0.2 },
-    { x: 85, y: -115, c: '#f472b6', d: 0.28 },
-    { x: -135, y: 15, c: '#a855f7', d: 0.16 },
-    { x: 135, y: 10, c: '#fb923c', d: 0.24 },
+    { x: -120, y: -70, c: '#E8DCC4', d: 0 },
+    { x: 115, y: -80, c: '#8B5CF6', d: 0.12 },
+    { x: -85, y: -110, c: '#1F3D2B', d: 0.2 },
+    { x: 85, y: -115, c: '#C49B57', d: 0.28 },
+    { x: -135, y: 15, c: '#A78BFA', d: 0.16 },
+    { x: 135, y: 10, c: '#F4EFE6', d: 0.24 },
   ];
 
   const modal = (
@@ -69,15 +69,15 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[90] flex flex-col items-center justify-center overflow-hidden bg-[#060911]/95 px-4 py-6 backdrop-blur-md select-none"
+      className="fixed inset-0 z-[90] flex flex-col items-center justify-center overflow-hidden bg-[#0C0C0C]/95 px-4 py-6 backdrop-blur-md select-none"
     >
-      {/* Draped Theatre Curtains & Overhead Stage Spotlight matching reference video */}
+      {/* Editorial Velvet Curtains & Warm Stage Spotlight */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            'radial-gradient(ellipse 58% 62% at 50% 42%, rgba(254, 240, 138, 0.18), rgba(15, 23, 42, 0.72) 62%, rgba(4, 7, 13, 0.98) 100%)',
+            'radial-gradient(ellipse 58% 62% at 50% 42%, rgba(232, 220, 196, 0.16), rgba(31, 61, 43, 0.28) 44%, rgba(12, 12, 12, 0.98) 100%)',
         }}
       />
       <div
@@ -85,7 +85,7 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
         className="pointer-events-none absolute inset-y-0 left-0 w-16 sm:w-32 opacity-40"
         style={{
           background:
-            'repeating-linear-gradient(90deg, rgba(148,163,184,0.16) 0px, rgba(15,23,42,0.5) 14px, rgba(100,116,139,0.2) 28px)',
+            'repeating-linear-gradient(90deg, rgba(232,220,196,0.10) 0px, rgba(12,12,12,0.55) 14px, rgba(31,61,43,0.22) 28px)',
           maskImage: 'linear-gradient(to right, black, transparent)',
         }}
       />
@@ -94,24 +94,24 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
         className="pointer-events-none absolute inset-y-0 right-0 w-16 sm:w-32 opacity-40"
         style={{
           background:
-            'repeating-linear-gradient(270deg, rgba(148,163,184,0.16) 0px, rgba(15,23,42,0.5) 14px, rgba(100,116,139,0.2) 28px)',
+            'repeating-linear-gradient(270deg, rgba(232,220,196,0.10) 0px, rgba(12,12,12,0.55) 14px, rgba(31,61,43,0.22) 28px)',
           maskImage: 'linear-gradient(to left, black, transparent)',
         }}
       />
 
       {/* Top Skip & 3s Timer Ring */}
       <div className="relative z-10 mb-3 flex w-full max-w-lg items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/35 bg-amber-400/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-amber-200">
-          <Crown className="h-3.5 w-3.5 text-amber-300" /> Unit Victory · {overallUnitPct}% Avg
+        <span className="inline-flex items-center gap-1.5 rounded-full border border-[#C49B57]/45 bg-[#1F3D2B]/80 px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-[#E8DCC4]">
+          <Crown className="h-3.5 w-3.5 text-[#C49B57]" /> Unit Victory · {overallUnitPct}% Avg
         </span>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={() => playUnitTransitionSound()}
             aria-label="Replay Unit Transition Sound"
-            className="inline-flex items-center gap-1.5 rounded-full border border-amber-300/35 bg-amber-400/15 px-3 py-1 text-[11px] font-bold text-amber-100 hover:bg-amber-400/25"
+            className="inline-flex items-center gap-1.5 rounded-full border border-[#8B5CF6]/45 bg-[#8B5CF6]/15 px-3 py-1 text-[11px] font-bold text-[#E8DCC4] hover:bg-[#8B5CF6]/25"
           >
-            <Volume2 className="h-3.5 w-3.5" /> Sound
+            <Volume2 className="h-3.5 w-3.5 text-[#A78BFA]" /> Sound
           </button>
           <button
             type="button"
@@ -331,7 +331,7 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
               backgroundColor: `${completedUnit.accent}18`,
             }}
           >
-            <p className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-emerald-300">
+            <p className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-[#62AD80]">
               <CheckCircle2 className="h-3.5 w-3.5" /> Unit {completedUnit.unit} Done
             </p>
             <p className="mt-0.5 text-xs font-bold text-white truncate">{completedUnit.topic}</p>
@@ -340,7 +340,7 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
           <motion.div
             animate={prefersReduced ? undefined : { x: [0, 5, 0] }}
             transition={{ duration: 0.9, repeat: Infinity }}
-            className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-cyan-300"
+            className="grid h-9 w-9 place-items-center rounded-full bg-white/10 text-[#A78BFA]"
           >
             <ArrowRight className="h-4 w-4" />
           </motion.div>
@@ -354,7 +354,7 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
           >
             <p
               className="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase"
-              style={{ color: nextUnit.accent }}
+              style={{ color: '#A78BFA' }}
             >
               <Sparkles className="h-3.5 w-3.5" /> Unit {nextUnit.unit} Next
             </p>
@@ -371,7 +371,7 @@ export const UnitTransitionShow: React.FC<UnitTransitionShowProps> = ({
               transition={{ duration: DURATION_MS / 1000, ease: 'linear' }}
               className="h-full rounded-full"
               style={{
-                background: `linear-gradient(90deg, ${completedUnit.accent}, #22d3ee, ${nextUnit.accent})`,
+                background: 'linear-gradient(90deg, #1F3D2B, #8B5CF6, #E8DCC4)',
               }}
             />
           </div>

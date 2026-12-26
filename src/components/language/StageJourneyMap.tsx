@@ -231,11 +231,11 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
       {/* Hero Medallion: Active Unit's Themed Pet INSIDE Colored Circle */}
       <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 px-1 py-2 bg-transparent">
         <div
-          className="shrink-0 grid h-[126px] w-[126px] place-items-center rounded-full border-2 shadow-2xl"
+          className="shrink-0 grid h-[126px] w-[126px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 shadow-lg"
           style={{
-            background: `radial-gradient(circle at 35% 30%, ${activeUnit.petPalette.bellTop}48, ${activeUnit.petPalette.bellBottom}28 70%, rgba(12,12,12,0.88))`,
+            background: `radial-gradient(circle at 35% 30%, ${activeUnit.petPalette.bellTop}, ${activeUnit.petPalette.bellBottom} 70%, ${activeUnit.petPalette.skirt})`,
             borderColor: activeUnit.petPalette.accent,
-            boxShadow: `0 0 24px ${activeUnit.petPalette.auraInner}`,
+            boxShadow: `0 12px 26px ${activeUnit.petPalette.auraInner}`,
           }}
         >
           <JellyfishPet
@@ -387,8 +387,9 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                   >
                     {isActive && (
                       <span
-                        className="mb-1.5 rounded-xl bg-[#0C0C0C] border border-[#8B5CF6]/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F4EFE6] shadow animate-bounce"
+                        className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#1F3D2B] border border-[#8B5CF6]/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F4EFE6] shadow-sm"
                       >
+                        <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
                         Current Unit
                       </span>
                     )}
@@ -402,11 +403,11 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                           onClick={() => onSelectUnit(unit)}
                           aria-label={`Open Unit ${unit.unit}: ${unit.topic} (${pet.id} ${unit.petExpression} pet)`}
                           style={{
-                            background: `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}42 66%, rgba(12,12,12,0.9))`,
+                            background: `radial-gradient(circle at 32% 28%, ${pet.bellTop}, ${pet.bellBottom} 68%, ${pet.skirt})`,
                             borderColor: isActive ? '#8B5CF6' : pet.accent,
-                            boxShadow: `0 6px 0 ${pet.skirt}, 0 0 18px ${pet.auraOuter}`,
+                            boxShadow: `0 6px 0 ${pet.skirt}, 0 8px 18px ${pet.auraOuter}`,
                           }}
-                          className="relative z-10 grid h-[82px] w-[82px] place-items-center rounded-full border-2 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                          className="relative z-10 grid h-[82px] w-[82px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                         >
                           <JellyfishPet
                             asDiv
@@ -663,8 +664,9 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
               >
                 {isActive && (
                   <span
-                    className="mb-1.5 rounded-xl bg-[#0C0C0C] border border-[#8B5CF6]/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F4EFE6] shadow animate-bounce"
+                    className="mb-1.5 inline-flex items-center gap-1.5 rounded-full bg-[#1F3D2B] border border-[#8B5CF6]/70 px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider text-[#F4EFE6] shadow-sm"
                   >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#8B5CF6]" />
                     {stage.isQuizStage ? 'Final Quiz' : 'Start Here'}
                   </span>
                 )}
@@ -682,14 +684,14 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
                     aria-label={`Open Unit ${unit.unit} Stage ${stage.stageNumber}: ${stage.title}`}
                     style={{
                       background: stage.isQuizStage
-                        ? 'radial-gradient(circle at 32% 28%, rgba(139,92,246,0.45), rgba(31,61,43,0.4) 68%, rgba(12,12,12,0.92))'
-                        : `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}40 68%, rgba(12,12,12,0.9))`,
+                        ? 'radial-gradient(circle at 32% 28%, #8B5CF6, #6D28D9 68%, #4C1D95)'
+                        : `radial-gradient(circle at 32% 28%, ${pet.bellTop}, ${pet.bellBottom} 68%, ${pet.skirt})`,
                       borderColor: stage.isQuizStage ? '#8B5CF6' : isActive ? '#8B5CF6' : pet.accent,
                       boxShadow: stage.isQuizStage
-                        ? '0 6px 0 #4C1D95, 0 0 18px rgba(139,92,246,0.35)'
-                        : `0 6px 0 ${pet.skirt}, 0 0 18px ${pet.auraOuter}`,
+                        ? '0 6px 0 #4C1D95, 0 8px 18px rgba(139,92,246,0.28)'
+                        : `0 6px 0 ${pet.skirt}, 0 8px 18px ${pet.auraOuter}`,
                     }}
-                    className="relative z-10 grid h-[80px] w-[80px] place-items-center rounded-full border-2 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                    className="relative z-10 grid h-[80px] w-[80px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                   >
                     <StageBotPet
                       asDiv
@@ -871,14 +873,14 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                           : `Open Lesson ${lessonNum}: ${entry.item.english_word}`
                       }
                       style={{
-                        background: `radial-gradient(circle at 32% 28%, ${pet.bellTop}58, ${pet.bellBottom}3c 68%, rgba(12,12,12,0.9))`,
+                        background: `radial-gradient(circle at 32% 28%, ${pet.bellTop}, ${pet.bellBottom} 68%, ${pet.skirt})`,
                         borderColor: isSelected ? '#8B5CF6' : stage.isQuizStage ? '#8B5CF6' : pet.accent,
                         boxShadow:
                           stageRecord?.completed || isSelected
-                            ? `0 6px 0 ${pet.skirt}, 0 0 18px ${pet.auraOuter}`
+                            ? `0 6px 0 ${pet.skirt}, 0 8px 18px ${pet.auraOuter}`
                             : `0 6px 0 ${pet.skirt}`,
                       }}
-                      className="relative z-10 grid h-[74px] w-[74px] place-items-center rounded-full border-2 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                      className="relative z-10 grid h-[74px] w-[74px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                     >
                       <LevelOrbBotPet
                         asDiv

@@ -34,11 +34,11 @@ export interface LevelTier {
 }
 
 export const LEVEL_TIERS: LevelTier[] = [
-  { id: 'words', label: 'Units 1–9 · Words', startLevel: 1, endLevel: 9, accent: '#58cc02', description: '360 unique topic words from scratch.' },
-  { id: 'beg-sent', label: 'Units 10–25 · Beginner Sentences', startLevel: 10, endLevel: 25, accent: '#1cb0f6', description: 'Beginner-friendly sentences start right at Unit 10!' },
-  { id: 'conv', label: 'Units 26–60 · Fluency', startLevel: 26, endLevel: 60, accent: '#ce82ff', description: 'Natural conversation & quick expression drills.' },
-  { id: 'adv', label: 'Units 61–120 · Advanced', startLevel: 61, endLevel: 120, accent: '#ff9600', description: 'Multi-topic mastery & high-speed recall.' },
-  { id: 'expert', label: 'Units 121+ · ∞ Expert', startLevel: 121, accent: '#22d3ee', description: 'Unlimited Mastery Units — become an expert!' },
+  { id: 'words', label: 'Units 1–9 · Words', startLevel: 1, endLevel: 9, accent: '#1F3D2B', description: '360 unique topic words from scratch.' },
+  { id: 'beg-sent', label: 'Units 10–25 · Beginner Sentences', startLevel: 10, endLevel: 25, accent: '#8B5CF6', description: 'Beginner-friendly sentences start right at Unit 10!' },
+  { id: 'conv', label: 'Units 26–60 · Fluency', startLevel: 26, endLevel: 60, accent: '#295039', description: 'Natural conversation & quick expression drills.' },
+  { id: 'adv', label: 'Units 61–120 · Advanced', startLevel: 61, endLevel: 120, accent: '#0C0C0C', description: 'Multi-topic mastery & high-speed recall.' },
+  { id: 'expert', label: 'Units 121+ · ∞ Expert', startLevel: 121, accent: '#6D28D9', description: 'Unlimited Mastery Units — become an expert!' },
 ];
 
 export interface LevelItem {

@@ -241,32 +241,31 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
         className="pointer-events-auto relative grid h-[88px] w-[88px] sm:h-[98px] sm:w-[98px] place-items-center rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] touch-manipulation"
         style={{ WebkitTapHighlightColor: 'transparent' }}
       >
-        {/* Reference Pastel-Mint Ghost / Bioluminescent Wisp SVG matching uploaded GIF */}
+        {/* Editorial Porcelain Ivory & Forest/Purple Ghost Mascot — High Contrast on Sand Beige (#E8DCC4) & Obsidian (#0C0C0C) */}
         <svg
           viewBox="0 0 140 150"
-          className="h-[80px] w-[76px] sm:h-[92px] sm:w-[86px] overflow-visible drop-shadow-[0_0_18px_rgba(79,232,224,0.45)]"
+          className="h-[80px] w-[76px] sm:h-[92px] sm:w-[86px] overflow-visible drop-shadow-[0_10px_18px_rgba(31,61,43,0.28)]"
           aria-hidden="true"
         >
           <defs>
             <linearGradient id={bodyGradId} x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stopColor="#eef9ed" />
-              <stop offset="68%" stopColor="#e5f6e8" />
-              <stop offset="90%" stopColor="#a7f3ec" />
-              <stop offset="100%" stopColor="rgba(68, 224, 214, 0)" />
+              <stop offset="0%" stopColor="#FAF6EE" />
+              <stop offset="72%" stopColor="#F3EBDC" />
+              <stop offset="100%" stopColor="#DDD0B4" />
             </linearGradient>
 
             <linearGradient id={mistGradId} x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stopColor="rgba(76, 232, 222, 0.78)" />
-              <stop offset="55%" stopColor="rgba(56, 189, 248, 0.35)" />
-              <stop offset="100%" stopColor="rgba(34, 211, 238, 0)" />
+              <stop offset="0%" stopColor="rgba(139, 92, 246, 0.58)" />
+              <stop offset="60%" stopColor="rgba(31, 61, 43, 0.28)" />
+              <stop offset="100%" stopColor="rgba(31, 61, 43, 0)" />
             </linearGradient>
 
             <filter id={glowBlurId} x="-35%" y="-25%" width="170%" height="170%">
-              <feGaussianBlur stdDeviation="5" />
+              <feGaussianBlur stdDeviation="4" />
             </filter>
           </defs>
 
-          {/* Soft Cyan/Teal Vapor Trail at Bottom Hem (Signature look of the reference GIF!) */}
+          {/* Soft Electric-Purple + Forest Mist Trail at Bottom Hem */}
           <motion.path
             d="M 42 94 Q 52 126 60 112 Q 70 132 80 112 Q 90 126 98 94 L 98 112 Q 86 144 70 138 Q 54 144 42 112 Z"
             fill={`url(#${mistGradId})`}
@@ -274,18 +273,20 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
             animate={
               prefersReduced
                 ? undefined
-                : { opacity: [0.65, 0.98, 0.65], y: [0, 3, 0] }
+                : { opacity: [0.6, 0.92, 0.6], y: [0, 3, 0] }
             }
             transition={{ duration: 2.0, repeat: Infinity, ease: 'easeInOut' }}
           />
 
-          {/* Little Outstretched Left & Right Stubby Arms */}
+          {/* Little Outstretched Left & Right Arms with Crisp Forest Ink Border */}
           <motion.ellipse
             cx="33"
             cy="79"
             rx="10.5"
             ry="6.5"
-            fill="#e8f7e9"
+            fill="#FAF6EE"
+            stroke="#1F3D2B"
+            strokeWidth="2.2"
             animate={
               prefersReduced
                 ? undefined
@@ -301,7 +302,9 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
             cy="79"
             rx="10.5"
             ry="6.5"
-            fill="#e8f7e9"
+            fill="#FAF6EE"
+            stroke="#1F3D2B"
+            strokeWidth="2.2"
             animate={
               prefersReduced
                 ? undefined
@@ -313,76 +316,76 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
             style={{ transformOrigin: '98px 79px' }}
           />
 
-          {/* Rounded Pastel-Mint Ghost Body with Wavy Glowing Hem */}
+          {/* Porcelain Cream Body + Botanical Forest Ink Rim */}
           <path
             d="M 41 64 C 41 37, 99 37, 99 64 L 99 102 C 99 108, 91 114, 85 107 C 79 100, 74 114, 69 114 C 64 114, 60 100, 54 107 C 48 114, 41 108, 41 102 Z"
             fill={`url(#${bodyGradId})`}
+            stroke="#1F3D2B"
+            strokeWidth="2.6"
           />
 
-          {/* Soft Rosy Pink Cheeks (Exact Reference Look) */}
-          <circle cx="54" cy="70" r="3.4" fill="#fca5a5" opacity="0.72" />
-          <circle cx="86" cy="70" r="3.4" fill="#fca5a5" opacity="0.72" />
+          {/* Soft Violet Blush Cheeks */}
+          <circle cx="54" cy="70" r="3.6" fill="#8B5CF6" opacity="0.34" />
+          <circle cx="86" cy="70" r="3.6" fill="#8B5CF6" opacity="0.34" />
 
-          {/* Tiny Cute Dot Eyes — Dynamically Expressive */}
+          {/* Tiny Crisp Obsidian Eyes — Dynamically Expressive */}
           {blinking ? (
             <>
-              <line x1="59" y1="62" x2="64.5" y2="62" stroke="#1f2937" strokeWidth="2.2" strokeLinecap="round" />
-              <line x1="75.5" y1="62" x2="81" y2="62" stroke="#1f2937" strokeWidth="2.2" strokeLinecap="round" />
+              <line x1="59" y1="62" x2="64.5" y2="62" stroke="#0C0C0C" strokeWidth="2.2" strokeLinecap="round" />
+              <line x1="75.5" y1="62" x2="81" y2="62" stroke="#0C0C0C" strokeWidth="2.2" strokeLinecap="round" />
             </>
           ) : expression === 'wink' ? (
             <>
-              <circle cx="62" cy="62" r="2.4" fill="#1f2937" />
-              <path d="M 75 63 Q 78 58.5 81 63" fill="none" stroke="#1f2937" strokeWidth="2.2" strokeLinecap="round" />
+              <circle cx="62" cy="62" r="2.5" fill="#0C0C0C" />
+              <path d="M 75 63 Q 78 58.5 81 63" fill="none" stroke="#0C0C0C" strokeWidth="2.2" strokeLinecap="round" />
             </>
           ) : expression === 'sleepy' ? (
             <>
-              <path d="M 59 62 Q 62 65 65 62" fill="none" stroke="#1f2937" strokeWidth="2" strokeLinecap="round" />
-              <path d="M 75 62 Q 78 65 81 62" fill="none" stroke="#1f2937" strokeWidth="2" strokeLinecap="round" />
+              <path d="M 59 62 Q 62 65 65 62" fill="none" stroke="#0C0C0C" strokeWidth="2" strokeLinecap="round" />
+              <path d="M 75 62 Q 78 65 81 62" fill="none" stroke="#0C0C0C" strokeWidth="2" strokeLinecap="round" />
             </>
           ) : expression === 'excited' ? (
             <>
-              <text x="61.5" y="65" textAnchor="middle" fill="#0f766e" fontSize="9.5" fontWeight="bold">★</text>
-              <text x="78.5" y="65" textAnchor="middle" fill="#0f766e" fontSize="9.5" fontWeight="bold">★</text>
+              <text x="61.5" y="65" textAnchor="middle" fill="#8B5CF6" fontSize="9.5" fontWeight="bold">★</text>
+              <text x="78.5" y="65" textAnchor="middle" fill="#8B5CF6" fontSize="9.5" fontWeight="bold">★</text>
             </>
           ) : expression === 'surprised' ? (
             <>
-              <circle cx="62" cy="61" r="3.1" fill="#1f2937" />
-              <circle cx="78" cy="61" r="3.1" fill="#1f2937" />
+              <circle cx="62" cy="61" r="3.1" fill="#0C0C0C" />
+              <circle cx="78" cy="61" r="3.1" fill="#0C0C0C" />
               <circle cx="63" cy="60" r="0.9" fill="#ffffff" />
               <circle cx="79" cy="60" r="0.9" fill="#ffffff" />
             </>
           ) : (
             <>
-              <circle cx="62" cy="62" r="2.4" fill="#1f2937" />
-              <circle cx="78" cy="62" r="2.4" fill="#1f2937" />
+              <circle cx="62" cy="62" r="2.5" fill="#0C0C0C" />
+              <circle cx="78" cy="62" r="2.5" fill="#0C0C0C" />
             </>
           )}
 
-          {/* Expressive Coral-Red Mouth matching the reference GIF + Expression Variations */}
+          {/* Expressive Forest/Purple Mouth */}
           {expression === 'happy' ? (
-            <path d="M 65.5 68.5 Q 70 74.5 74.5 68.5 Z" fill="#ef4444" />
+            <path d="M 65.5 68.5 Q 70 74.5 74.5 68.5 Z" fill="#1F3D2B" />
           ) : expression === 'excited' ? (
-            <ellipse cx="70" cy="70.5" rx="4.4" ry="5.2" fill="#ef4444" />
+            <ellipse cx="70" cy="70.5" rx="4.2" ry="5" fill="#8B5CF6" />
           ) : expression === 'sleepy' ? (
-            <circle cx="70" cy="70" r="2.4" fill="#f87171" />
+            <circle cx="70" cy="70" r="2.3" fill="#1F3D2B" />
           ) : expression === 'wink' ? (
-            <path d="M 66 69 Q 70 73 74 68.5" fill="none" stroke="#ef4444" strokeWidth="2.4" strokeLinecap="round" />
+            <path d="M 66 69 Q 70 73 74 68.5" fill="none" stroke="#1F3D2B" strokeWidth="2.4" strokeLinecap="round" />
           ) : expression === 'surprised' ? (
-            <ellipse cx="70" cy="70" rx="4.5" ry="5.4" fill="#ef4444" />
+            <ellipse cx="70" cy="70" rx="4.2" ry="5" fill="#1F3D2B" />
           ) : (
-            /* Signature coral-red 'o' mouth from reference GIF! */
-            <ellipse cx="70" cy="69.5" rx="3.7" ry="4.4" fill="#ef4444" />
+            <ellipse cx="70" cy="69.5" rx="3.4" ry="4.2" fill="#1F3D2B" />
           )}
 
-          {/* Subtle Celebration Sparkles when excited/happy */}
           {(expression === 'excited' || expression === 'happy') && !prefersReduced && (
             <>
               <motion.text
                 x="28"
                 y="45"
                 fontSize="11"
-                fill="#5eead4"
-                animate={{ opacity: [0.3, 1, 0.3], y: [45, 39, 45] }}
+                fill="#8B5CF6"
+                animate={{ opacity: [0.35, 1, 0.35], y: [45, 39, 45] }}
                 transition={{ duration: 1.4, repeat: Infinity }}
               >
                 ✦
@@ -391,7 +394,7 @@ export const FloatingHomeAgent: React.FC<FloatingHomeAgentProps> = ({ onInteract
                 x="105"
                 y="43"
                 fontSize="10"
-                fill="#fde047"
+                fill="#1F3D2B"
                 animate={{ opacity: [0.4, 1, 0.4], y: [43, 37, 43] }}
                 transition={{ duration: 1.6, repeat: Infinity, delay: 0.3 }}
               >

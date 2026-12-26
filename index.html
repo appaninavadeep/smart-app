@@ -7,13 +7,13 @@
     <script>
       try {
         var s = localStorage.getItem('slh-color-scheme');
-        var resolved = s === 'light' || s === 'dark' ? s : (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+        var resolved = s === 'light' || s === 'dark' ? s : 'light';
         document.querySelector('meta[name="color-scheme"]').content = resolved;
         document.documentElement.classList.toggle('dark', resolved === 'dark');
         document.documentElement.classList.toggle('light', resolved === 'light');
       } catch (e) {}
     </script>
-    <meta name="theme-color" content="#0C0C0C" />
+    <meta name="theme-color" content="#E8DCC4" />
     <meta
       name="description"
       content="ZENVORA — Productivity, Multilingual Learning, Document Scanner & Encrypted Document Vault."

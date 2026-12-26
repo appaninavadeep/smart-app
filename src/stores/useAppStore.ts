@@ -231,7 +231,7 @@ export const useAppStore = create<AppState>()(
       folders: [],
       documents: [],
       notifications: [],
-      theme: 'dark',
+      theme: 'light',
       viewMode: '3d',
 
       clearSyncError: () => set({ lastSyncError: null }),

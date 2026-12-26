@@ -28,65 +28,65 @@ export const Hub: React.FC = () => {
     <AppShell>
       <div className="space-y-6">
         <div className="glass-panel-strong rounded-2xl p-6 sm:p-8">
-          <div className="flex items-center gap-2 text-xs text-amber-300 font-mono-tech">
+          <div className="flex items-center gap-2 text-xs text-[#8B5CF6] font-mono-tech font-bold">
             <Flame className="h-3.5 w-3.5" />
             <span>{streak}-DAY STREAK</span>
           </div>
-          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-white">
+          <h1 className="mt-2 font-display text-3xl sm:text-4xl font-bold text-[var(--fg-primary)]">
             Welcome back, {user?.full_name.split(' ')[0] ?? 'Explorer'}
           </h1>
-          <p className="mt-2 text-sm text-[#b3b8d4]">
+          <p className="mt-2 text-sm text-[var(--fg-secondary)]">
             You have {todayTasks.length} active daily target(s) and {activeGoals} active goal{activeGoals === 1 ? '' : 's'}. Pick any workspace below to begin.
           </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link to="/planner" className="group block glass-panel rounded-2xl p-5 transition hover:border-white/25 hover:-translate-y-0.5">
+          <Link to="/planner" className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
             <div className="flex items-center justify-between">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 text-[#b3b8d4] group-hover:text-white">
+              <div className="zv-icon-badge grid h-10 w-10 place-items-center rounded-xl">
                 <CalendarCheck2 className="h-5 w-5" />
               </div>
-              <ArrowRight className="h-4 w-4 text-[#b3b8d4] transition group-hover:translate-x-0.5 group-hover:text-white" />
+              <ArrowRight className="h-4 w-4 text-[var(--fg-secondary)] transition group-hover:translate-x-0.5 group-hover:text-[var(--fg-primary)]" />
             </div>
-            <p className="mt-4 font-display text-sm font-semibold text-white">Smart Planner</p>
-            <p className="mt-1 text-xs text-[#b3b8d4]">
+            <p className="mt-4 font-display text-sm font-semibold text-[var(--fg-primary)]">Smart Planner</p>
+            <p className="mt-1 text-xs text-[var(--fg-secondary)]">
               {activeGoals} active goal{activeGoals === 1 ? '' : 's'} · {todayTasks.length} today
             </p>
           </Link>
 
-          <Link to="/language" className="group block glass-panel rounded-2xl p-5 transition hover:border-white/25 hover:-translate-y-0.5">
+          <Link to="/language" className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
             <div className="flex items-center justify-between">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 text-[#b3b8d4] group-hover:text-white">
+              <div className="zv-icon-badge grid h-10 w-10 place-items-center rounded-xl">
                 <Globe2 className="h-5 w-5" />
               </div>
-              <ArrowRight className="h-4 w-4 text-[#b3b8d4] transition group-hover:translate-x-0.5 group-hover:text-white" />
+              <ArrowRight className="h-4 w-4 text-[var(--fg-secondary)] transition group-hover:translate-x-0.5 group-hover:text-[var(--fg-primary)]" />
             </div>
-            <p className="mt-4 font-display text-sm font-semibold text-white">Language Matrix</p>
-            <p className="mt-1 text-xs text-[#b3b8d4]">
+            <p className="mt-4 font-display text-sm font-semibold text-[var(--fg-primary)]">Language Matrix</p>
+            <p className="mt-1 text-xs text-[var(--fg-secondary)]">
               {learnedWords.length} words learned · {user?.selected_languages.length ?? 4} langs
             </p>
           </Link>
 
-          <Link to="/scanner" className="group block glass-panel rounded-2xl p-5 transition hover:border-white/25 hover:-translate-y-0.5">
+          <Link to="/scanner" className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
             <div className="flex items-center justify-between">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 text-[#b3b8d4] group-hover:text-white">
+              <div className="zv-icon-badge grid h-10 w-10 place-items-center rounded-xl">
                 <Camera className="h-5 w-5" />
               </div>
-              <ArrowRight className="h-4 w-4 text-[#b3b8d4] transition group-hover:translate-x-0.5 group-hover:text-white" />
+              <ArrowRight className="h-4 w-4 text-[var(--fg-secondary)] transition group-hover:translate-x-0.5 group-hover:text-[var(--fg-primary)]" />
             </div>
-            <p className="mt-4 font-display text-sm font-semibold text-white">Camera Scanner</p>
-            <p className="mt-1 text-xs text-[#b3b8d4]">Scan &amp; export crisp A4 PDFs</p>
+            <p className="mt-4 font-display text-sm font-semibold text-[var(--fg-primary)]">Camera Scanner</p>
+            <p className="mt-1 text-xs text-[var(--fg-secondary)]">Scan &amp; export crisp A4 PDFs</p>
           </Link>
 
-          <Link to="/vault" className="group block glass-panel rounded-2xl p-5 transition hover:border-white/25 hover:-translate-y-0.5">
+          <Link to="/vault" className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
             <div className="flex items-center justify-between">
-              <div className="grid h-10 w-10 place-items-center rounded-xl bg-white/5 text-[#b3b8d4] group-hover:text-white">
+              <div className="zv-icon-badge grid h-10 w-10 place-items-center rounded-xl">
                 <FolderLock className="h-5 w-5" />
               </div>
-              <ArrowRight className="h-4 w-4 text-[#b3b8d4] transition group-hover:translate-x-0.5 group-hover:text-white" />
+              <ArrowRight className="h-4 w-4 text-[var(--fg-secondary)] transition group-hover:translate-x-0.5 group-hover:text-[var(--fg-primary)]" />
             </div>
-            <p className="mt-4 font-display text-sm font-semibold text-white">Document Vault</p>
-            <p className="mt-1 text-xs text-[#b3b8d4]">
+            <p className="mt-4 font-display text-sm font-semibold text-[var(--fg-primary)]">Document Vault</p>
+            <p className="mt-1 text-xs text-[var(--fg-secondary)]">
               {documents.length} private file{documents.length === 1 ? '' : 's'} stored
             </p>
           </Link>

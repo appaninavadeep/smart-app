@@ -51,7 +51,7 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
           headline: '0 mistakes!',
           sub: 'Who gave you permission to be flawless?',
           badge: 'PERFECT LESSON',
-          accent: '#58cc02',
+          accent: '#1F3D2B',
         };
       }
       if (tier === 'great') {
@@ -59,7 +59,7 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
           headline: `${correctAnswers}/${totalQuestions} Nailed!`,
           sub: 'Sharp ear and quick recall — almost flawless!',
           badge: 'EXCELLENT QUIZ',
-          accent: '#22d3ee',
+          accent: '#8B5CF6',
         };
       }
       if (tier === 'good') {
@@ -67,14 +67,14 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
           headline: `${correctAnswers}/${totalQuestions} Correct!`,
           sub: 'Nice momentum — one more spin will lock every word in.',
           badge: 'GOOD PROGRESS',
-          accent: '#ffc800',
+          accent: '#295039',
         };
       }
       return {
         headline: `${correctAnswers}/${totalQuestions} Warmed Up!`,
         sub: 'Every miss teaches your ear — peek at Stages 1–4 and soar next try!',
         badge: 'KEEP GROWING',
-        accent: '#ff9600',
+        accent: '#6D28D9',
       };
     }
 
@@ -83,7 +83,7 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
         headline: '10/10 Voice Mastered!',
         sub: `You listened & spoke ${spokenCount} times — pure pronunciation gold!`,
         badge: `UNIT ${unitNumber} · STAGE ${stageNumber} CLEAR`,
-        accent: '#58cc02',
+        accent: '#1F3D2B',
       };
     }
     if (spokenCount >= 2) {
@@ -91,39 +91,39 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
         headline: 'All 10 Lessons Done!',
         sub: `Nice work clearing Stage ${stageNumber}! Try listening to even more scripts next stage.`,
         badge: `UNIT ${unitNumber} · STAGE ${stageNumber} CLEAR`,
-        accent: '#22d3ee',
+        accent: '#8B5CF6',
       };
     }
     return {
       headline: '10/10 Stage Complete!',
       sub: 'Tip: tap Speak on cards next stage so your ear remembers faster!',
       badge: `UNIT ${unitNumber} · STAGE ${stageNumber} CLEAR`,
-      accent: '#ffc800',
+      accent: '#295039',
     };
   })();
 
   const bodyFill =
     tier === 'flawless'
-      ? '#58cc02'
+      ? '#1F3D2B'
       : tier === 'great'
-      ? '#22c55e'
+      ? '#295039'
       : tier === 'good'
-      ? '#10b981'
-      : '#14b8a6';
+      ? '#345E44'
+      : '#264433';
 
   return (
     <div className="relative flex flex-col items-center text-center space-y-3">
-      {/* Diagonal celebratory streaks from the reference video */}
+      {/* Subtle botanical & lavender sheen behind the ceramic Owl */}
       <div className="relative w-full max-w-[260px] py-3 flex items-center justify-center overflow-hidden rounded-3xl">
         {!prefersReduced && (
           <motion.div
             aria-hidden="true"
-            animate={{ x: [-18, 18, -18], opacity: [0.22, 0.42, 0.22] }}
-            transition={{ duration: 2.6, repeat: Infinity, ease: 'easeInOut' }}
+            animate={{ x: [-16, 16, -16], opacity: [0.18, 0.34, 0.18] }}
+            transition={{ duration: 3.2, repeat: Infinity, ease: 'easeInOut' }}
             className="pointer-events-none absolute inset-0"
             style={{
               background:
-                'linear-gradient(115deg, transparent 15%, rgba(34,211,238,0.22) 32%, transparent 45%, rgba(88,204,2,0.2) 64%, transparent 78%)',
+                'linear-gradient(115deg, transparent 15%, rgba(139,92,246,0.16) 34%, transparent 48%, rgba(31,61,43,0.18) 66%, transparent 80%)',
             }}
           />
         )}
@@ -158,16 +158,16 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
             viewBox="0 0 180 170"
             width={156}
             height={148}
-            aria-label={`Celebration Emerald Owl Pet (${tier}): ${reactionCopy.headline}`}
-            className="overflow-visible drop-shadow-[0_12px_26px_rgba(88,204,2,0.45)]"
+            aria-label={`Celebration Botanical Owl Pet (${tier}): ${reactionCopy.headline}`}
+            className="overflow-visible drop-shadow-[0_12px_24px_rgba(12,12,12,0.28)]"
           >
             {/* Sparkles orbiting pet */}
             <motion.text
               x="16"
               y="38"
               fontSize="18"
-              fill="#67e8f9"
-              animate={prefersReduced ? undefined : { opacity: [0.4, 1, 0.4], y: [38, 30, 38] }}
+              fill="#8B5CF6"
+              animate={prefersReduced ? undefined : { opacity: [0.45, 1, 0.45], y: [38, 30, 38] }}
               transition={{ duration: 1.5, repeat: Infinity }}
             >
               ✦
@@ -176,7 +176,7 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
               x="148"
               y="44"
               fontSize="17"
-              fill="#fde047"
+              fill="#C49B57"
               animate={prefersReduced ? undefined : { opacity: [0.5, 1, 0.5], y: [44, 34, 44] }}
               transition={{ duration: 1.8, repeat: Infinity, delay: 0.3 }}
             >
@@ -186,7 +186,7 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
               x="24"
               y="132"
               fontSize="14"
-              fill="#86efac"
+              fill="#8B5CF6"
               animate={prefersReduced ? undefined : { opacity: [0.4, 1, 0.4] }}
               transition={{ duration: 1.7, repeat: Infinity, delay: 0.5 }}
             >
@@ -196,30 +196,30 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
             {/* Flapping Left & Right Wings */}
             <motion.path
               d="M 38 78 Q 10 92 28 118 Q 48 112 52 94 Z"
-              fill="#46a302"
+              fill="#162C1E"
               animate={prefersReduced ? undefined : { rotate: [-14, 16, -14] }}
               transition={{ duration: 0.7, repeat: Infinity, ease: 'easeInOut' }}
               style={{ transformOrigin: '48px 90px' }}
             />
             <motion.path
               d="M 142 78 Q 170 92 152 118 Q 132 112 128 94 Z"
-              fill="#46a302"
+              fill="#162C1E"
               animate={prefersReduced ? undefined : { rotate: [14, -16, 14] }}
               transition={{ duration: 0.7, repeat: Infinity, ease: 'easeInOut' }}
               style={{ transformOrigin: '132px 90px' }}
             />
 
             {/* Plump Owl Silhouette */}
-            <ellipse cx="90" cy="92" rx="52" ry="50" fill={bodyFill} />
+            <ellipse cx="90" cy="92" rx="52" ry="50" fill={bodyFill} stroke="#E8DCC4" strokeWidth="1.5" strokeOpacity="0.45" />
             {/* Ear tufts */}
             <path d="M 46 56 Q 40 34 62 46 Z" fill={bodyFill} />
             <path d="M 134 56 Q 140 34 118 46 Z" fill={bodyFill} />
-            {/* Light belly */}
-            <ellipse cx="90" cy="112" rx="33" ry="25" fill="#bef264" opacity="0.72" />
+            {/* Sand Beige belly */}
+            <ellipse cx="90" cy="112" rx="33" ry="25" fill="#E8DCC4" opacity="0.92" />
 
             {/* Expressive Eyes based on performance */}
-            <circle cx="68" cy="74" r="17" fill="#ffffff" />
-            <circle cx="112" cy="74" r="17" fill="#ffffff" />
+            <circle cx="68" cy="74" r="17" fill="#FAF6EE" />
+            <circle cx="112" cy="74" r="17" fill="#FAF6EE" />
             {tier === 'flawless' ? (
               <>
                 {/* Star-struck pupils */}
@@ -288,8 +288,12 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
 
       <div className="inline-flex items-center gap-2">
         <span
-          className="rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
-          style={{ backgroundColor: `${reactionCopy.accent}24`, color: reactionCopy.accent }}
+          className="rounded-full border px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
+          style={{
+            backgroundColor: reactionCopy.accent,
+            borderColor: '#E8DCC4',
+            color: '#F4EFE6',
+          }}
         >
           {reactionCopy.badge}
         </span>
@@ -304,16 +308,16 @@ export const StageCompletePet: React.FC<StageCompletePetProps> = ({
               onReplaySound();
             }}
             aria-label="Replay Win Sound"
-            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold text-white/85 hover:bg-white/15"
+            className="zv-btn-secondary inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold"
           >
-            <Volume2 className="h-3 w-3 text-[#58cc02]" /> Win Sound
+            <Volume2 className="h-3 w-3 text-[#8B5CF6]" /> Win Sound
           </button>
         )}
       </div>
-      <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+      <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--fg-primary)]">
         {reactionCopy.headline}
       </h1>
-      <p className="text-xs sm:text-sm text-white/80 max-w-sm">
+      <p className="text-xs sm:text-sm text-[var(--fg-secondary)] max-w-sm">
         {reactionCopy.sub}
       </p>
     </div>
@@ -349,22 +353,22 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
         title: `Unit ${unitNumber} Grand Master!`,
         sub: `${overallUnitPct}% across all ${stagesCleared} stages of "${unitTopic}"! Truly legendary precision!`,
         rank: 'GOLD CROWN · S-RANK',
-        accent: '#ffc800',
+        accent: '#1F3D2B',
       };
     }
     if (tier === 'great') {
       return {
         title: `Unit ${unitNumber} Conquered!`,
         sub: `${overallUnitPct}% unit average across all 5 stages — "${unitTopic}" is yours!`,
-        rank: 'SILVER AURORA · A-RANK',
-        accent: '#22d3ee',
+        rank: 'AMETHYST · A-RANK',
+        accent: '#8B5CF6',
       };
     }
     return {
       title: `Unit ${unitNumber} Complete!`,
       sub: `${stagesCleared}/5 stages cleared (${overallUnitPct}% unit average). Revisit the Stage 5 Quiz anytime for S-Rank!`,
       rank: 'STAR VOYAGER · UNIT CLEAR',
-      accent: '#ce82ff',
+      accent: '#295039',
     };
   })();
 
@@ -375,8 +379,8 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
           <motion.div
             aria-hidden="true"
             animate={{ rotate: [0, 360] }}
-            transition={{ duration: 16, repeat: Infinity, ease: 'linear' }}
-            className="pointer-events-none absolute h-44 w-44 rounded-full border border-dashed border-amber-300/40"
+            transition={{ duration: 18, repeat: Infinity, ease: 'linear' }}
+            className="pointer-events-none absolute h-44 w-44 rounded-full border border-dashed border-[#8B5CF6]/45"
           />
         )}
 
@@ -408,34 +412,34 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
             viewBox="0 0 200 185"
             width={168}
             height={156}
-            aria-label={`Grand Unit Companion Golden Astro-Fox (${tier}): ${unitSpeech.title}`}
-            className="overflow-visible drop-shadow-[0_12px_28px_rgba(255,200,0,0.45)]"
+            aria-label={`Grand Unit Companion Sovereign Fox (${tier}): ${unitSpeech.title}`}
+            className="overflow-visible drop-shadow-[0_12px_26px_rgba(12,12,12,0.28)]"
           >
             <defs>
               <linearGradient id="fox-fur" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#fbbf24" />
-                <stop offset="100%" stopColor="#ea580c" />
+                <stop offset="0%" stopColor="#1F3D2B" />
+                <stop offset="100%" stopColor="#0C0C0C" />
               </linearGradient>
               <linearGradient id="fox-tail" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#f97316" />
-                <stop offset="75%" stopColor="#fde047" />
-                <stop offset="100%" stopColor="#fef9c3" />
+                <stop offset="0%" stopColor="#1F3D2B" />
+                <stop offset="68%" stopColor="#8B5CF6" />
+                <stop offset="100%" stopColor="#E8DCC4" />
               </linearGradient>
             </defs>
 
-            {/* Floating Golden Crown above head */}
+            {/* Floating Burnished Crown above head */}
             <motion.g
               animate={prefersReduced ? undefined : { y: [-3, 3, -3] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
             >
               <polygon
                 points="74,34 82,12 94,25 100,8 106,25 118,12 126,34"
-                fill="#fde047"
-                stroke="#f59e0b"
+                fill="#E8DCC4"
+                stroke="#C49B57"
                 strokeWidth="2.5"
                 strokeLinejoin="round"
               />
-              <circle cx="100" cy="24" r="3.5" fill="#22d3ee" />
+              <circle cx="100" cy="24" r="3.8" fill="#8B5CF6" />
             </motion.g>
 
             {/* Wagging Luminous Comet Tail */}
@@ -449,22 +453,22 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
 
             {/* Sitting Fox Body */}
             <ellipse cx="100" cy="134" rx="38" ry="34" fill="url(#fox-fur)" />
-            <ellipse cx="100" cy="138" rx="22" ry="26" fill="#fef3c7" />
+            <ellipse cx="100" cy="138" rx="22" ry="26" fill="#E8DCC4" />
 
             {/* Large Fox Ears */}
-            <polygon points="58,74 44,30 82,58" fill="#ea580c" />
-            <polygon points="60,68 52,40 76,58" fill="#fde68a" />
-            <polygon points="142,74 156,30 118,58" fill="#ea580c" />
-            <polygon points="140,68 148,40 124,58" fill="#fde68a" />
+            <polygon points="58,74 44,30 82,58" fill="#1F3D2B" />
+            <polygon points="60,68 52,40 76,58" fill="#8B5CF6" fillOpacity="0.55" />
+            <polygon points="142,74 156,30 118,58" fill="#1F3D2B" />
+            <polygon points="140,68 148,40 124,58" fill="#8B5CF6" fillOpacity="0.55" />
 
             {/* Fox Head */}
             <ellipse cx="100" cy="84" rx="44" ry="36" fill="url(#fox-fur)" />
-            {/* Cheek cream fur */}
-            <path d="M 56 88 Q 76 116 100 116 Q 124 116 144 88 Q 126 98 100 96 Q 74 98 56 88 Z" fill="#fffbeb" />
+            {/* Cheek Sand Beige fur */}
+            <path d="M 56 88 Q 76 116 100 116 Q 124 116 144 88 Q 126 98 100 96 Q 74 98 56 88 Z" fill="#FAF6EE" />
 
-            {/* Rosy Cheeks */}
-            <ellipse cx="70" cy="96" rx="8" ry="4.5" fill="#fb7185" opacity="0.55" />
-            <ellipse cx="130" cy="96" rx="8" ry="4.5" fill="#fb7185" opacity="0.55" />
+            {/* Subtle Amethyst Cheeks */}
+            <ellipse cx="70" cy="96" rx="8" ry="4.5" fill="#8B5CF6" opacity="0.32" />
+            <ellipse cx="130" cy="96" rx="8" ry="4.5" fill="#8B5CF6" opacity="0.32" />
 
             {/* Expressive Eyes reacting to overall 5-stage unit average */}
             {tier === 'flawless' ? (
@@ -496,8 +500,12 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
 
       <div className="inline-flex items-center gap-2">
         <span
-          className="rounded-full px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
-          style={{ backgroundColor: `${unitSpeech.accent}24`, color: unitSpeech.accent }}
+          className="rounded-full border px-3.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.16em]"
+          style={{
+            backgroundColor: unitSpeech.accent,
+            borderColor: '#E8DCC4',
+            color: '#F4EFE6',
+          }}
         >
           {unitSpeech.rank}
         </span>
@@ -512,16 +520,16 @@ export const UnitGrandPet: React.FC<UnitGrandPetProps> = ({
               onReplaySound();
             }}
             aria-label="Replay Win Sound"
-            className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-white/[0.06] px-2.5 py-1 text-[10px] font-bold text-white/85 hover:bg-white/15"
+            className="zv-btn-secondary inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold"
           >
-            <Volume2 className="h-3 w-3 text-[#ffc800]" /> Win Sound
+            <Volume2 className="h-3 w-3 text-[#8B5CF6]" /> Win Sound
           </button>
         )}
       </div>
-      <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-white">
+      <h1 className="font-display text-2xl sm:text-3xl font-extrabold text-[var(--fg-primary)]">
         {unitSpeech.title}
       </h1>
-      <p className="text-xs sm:text-sm text-white/80 max-w-md">
+      <p className="text-xs sm:text-sm text-[var(--fg-secondary)] max-w-md">
         {unitSpeech.sub}
       </p>
     </div>

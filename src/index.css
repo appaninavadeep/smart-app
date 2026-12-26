@@ -3,12 +3,14 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  color-scheme: dark light;
+  color-scheme: light dark;
 
-  &:has(> head > meta[name="color-scheme"][content="dark"]) {
+  &:has(> head > meta[name="color-scheme"][content="dark"]),
+  &.dark {
     color-scheme: dark;
   }
-  &:has(> head > meta[name="color-scheme"][content="light"]) {
+  &:has(> head > meta[name="color-scheme"][content="light"]),
+  &.light {
     color-scheme: light;
   }
 

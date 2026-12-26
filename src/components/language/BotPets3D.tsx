@@ -108,15 +108,15 @@ export const StageBotPet: React.FC<BotPetProps> = ({
         {/* Ground Shadow Oval */}
         <ellipse cx="60" cy="116" rx="26" ry="5" fill="rgba(0,0,0,0.32)" />
 
-        {/* Floating Halo Ring above Ghost */}
+        {/* Floating Halo Ring above Ghost (Electric Purple & Sand accent) */}
         <motion.ellipse
           cx="60"
           cy="14"
           rx="16"
           ry="4.5"
           fill="none"
-          stroke="#fde047"
-          strokeWidth="2.6"
+          stroke="#8B5CF6"
+          strokeWidth="2.4"
           animate={prefersReduced ? undefined : { y: [0, -2.5, 0], opacity: [0.75, 1, 0.75] }}
           transition={{ duration: 1.8, repeat: Infinity }}
         />
@@ -249,8 +249,8 @@ export const LevelOrbBotPet: React.FC<BotPetProps> = ({
             <stop offset="100%" stopColor={palette.skirt} />
           </radialGradient>
           <radialGradient id={`lm-ear-${uid}`} cx="35%" cy="30%" r="70%">
-            <stop offset="0%" stopColor="#fbcfe8" />
-            <stop offset="65%" stopColor="#f472b6" />
+            <stop offset="0%" stopColor="#F3EBDC" />
+            <stop offset="60%" stopColor="#C4B5FD" />
             <stop offset="100%" stopColor={palette.skirt} />
           </radialGradient>
         </defs>
@@ -324,7 +324,7 @@ export const LevelOrbBotPet: React.FC<BotPetProps> = ({
         )}
 
         {/* Cute Mouse Nose, Smile & Whiskers */}
-        <polygon points="56,59 64,59 60,64.5" fill="#fb7185" />
+        <polygon points="56,59 64,59 60,64.5" fill="#8B5CF6" />
         <path d="M 54 67 Q 60 72 66 67" fill="none" stroke="#0f172a" strokeWidth="2.2" strokeLinecap="round" />
         <g stroke="#1e293b" strokeWidth="1.6" strokeLinecap="round" opacity="0.68">
           <line x1="20" y1="57" x2="34" y2="59" />

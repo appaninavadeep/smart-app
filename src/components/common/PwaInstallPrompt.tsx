@@ -25,9 +25,14 @@ export const PwaInstallPrompt: React.FC = () => {
 
   if (!deferred || dismissed || AUTH_ROUTES.includes(pathname)) return null;
 
+  const isLanding = pathname === '/';
+  const posClass = isLanding
+    ? 'bottom-3 left-3 right-3 md:top-[4.75rem] md:bottom-auto md:left-auto md:right-5'
+    : 'bottom-[5.25rem] left-3 right-3 md:bottom-5 md:top-auto md:left-auto md:right-5';
+
   return (
-    <div className="fixed bottom-24 left-4 right-4 z-40 mx-auto max-w-md md:bottom-24 md:left-auto md:right-5">
-      <div className="glass-panel-strong flex items-center gap-3 rounded-xl p-3.5">
+    <div className={`fixed z-40 mx-auto max-w-sm ${posClass}`}>
+      <div className="glass-panel-strong flex items-center gap-3 rounded-xl p-3">
         <div className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#1F3D2B] text-[#E8DCC4]">
           <Download className="h-5 w-5" />
         </div>
