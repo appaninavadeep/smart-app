@@ -67,6 +67,8 @@ import {
 import { speakText } from '@/utils/speech';
 import { VerbaTtsStudio } from '@/components/language/VerbaTtsStudio';
 import { AiLanguageMatrix } from '@/components/language/AiLanguageMatrix';
+import { PandaMascot } from '@/components/language/PandaMascot';
+import { LevelOrbitRoad, StageOrbitView } from '@/components/language/StageJourneyMap';
 import type { TtsLanguageCode } from '@/types/tts';
 
 type SidebarSection = 'learn' | 'letters' | 'notes' | 'studio' | 'matrix';
@@ -270,7 +272,9 @@ export const Language: React.FC = () => {
     setLevelPage(Math.floor((safe - 1) / LEVELS_PER_PAGE));
     setJumpInput(String(safe));
     window.setTimeout(() => {
-      const targetEl = document.getElementById(`level-card-${safe}`);
+      const targetEl = Array.from(
+        document.querySelectorAll(`[data-level-card="${safe}"]`)
+      ).find((el) => (el as HTMLElement).offsetParent !== null) as HTMLElement | undefined;
       if (targetEl) {
         targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
       } else {
@@ -457,8 +461,16 @@ export const Language: React.FC = () => {
               animate={{ scale: 1, opacity: 1 }}
               className="w-full max-w-lg rounded-3xl border-2 border-b-4 lm-card p-8 text-center space-y-5"
             >
-              <div className="mx-auto grid h-20 w-20 place-items-center rounded-3xl bg-[#ffc800] border-b-4 border-[#d9a600]">
-                <Trophy className="h-10 w-10 text-[#131f24]" />
+              <div className="mx-auto flex justify-center">
+                <PandaMascot
+                  mood={completedLevels.length >= 2 ? 'ecstatic' : 'happy'}
+                  size="lg"
+                  caption={
+                    completedLevels.length >= 2
+                      ? `Unstoppable! ${completedLevels.length + (completedLevels.includes(level.level) ? 0 : 1)} levels mastered!`
+                      : `Level ${level.level} complete! You earned ${stars} star${stars === 1 ? '' : 's'}!`
+                  }
+                />
               </div>
               <h1 className="font-display text-3xl font-extrabold text-[#ffc800]">
                 Level {level.level} Complete!
@@ -565,8 +577,12 @@ export const Language: React.FC = () => {
               <div className="flex items-center gap-1.5 text-sm font-extrabold text-[#ff9600]">
                 <Flame className="h-5 w-5" /> {currentCombo}×
               </div>
-              <div className="hidden sm:flex items-center gap-1 text-sm font-extrabold text-emerald-400">
-                <InfinityIcon className="h-5 w-5" />
+              <div className="shrink-0">
+                <PandaMascot
+                  mood={feedback?.ok ? 'happy' : 'encouraging'}
+                  size="sm"
+                  caption=""
+                />
               </div>
             </div>
 
@@ -812,686 +828,61 @@ export const Language: React.FC = () => {
               </div>
             )}
 
-            {/* ---------- 1A. DEDICATED 10-STAGE WINDING ROAD MAP FOR A SELECTED LEVEL ---------- */}
+            {/* ---------- 1A. DEDICATED 10-STAGE CIRCULAR ORBIT ROAD FOR A SELECTED LEVEL ---------- */}
             {section === 'learn' && stageRoadLevel && (() => {
               const lvl = stageRoadLevel;
-              const color = UNIT_COLORS[(lvl.level - 1) % UNIT_COLORS.length];
               const done = completedLevels.includes(lvl.level);
               const doneStages = done ? STAGES_PER_LEVEL : (stageProgress[lvl.level] ?? 0);
-              const tenStages = getTenStageItems(lvl);
               const previewLang = activeLanguages.find((l) => l.code !== 'en') ?? activeLanguages[0];
-
               return (
-                <div className="space-y-4 pb-10">
-                  {/* Stage Road Top Header */}
-                  <div className="rounded-3xl border lm-card p-4 sm:p-5 space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setStageRoadLevel(null)}
-                        className="inline-flex items-center gap-1.5 rounded-full border lm-pill px-3.5 py-1.5 text-xs font-bold hover:border-white/25"
-                      >
-                        <ChevronLeft className="h-4 w-4" /> Back to Levels
-                      </button>
-                      <div className="flex items-center gap-1.5">
-                        {lvl.level > 1 && (
-                          <button
-                            type="button"
-                            onClick={() => setStageRoadLevel(getLearningLevel(lvl.level - 1))}
-                            className="rounded-full border lm-pill px-3 py-1.5 text-[11px] font-bold"
-                          >
-                            ← Lv {lvl.level - 1}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => setStageRoadLevel(getLearningLevel(lvl.level + 1))}
-                          className="rounded-full border lm-pill px-3 py-1.5 text-[11px] font-bold"
-                        >
-                          Lv {lvl.level + 1} →
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div className="min-w-0">
-                        <p className="inline-flex items-center gap-2 text-[10px] font-extrabold uppercase tracking-widest lm-muted">
-                          <span
-                            className="h-2.5 w-2.5 rounded-full shrink-0"
-                            style={{ backgroundColor: color.bg, boxShadow: `0 0 10px ${color.bg}` }}
-                          />
-                          Level {lvl.level} Stage Roadmap · {doneStages} / {STAGES_PER_LEVEL} Complete
-                        </p>
-                        <h1 className="mt-1 font-display text-xl sm:text-2xl font-extrabold truncate">
-                          {lvl.title}
-                        </h1>
-                        <p className="text-xs lm-muted mt-0.5">{lvl.grammarFocus}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setGuidebookTab('items');
-                          setGuidebookLevel(lvl);
-                        }}
-                        className="rounded-full border lm-pill px-4 py-2 text-xs font-bold inline-flex items-center gap-1.5"
-                      >
-                        <BookOpen className="h-4 w-4" style={{ color: color.bg }} /> Notes
-                      </button>
-                    </div>
-
-                    {/* Horizontal mini-progress bar */}
-                    <div className="grid grid-cols-10 gap-1 pt-1">
-                      {Array.from({ length: STAGES_PER_LEVEL }).map((_, sIdx) => (
-                        <div
-                          key={sIdx}
-                          className={`h-2 rounded-full transition-all ${
-                            sIdx < doneStages
-                              ? 'bg-emerald-400'
-                              : sIdx === doneStages && !done
-                              ? 'animate-pulse'
-                              : 'lm-card-alt'
-                          }`}
-                          style={
-                            sIdx === doneStages && !done
-                              ? { backgroundColor: color.bg }
-                              : undefined
-                          }
-                        />
-                      ))}
-                    </div>
-                  </div>
-
-                  {/* Winding 10-Stage Curved SVG Road */}
-                  <div className="relative flex flex-col">
-                    {tenStages.map(({ item, isSentence, literalOrder }, sIdx) => {
-                      const stageNum = sIdx + 1;
-                      const isDoneStage = stageNum <= doneStages;
-                      const isCurrentStage = stageNum === Math.min(STAGES_PER_LEVEL, doneStages + 1) && !done;
-                      const isQuiz = sIdx % 2 === 1;
-                      const curX = sIdx % 2 === 0 ? 34 : 78;
-                      const prevX = sIdx > 0 ? ((sIdx - 1) % 2 === 0 ? 34 : 78) : curX;
-                      const nextX = (sIdx + 1) % 2 === 0 ? 34 : 78;
-                      const tr = previewLang ? getTranslation(item, previewLang.code) : undefined;
-                      const spKey = `sr-${lvl.level}-${stageNum}`;
-
-                      return (
-                        <div
-                          key={stageNum}
-                          className="relative grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 sm:gap-5 min-h-[116px]"
-                        >
-                          {/* Curved Asphalt Road Segment */}
-                          <div className="relative h-full w-[112px] flex items-center justify-center">
-                            <svg
-                              viewBox="0 0 112 116"
-                              preserveAspectRatio="none"
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 h-full w-full"
-                            >
-                              {sIdx > 0 && (
-                                <>
-                                  <path
-                                    d={`M ${prevX} 0 C ${prevX} 30, ${curX} 30, ${curX} 58`}
-                                    fill="none"
-                                    stroke="rgba(255,255,255,0.09)"
-                                    strokeWidth="34"
-                                    strokeLinecap="round"
-                                  />
-                                  <path
-                                    d={`M ${prevX} 0 C ${prevX} 30, ${curX} 30, ${curX} 58`}
-                                    fill="none"
-                                    stroke="rgba(20,20,24,0.92)"
-                                    strokeWidth="28"
-                                    strokeLinecap="round"
-                                  />
-                                  <path
-                                    d={`M ${prevX} 0 C ${prevX} 30, ${curX} 30, ${curX} 58`}
-                                    fill="none"
-                                    stroke={isDoneStage ? '#34d399' : color.bg}
-                                    strokeOpacity={isDoneStage ? '0.85' : '0.45'}
-                                    strokeWidth="2.5"
-                                    strokeDasharray="6 7"
-                                    strokeLinecap="round"
-                                  />
-                                </>
-                              )}
-                              {sIdx < STAGES_PER_LEVEL - 1 && (
-                                <>
-                                  <path
-                                    d={`M ${curX} 58 C ${curX} 88, ${nextX} 88, ${nextX} 116`}
-                                    fill="none"
-                                    stroke="rgba(255,255,255,0.09)"
-                                    strokeWidth="34"
-                                    strokeLinecap="round"
-                                  />
-                                  <path
-                                    d={`M ${curX} 58 C ${curX} 88, ${nextX} 88, ${nextX} 116`}
-                                    fill="none"
-                                    stroke="rgba(20,20,24,0.92)"
-                                    strokeWidth="28"
-                                    strokeLinecap="round"
-                                  />
-                                  <path
-                                    d={`M ${curX} 58 C ${curX} 88, ${nextX} 88, ${nextX} 116`}
-                                    fill="none"
-                                    stroke={isDoneStage ? '#34d399' : color.bg}
-                                    strokeOpacity={isDoneStage ? '0.85' : '0.45'}
-                                    strokeWidth="2.5"
-                                    strokeDasharray="6 7"
-                                    strokeLinecap="round"
-                                  />
-                                </>
-                              )}
-                            </svg>
-
-                            <button
-                              type="button"
-                              onClick={() => startLevel(lvl, stageNum)}
-                              aria-label={`Play Level ${lvl.level} Stage ${stageNum}`}
-                              style={{
-                                transform: `translateX(${curX - 56}px)`,
-                                boxShadow: isCurrentStage
-                                  ? `var(--lm-neu-raised), 0 0 0 3px ${color.bg}, 0 0 18px ${color.bg}66`
-                                  : isDoneStage
-                                  ? 'var(--lm-neu-raised), 0 0 0 2px rgba(52,211,153,0.75)'
-                                  : `var(--lm-neu-raised), 0 0 0 1.5px ${color.bg}55`,
-                                color: isDoneStage ? '#34d399' : color.bg,
-                              }}
-                              className="relative z-10 grid h-[54px] w-[54px] place-items-center rounded-full border lm-card transition active:scale-95 hover:scale-105"
-                            >
-                              {isDoneStage ? (
-                                <Check className="h-6 w-6" />
-                              ) : isQuiz ? (
-                                <Zap className="h-5 w-5" />
-                              ) : (
-                                <BookOpen className="h-5 w-5" />
-                              )}
-                              <span
-                                className="absolute -bottom-2 rounded-full border lm-card px-1.5 py-0.5 font-mono-tech text-[9px] font-extrabold leading-none"
-                                style={{ color: isDoneStage ? '#34d399' : color.bg }}
-                              >
-                                S{stageNum}
-                              </span>
-                            </button>
-                          </div>
-
-                          {/* Right-Side Compact Stage Card */}
-                          <div className="my-2 rounded-2xl border lm-card px-3.5 py-3 flex flex-wrap items-center justify-between gap-3 hover:border-white/20 transition">
-                            <div className="min-w-0 flex-1">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span
-                                  className={`rounded-full px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wider ${
-                                    isDoneStage
-                                      ? 'bg-emerald-500/20 text-emerald-300'
-                                      : isQuiz
-                                      ? 'bg-amber-500/20 text-amber-300'
-                                      : 'bg-sky-500/20 text-sky-300'
-                                  }`}
-                                >
-                                  Stage {stageNum} / {STAGES_PER_LEVEL} · {isQuiz ? 'Practice Quiz' : 'Learn & Listen'}
-                                </span>
-                                {isCurrentStage && (
-                                  <span className="rounded-full bg-white/10 px-2 py-0.5 text-[9px] font-extrabold uppercase text-emerald-300">
-                                    Up Next
-                                  </span>
-                                )}
-                              </div>
-
-                              <p className="mt-1 font-sans text-sm font-bold truncate">
-                                {isSentence ? '“' : ''}{item.english_word}{isSentence ? '”' : ''}
-                              </p>
-                              {tr && previewLang && (
-                                <p className="text-[11px] lm-muted truncate">
-                                  <span style={{ color: previewLang.accent }} className="font-semibold">
-                                    {previewLang.name}:
-                                  </span>{' '}
-                                  <span dir={previewLang.dir ?? 'ltr'}>{tr.native_script}</span> ·{' '}
-                                  <span className="text-sky-400">{tr.transliteration}</span>
-                                </p>
-                              )}
-                              {literalOrder && (
-                                <p className="text-[10px] lm-muted truncate">Order: {literalOrder}</p>
-                              )}
-                            </div>
-
-                            <div className="flex items-center gap-1.5 shrink-0">
-                              {tr && previewLang && (
-                                <button
-                                  type="button"
-                                  aria-label={`Listen to Stage ${stageNum}`}
-                                  onClick={() =>
-                                    handleSpeak(tr.native_script, previewLang.code, spKey, 0.9, tr.transliteration)
-                                  }
-                                  className="rounded-full border lm-pill p-2 hover:border-white/25"
-                                >
-                                  <Volume2
-                                    className={`h-3.5 w-3.5 ${speakingKey === spKey ? 'animate-pulse text-emerald-400' : 'text-sky-400'}`}
-                                  />
-                                </button>
-                              )}
-                              <button
-                                type="button"
-                                onClick={() => startLevel(lvl, stageNum)}
-                                className="rounded-full border px-3.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider transition hover:brightness-110"
-                                style={{
-                                  backgroundColor: isDoneStage ? 'rgba(52,211,153,0.18)' : color.bg,
-                                  borderColor: isDoneStage ? 'rgba(52,211,153,0.45)' : 'transparent',
-                                  color: isDoneStage ? '#6ee7b7' : '#ffffff',
-                                }}
-                              >
-                                {isDoneStage ? 'Replay' : 'Start'}
-                              </button>
-                            </div>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-
-                  {/* Finish / Next Level Road Bar */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border lm-card p-4">
-                    <button
-                      type="button"
-                      onClick={() => setStageRoadLevel(null)}
-                      className="rounded-full border lm-pill px-4 py-2 text-xs font-bold"
-                    >
-                      ← All Levels
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setStageRoadLevel(getLearningLevel(lvl.level + 1));
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                      }}
-                      className="rounded-full border border-emerald-400/40 bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-300"
-                    >
-                      Next Level Stage Road (Lv {lvl.level + 1}) →
-                    </button>
-                  </div>
-                </div>
+                <StageOrbitView
+                  level={lvl}
+                  done={done}
+                  doneStages={doneStages}
+                  completedLevelsCount={completedLevels.length}
+                  unlockedLevel={unlockedLevel}
+                  previewLang={previewLang}
+                  speakingKey={speakingKey}
+                  getTranslation={getTranslation}
+                  onSpeak={handleSpeak}
+                  onBack={() => setStageRoadLevel(null)}
+                  onSelectLevel={(nextLvl) => setStageRoadLevel(nextLvl)}
+                  onOpenNotes={(notesLvl) => {
+                    setGuidebookTab('items');
+                    setGuidebookLevel(notesLvl);
+                  }}
+                  onStartStage={startLevel}
+                />
               );
             })()}
 
-            {/* ---------- 1. LEARN: INFINITE WINDING ROAD (10 STAGES EACH + RIGHT-SIDE SMALL TITLES) ---------- */}
+            {/* ---------- 1. LEARN: PANDA CIRCULAR LEARNING JOURNEY (LEVELS 1 TO ∞) ---------- */}
             {section === 'learn' && !stageRoadLevel && (
-              <div className="space-y-4 pb-10">
-                {/* Infinite Level Navigator & Jump Bar */}
-                <div className="rounded-3xl border lm-card p-4 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                      <p className="text-[10px] font-extrabold uppercase tracking-widest text-emerald-400 inline-flex items-center gap-1.5">
-                        <InfinityIcon className="h-3.5 w-3.5" /> Infinite Road · {STAGES_PER_LEVEL} Stages per Level · Sentences from Lv {SENTENCE_START_LEVEL}
-                      </p>
-                      <h1 className="font-display text-lg sm:text-xl font-extrabold">
-                        Levels {pageStart}–{pageEnd}
-                      </h1>
-                    </div>
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault();
-                        jumpToLevel(Number(jumpInput));
-                      }}
-                      className="flex items-center gap-1.5"
-                    >
-                      <input
-                        type="number"
-                        min={1}
-                        value={jumpInput}
-                        onChange={(e) => setJumpInput(e.target.value)}
-                        aria-label="Jump to any level number"
-                        placeholder="Lv #"
-                        className="w-20 rounded-full border lm-card-alt px-3 py-1.5 text-xs font-bold text-center focus:border-sky-400 focus:outline-none"
-                      />
-                      <button
-                        type="submit"
-                        className="rounded-full lm-pill border px-3.5 py-1.5 text-[11px] font-extrabold uppercase hover:border-white/25"
-                      >
-                        Go
-                      </button>
-                    </form>
-                  </div>
-
-                  {/* Tier Pills */}
-                  <div className="flex flex-wrap gap-1.5">
-                    {LEVEL_TIERS.map((tier) => {
-                      const active = activeTier.id === tier.id;
-                      return (
-                        <button
-                          key={tier.id}
-                          type="button"
-                          onClick={() => jumpToLevel(tier.startLevel)}
-                          className={`rounded-full border px-3 py-1 text-[11px] font-bold transition ${
-                            active
-                              ? 'text-white border-transparent shadow-sm'
-                              : 'lm-card-alt lm-muted hover:text-[var(--lm-text)]'
-                          }`}
-                          style={active ? { backgroundColor: tier.accent } : undefined}
-                        >
-                          {tier.label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Infinite Page Controls */}
-                  <div className="flex items-center justify-between pt-2 border-t border-[var(--lm-border)] text-xs">
-                    <button
-                      type="button"
-                      disabled={levelPage === 0}
-                      onClick={() => setLevelPage((p) => Math.max(0, p - 1))}
-                      className="inline-flex items-center gap-1 rounded-full border lm-pill px-3.5 py-1.5 font-bold disabled:opacity-35"
-                    >
-                      <ChevronLeft className="h-4 w-4" /> Prev 20
-                    </button>
-                    <span className="font-mono-tech text-[11px] lm-muted">
-                      Road Page {levelPage + 1} / ∞
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setLevelPage((p) => p + 1)}
-                      className="inline-flex items-center gap-1 rounded-full border lm-pill px-3.5 py-1.5 font-bold hover:border-white/25"
-                    >
-                      Next 20 <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </div>
-                </div>
-
-                {/* CONTINUOUS WINDING ROAD — Node on the Left Road, Compact Lesson Name on the Right */}
-                <div className="relative flex flex-col">
-                  {visibleLevels.map((lvl, idx) => {
-                    const color = UNIT_COLORS[(lvl.level - 1) % UNIT_COLORS.length];
-                    const isCurrentNext = lvl.level === unlockedLevel;
-                    const done = completedLevels.includes(lvl.level);
-                    const doneStages = done ? STAGES_PER_LEVEL : (stageProgress[lvl.level] ?? 0);
-                    const stars = levelStars[lvl.level] ?? 0;
-
-                    // Alternating winding road coordinates (0..112 SVG coordinate space)
-                    const curX = idx % 2 === 0 ? 34 : 78;
-                    const prevX = idx > 0 ? ((idx - 1) % 2 === 0 ? 34 : 78) : curX;
-                    const nextX = (idx + 1) % 2 === 0 ? 34 : 78;
-                    const showTop = idx > 0;
-                    const showBottom = idx < visibleLevels.length - 1;
-
-                    return (
-                      <React.Fragment key={lvl.level}>
-                        {/* Signature Level 20 Milestone Signpost */}
-                        {lvl.level === SENTENCE_START_LEVEL && (
-                          <div className="my-3 rounded-3xl border border-sky-400/40 bg-gradient-to-r from-[#1cb0f6]/20 via-indigo-500/20 to-[#ce82ff]/20 px-5 py-4 flex flex-wrap items-center justify-between gap-3">
-                            <div>
-                              <p className="inline-flex items-center gap-1.5 text-[10px] font-extrabold uppercase tracking-widest text-sky-300">
-                                <MessageSquareText className="h-3.5 w-3.5" /> Level 20 Road Milestone
-                              </p>
-                              <h2 className="mt-0.5 font-display text-lg font-extrabold">
-                                Beginner-Friendly Sentences Begin!
-                              </h2>
-                              <p className="text-[11px] lm-muted">
-                                Every level from 20 to ∞ includes 10 sentence stages, captions, word-order tips &amp; 23-language notes.
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setGuidebookTab('notes');
-                                setGuidebookLevel(lvl);
-                              }}
-                              className="rounded-full border lm-pill px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider"
-                            >
-                              All Notes
-                            </button>
-                          </div>
-                        )}
-
-                        <div id={`level-card-${lvl.level}`} className="relative grid grid-cols-[112px_minmax(0,1fr)] items-center gap-3 sm:gap-5 min-h-[122px]">
-                          {/* LEFT COLUMN: Continuous Curved Asphalt Road + Circular Node */}
-                          <div className="relative h-full w-[112px] flex items-center justify-center">
-                            <svg
-                              viewBox="0 0 112 122"
-                              preserveAspectRatio="none"
-                              aria-hidden="true"
-                              className="pointer-events-none absolute inset-0 h-full w-full"
-                            >
-                              {showTop && (
-                                <>
-                                  <path
-                                    d={`M ${prevX} 0 C ${prevX} 32, ${curX} 32, ${curX} 61`}
-                                    fill="none"
-                                    stroke="rgba(255,255,255,0.09)"
-                                    strokeWidth="36"
-                                    strokeLinecap="round"
-                                  />
-                                  <path
-                                    d={`M ${prevX} 0 C ${prevX} 32, ${curX} 32, ${curX} 61`}
-                                    fill="none"
-                                    stroke="rgba(20,20,24,0.9)"
-                                    strokeWidth="30"
-                                    strokeLinecap="round"
-                                  />
-                                  <path
-                                    d={`M ${prevX} 0 C ${prevX} 32, ${curX} 32, ${curX} 61`}
-                                    fill="none"
-                                    stroke={color.bg}
-                                    strokeOpacity="0.45"
-                                    strokeWidth="2.5"
-                                    strokeDasharray="6 8"
-                                    strokeLinecap="round"
-                                  />
-                                </>
-                              )}
-                              {showBottom && (
-                                <>
-                                  <path
-                                    d={`M ${curX} 61 C ${curX} 92, ${nextX} 92, ${nextX} 122`}
-                                    fill="none"
-                                    stroke="rgba(255,255,255,0.09)"
-                                    strokeWidth="36"
-                                    strokeLinecap="round"
-                                  />
-                                  <path
-                                    d={`M ${curX} 61 C ${curX} 92, ${nextX} 92, ${nextX} 122`}
-                                    fill="none"
-                                    stroke="rgba(20,20,24,0.9)"
-                                    strokeWidth="30"
-                                    strokeLinecap="round"
-                                  />
-                                  <path
-                                    d={`M ${curX} 61 C ${curX} 92, ${nextX} 92, ${nextX} 122`}
-                                    fill="none"
-                                    stroke={color.bg}
-                                    strokeOpacity="0.45"
-                                    strokeWidth="2.5"
-                                    strokeDasharray="6 8"
-                                    strokeLinecap="round"
-                                  />
-                                </>
-                              )}
-                            </svg>
-
-                            <button
-                              type="button"
-                              onClick={() => {
-                                setStageRoadLevel(lvl);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                              }}
-                              aria-label={`Open 10-stage roadmap for Level ${lvl.level}: ${lvl.title}`}
-                              title="Open 10-stage lesson roadmap"
-                              style={{
-                                transform: `translateX(${curX - 56}px)`,
-                                boxShadow: `var(--lm-neu-raised), 0 0 0 2px ${color.bg}88`,
-                                color: color.bg,
-                              }}
-                              className="relative z-10 grid h-[58px] w-[58px] place-items-center rounded-full border lm-card transition active:scale-95 hover:scale-105"
-                            >
-                              {done ? (
-                                <Trophy className="h-6 w-6" />
-                              ) : lvl.kind === 'sentences' ? (
-                                <MessageSquareText className="h-6 w-6" />
-                              ) : idx % 2 === 0 ? (
-                                <Star className="h-6 w-6" />
-                              ) : (
-                                <Dumbbell className="h-6 w-6" />
-                              )}
-                              <span
-                                className="absolute -bottom-2 rounded-full border lm-card px-1.5 py-0.5 font-mono-tech text-[9px] font-extrabold leading-none"
-                                style={{ color: color.bg }}
-                              >
-                                {lvl.level}
-                              </span>
-                            </button>
-                          </div>
-
-                          {/* RIGHT SIDE: Smaller, Compact Lesson Name + 10-Stage Interactive Selector */}
-                          <div className="my-2 rounded-2xl border lm-card px-3.5 py-2.5 sm:px-4 sm:py-3 flex flex-col gap-2 transition hover:border-white/20">
-                            <div className="flex items-start justify-between gap-2">
-                              <div className="min-w-0">
-                                <div className="flex items-center gap-1.5 flex-wrap">
-                                  <span
-                                    className="h-2 w-2 rounded-full shrink-0"
-                                    style={{ backgroundColor: color.bg, boxShadow: `0 0 8px ${color.bg}` }}
-                                  />
-                                  <span className="font-mono-tech text-[10px] font-bold uppercase tracking-wider lm-muted">
-                                    Lv {lvl.level} · {doneStages}/{STAGES_PER_LEVEL} stages
-                                  </span>
-                                  {isCurrentNext && !done && (
-                                    <span className="rounded-full bg-emerald-500/20 px-1.5 py-0.5 text-[9px] font-extrabold uppercase text-emerald-400">
-                                      Next
-                                    </span>
-                                  )}
-                                </div>
-                                <h2 className="mt-0.5 font-sans text-sm sm:text-[15px] font-bold leading-snug truncate">
-                                  {lvl.title}
-                                </h2>
-                              </div>
-
-                              <div className="flex items-center gap-1.5 shrink-0">
-                                {done && (
-                                  <div className="hidden sm:flex items-center gap-0.5">
-                                    {[1, 2, 3].map((s) => (
-                                      <Star
-                                        key={s}
-                                        className={`h-3 w-3 ${s <= stars ? 'fill-[#ffc800] text-[#ffc800]' : 'opacity-25'}`}
-                                      />
-                                    ))}
-                                  </div>
-                                )}
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setStageRoadLevel(lvl);
-                                    window.scrollTo({ top: 0, behavior: 'smooth' });
-                                  }}
-                                  title="Open 10-stage winding roadmap"
-                                  className="inline-flex items-center gap-1 rounded-full border lm-pill px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider hover:border-white/25"
-                                >
-                                  <span
-                                    className="h-1.5 w-1.5 rounded-full"
-                                    style={{ backgroundColor: color.bg }}
-                                  />
-                                  <span>Road</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => {
-                                    setGuidebookTab('items');
-                                    setGuidebookLevel(lvl);
-                                  }}
-                                  title="Open level guide & all language notes"
-                                  className="inline-flex items-center gap-1 rounded-full border lm-pill px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider hover:border-white/25"
-                                >
-                                  <BookOpen className="h-3 w-3" style={{ color: color.bg }} />
-                                  <span className="hidden sm:inline">Notes</span>
-                                </button>
-                              </div>
-                            </div>
-
-                            {/* 10-Stage Mini-Road Track with Connected Dashed Line */}
-                            <div className="relative flex items-center justify-between gap-1 overflow-x-auto py-0.5" aria-label={`10-stage mini road for level ${lvl.level}`}>
-                              <div
-                                aria-hidden="true"
-                                className="pointer-events-none absolute inset-x-2 top-1/2 -translate-y-1/2 h-[2px] border-t border-dashed"
-                                style={{ borderColor: `${color.bg}66` }}
-                              />
-                              {Array.from({ length: STAGES_PER_LEVEL }).map((_, sIdx) => {
-                                const stageNum = sIdx + 1;
-                                const isDoneStage = stageNum <= doneStages;
-                                const isActiveStage = stageNum === Math.min(STAGES_PER_LEVEL, doneStages + 1) && !done;
-                                return (
-                                  <button
-                                    key={stageNum}
-                                    type="button"
-                                    title={`Play Level ${lvl.level}, Stage ${stageNum} / ${STAGES_PER_LEVEL}`}
-                                    onClick={() => startLevel(lvl, stageNum)}
-                                    className={`relative z-10 h-5 min-w-5 shrink-0 rounded-full text-[9px] font-extrabold transition flex items-center justify-center border ${
-                                      isDoneStage
-                                        ? 'bg-emerald-500 border-emerald-300 text-slate-950'
-                                        : isActiveStage
-                                        ? 'border-transparent text-white scale-110 shadow-sm'
-                                        : 'lm-dot hover:text-white hover:border-white/25'
-                                    }`}
-                                    style={isActiveStage ? { backgroundColor: color.bg } : undefined}
-                                  >
-                                    {stageNum}
-                                  </button>
-                                );
-                              })}
-                            </div>
-                          </div>
-                        </div>
-                      </React.Fragment>
-                    );
-                  })}
-                </div>
-
-                {/* Infinite Bottom Road Controls */}
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-3xl border lm-card p-4">
-                  <button
-                    type="button"
-                    disabled={levelPage === 0}
-                    onClick={() => {
-                      setLevelPage((p) => Math.max(0, p - 1));
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="inline-flex items-center gap-1 rounded-full border lm-pill px-4 py-2 text-xs font-bold disabled:opacity-35"
-                  >
-                    <ChevronLeft className="h-4 w-4" /> Prev 20
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => jumpToLevel(SENTENCE_START_LEVEL)}
-                    className="rounded-full border lm-pill px-4 py-2 text-xs font-bold text-sky-400"
-                  >
-                    Lv {SENTENCE_START_LEVEL} Sentences
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLevelPage((p) => p + 1);
-                      window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }}
-                    className="inline-flex items-center gap-1 rounded-full border border-emerald-400/40 bg-emerald-500/20 px-4 py-2 text-xs font-bold text-emerald-300 hover:bg-emerald-500/30"
-                  >
-                    Continue Road (Lv {pageEnd + 1}–{pageEnd + 20}) <ChevronRight className="h-4 w-4" />
-                  </button>
-                </div>
-
-                {/* UP NEXT preview card */}
-                <div className="rounded-2xl border-2 lm-card p-6 text-center space-y-3 shadow-sm">
-                  <span className="inline-block rounded-lg lm-card-alt border px-2.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wider lm-muted">
-                    Up Next
-                  </span>
-                  <h3 className="font-display text-xl font-extrabold">
-                    Section 2 · Fluent Conversations
-                  </h3>
-                  <p className="text-xs lm-muted max-w-md mx-auto">
-                    Master everyday phrases, grammar patterns, and rapid voice drills across all {activeLanguages.length} of your active Indian languages.
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setSection('matrix')}
-                    className="rounded-xl border-2 border-b-4 lm-card-alt px-6 py-2.5 text-xs font-extrabold uppercase tracking-wider text-[#0284c7] dark:text-[#49c0f8]"
-                  >
-                    Explore All Words in Matrix
-                  </button>
-                </div>
-              </div>
+              <LevelOrbitRoad
+                visibleLevels={visibleLevels}
+                pageStart={pageStart}
+                pageEnd={pageEnd}
+                levelPage={levelPage}
+                unlockedLevel={unlockedLevel}
+                completedLevels={completedLevels}
+                levelStars={levelStars}
+                stageProgress={stageProgress}
+                activeLanguagesCount={activeLanguages.length}
+                jumpInput={jumpInput}
+                setJumpInput={setJumpInput}
+                setLevelPage={setLevelPage}
+                onJumpToLevel={jumpToLevel}
+                onOpenStageRoad={(lvl) => {
+                  setStageRoadLevel(lvl);
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+                onOpenNotes={(lvl) => {
+                  setGuidebookTab('items');
+                  setGuidebookLevel(lvl);
+                }}
+                onStartLevel={startLevel}
+                onExploreMatrix={() => setSection('matrix')}
+              />
             )}
 
             {/* ---------- 2. LETTERS: INDIAN SCRIPTS CHART (Video f_04!) ---------- */}
