@@ -584,7 +584,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       {/* Preserved Top Navigation Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-editorial)] bg-[var(--bg-base)]/72 backdrop-blur-md pt-safe">
         <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
-          <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px]">
+          <Link to="/" state={{ showLanding: true }} className="inline-flex items-center gap-2.5 min-h-[44px]">
             <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-md" />
             <span className="font-display text-xs sm:text-sm font-semibold tracking-[0.14em] text-[var(--fg-primary)]">
               ZEN<span className="text-[#1F3D2B] dark:text-[#E8DCC4]">VORA</span>
@@ -594,6 +594,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
           <nav aria-label="Authentication navigation" className="hidden md:flex items-center gap-1.5">
             <Link
               to="/"
+              state={{ showLanding: true }}
               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-[var(--fg-secondary)] transition hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--fg-primary)]"
             >
               <Home className="h-3.5 w-3.5" /> Home

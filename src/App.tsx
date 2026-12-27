@@ -112,17 +112,19 @@ function shouldShowBrandIntroOnBoot(): boolean {
 }
 
 const RootLandingOrLanguage: React.FC<{ introReady: boolean }> = ({ introReady }) => {
+  const location = useLocation();
   const user = useAppStore((s) => s.user);
   const authInitialized = useAppStore((s) => s.authInitialized);
 
   const isAuthenticated = Boolean(user && user.id !== 'guest-local');
+  const explicitLanding = Boolean((location.state as { showLanding?: boolean } | null)?.showLanding);
 
-  // Keep Landing Page hidden while intro animation plays or when logged in
+  // Keep Landing Page hidden while intro animation plays or on initial authenticated launch
   if (!authInitialized || !introReady) {
     return <div className="min-h-dvh bg-[var(--bg-base)]" />;
   }
 
-  if (isAuthenticated) {
+  if (isAuthenticated && !explicitLanding) {
     return <Navigate to="/language" replace />;
   }
 
