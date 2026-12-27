@@ -167,10 +167,10 @@ interface JellyfishPetProps {
 }
 
 const SIZE_MAP = {
-  xs: 54,
-  sm: 72,
-  md: 112,
-  lg: 148,
+  xs: 46,
+  sm: 68,
+  md: 92,
+  lg: 132,
 };
 
 export const PET_DEFAULT_CAPTION: Record<PetMood, string> = {
@@ -197,33 +197,56 @@ function getMotionAnimation(style: PetMotionStyle, bouncing: boolean, mood: PetM
       transition: { duration: 0.48, ease: [0.22, 1, 0.36, 1] as const },
     };
   }
-  const speedBoost = mood === 'ecstatic' || mood === 'excited' || mood === 'energetic' ? 0.72 : 1;
+  const speedBoost = mood === 'ecstatic' || mood === 'excited' || mood === 'energetic' ? 0.78 : 1;
   switch (style) {
     case 'hop':
       return {
-        animate: { y: [0, -9, 0], scaleY: [1, 1.05, 0.95, 1] },
-        transition: { duration: 1.9 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
+        animate: {
+          x: [-8, 0, 8, 0, -8],
+          y: [4, -8, 4, -6, 4],
+          rotate: [-8, 0, 8, 0, -8],
+          scaleY: [0.95, 1.07, 0.95, 1.05, 0.95],
+        },
+        transition: { duration: 2.8 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
       };
     case 'sway':
       return {
-        animate: { rotate: [-7, 7, -7], y: [0, -4, 0] },
-        transition: { duration: 2.6 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
+        animate: {
+          x: [-9, 0, 9, 0, -9],
+          y: [-4, 5, -4, -6, -4],
+          rotate: [-11, 0, 11, 0, -11],
+        },
+        transition: { duration: 3.3 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
       };
     case 'pulse':
       return {
-        animate: { scale: [1, 1.07, 0.97, 1], y: [0, -5, 0] },
-        transition: { duration: 2.2 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
+        animate: {
+          x: [0, 8, 0, -8, 0],
+          y: [-7, 0, 7, 0, -7],
+          scale: [0.95, 1.08, 0.96, 1.08, 0.95],
+        },
+        transition: { duration: 3.4 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
       };
     case 'glide':
       return {
-        animate: { x: [-4, 4, -4], y: [0, -6, 0] },
-        transition: { duration: 2.5 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
+        animate: {
+          x: [-8, 0, 8, 0, -8],
+          y: [-6, 5, -6, 5, -6],
+          rotate: [-7, 3, 7, -3, -7],
+        },
+        transition: { duration: 3.2 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
       };
     case 'float':
     default:
       return {
-        animate: { y: [0, -6, 0], scaleX: [1, 1.04, 0.96, 1], scaleY: [1, 0.96, 1.04, 1] },
-        transition: { duration: 2.6 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
+        animate: {
+          x: [0, 8, 5, -8, -5, 0],
+          y: [0, -6, 6, 5, -6, 0],
+          rotate: [-5, 7, 4, -7, -3, 0],
+          scaleX: [1, 1.05, 0.96, 1.04, 1],
+          scaleY: [1, 0.95, 1.05, 0.96, 1],
+        },
+        transition: { duration: 4.0 * speedBoost, repeat: Infinity, ease: 'easeInOut' as const },
       };
   }
 }
@@ -322,6 +345,25 @@ export const JellyfishPet: React.FC<JellyfishPetProps> = ({
       </defs>
 
       <circle cx="80" cy="70" r="66" fill={`url(#${auraId})`} />
+      {/* Tiny aquatic bubbles rising inside the ring */}
+      {!prefersReduced && (
+        <>
+          <circle
+            cx="30"
+            cy="108"
+            r="3.2"
+            fill={palette.bellTop}
+            className="zv-bubble-rise"
+          />
+          <circle
+            cx="130"
+            cy="102"
+            r="2.6"
+            fill="#E8DCC4"
+            className="zv-bubble-rise-delay"
+          />
+        </>
+      )}
       <motion.polygon
         points="46,96 114,96 140,162 20,162"
         fill={`url(#${beamId})`}
@@ -330,82 +372,38 @@ export const JellyfishPet: React.FC<JellyfishPetProps> = ({
       />
 
       <g transform={`rotate(${tiltDeg} 80 76)`}>
-        {/* 4 Fluid Swaying Tentacles */}
-        <motion.path
+        {/* 4 Fluid Swaying Tentacles using GPU CSS keyframes */}
+        <path
           d="M 56 96 Q 42 122 50 144"
           fill="none"
           stroke={`url(#${tentacleId})`}
           strokeWidth="7.5"
           strokeLinecap="round"
-          animate={
-            prefersReduced
-              ? undefined
-              : {
-                  d: [
-                    'M 56 96 Q 40 120 48 143',
-                    'M 56 96 Q 64 122 52 146',
-                    'M 56 96 Q 40 120 48 143',
-                  ],
-                }
-          }
-          transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+          className="zv-tentacle-l"
         />
-        <motion.path
+        <path
           d="M 72 98 Q 88 126 70 156"
           fill="none"
           stroke={`url(#${tentacleId})`}
           strokeWidth="8.5"
           strokeLinecap="round"
-          animate={
-            prefersReduced
-              ? undefined
-              : {
-                  d: [
-                    'M 72 98 Q 92 126 68 156',
-                    'M 72 98 Q 58 128 84 154',
-                    'M 72 98 Q 92 126 68 156',
-                  ],
-                }
-          }
-          transition={{ duration: 2.7, repeat: Infinity, ease: 'easeInOut', delay: 0.25 }}
+          className="zv-tentacle-ml"
         />
-        <motion.path
+        <path
           d="M 89 98 Q 71 128 92 156"
           fill="none"
           stroke={`url(#${tentacleId})`}
           strokeWidth="8.5"
           strokeLinecap="round"
-          animate={
-            prefersReduced
-              ? undefined
-              : {
-                  d: [
-                    'M 89 98 Q 69 128 92 156',
-                    'M 89 98 Q 104 124 76 154',
-                    'M 89 98 Q 69 128 92 156',
-                  ],
-                }
-          }
-          transition={{ duration: 2.7, repeat: Infinity, ease: 'easeInOut', delay: 0.1 }}
+          className="zv-tentacle-mr"
         />
-        <motion.path
+        <path
           d="M 105 95 Q 119 118 112 138"
           fill="none"
           stroke={`url(#${tentacleId})`}
           strokeWidth="7"
           strokeLinecap="round"
-          animate={
-            prefersReduced
-              ? undefined
-              : {
-                  d: [
-                    'M 105 95 Q 120 116 112 138',
-                    'M 105 95 Q 98 118 108 140',
-                    'M 105 95 Q 120 116 112 138',
-                  ],
-                }
-          }
-          transition={{ duration: 2.3, repeat: Infinity, ease: 'easeInOut', delay: 0.35 }}
+          className="zv-tentacle-r"
         />
 
         {/* Bell Underside Rim & Body */}
@@ -546,22 +544,22 @@ export const JellyfishPet: React.FC<JellyfishPetProps> = ({
       )}
 
       {asDiv ? (
-        <motion.div
-          animate={prefersReduced ? undefined : motionSpec.animate}
-          transition={motionSpec.transition}
-          className="relative grid place-items-center pointer-events-none"
+        <div
+          className={`relative grid place-items-center pointer-events-none zv-pet-orbit-${motionStyle}`}
           style={{ width: px, height: px }}
         >
           {svgContent}
-        </motion.div>
+        </div>
       ) : (
         <motion.button
           type="button"
           onClick={handleClick}
           aria-label={`Glowing Jellyfish pet (${mood}): ${displayCaption}`}
-          animate={prefersReduced ? undefined : motionSpec.animate}
+          animate={bouncing && !prefersReduced ? motionSpec.animate : undefined}
           transition={motionSpec.transition}
-          className="relative grid place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] cursor-pointer touch-manipulation"
+          className={`relative grid place-items-center rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6] cursor-pointer touch-manipulation ${
+            bouncing ? '' : `zv-pet-orbit-${motionStyle}`
+          }`}
           style={{ width: px, height: px, WebkitTapHighlightColor: 'transparent' }}
         >
           {svgContent}

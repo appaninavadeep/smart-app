@@ -231,13 +231,18 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
       {/* Hero Medallion: Active Unit's Themed Pet INSIDE Colored Circle */}
       <div className="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 px-1 py-2 bg-transparent">
         <div
-          className="shrink-0 grid h-[126px] w-[126px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 shadow-lg"
+          className="relative overflow-hidden shrink-0 grid h-[132px] w-[132px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 shadow-lg"
           style={{
             background: `radial-gradient(circle at 35% 30%, ${activeUnit.petPalette.bellTop}, ${activeUnit.petPalette.bellBottom} 70%, ${activeUnit.petPalette.skirt})`,
             borderColor: activeUnit.petPalette.accent,
             boxShadow: `0 12px 26px ${activeUnit.petPalette.auraInner}`,
           }}
         >
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-2.5 rounded-full border border-dashed border-white/25 animate-spin"
+            style={{ animationDuration: '18s' }}
+          />
           <JellyfishPet
             mood={activeUnit.petExpression}
             palette={activeUnit.petPalette}
@@ -407,8 +412,13 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                             borderColor: isActive ? '#8B5CF6' : pet.accent,
                             boxShadow: `0 6px 0 ${pet.skirt}, 0 8px 18px ${pet.auraOuter}`,
                           }}
-                          className="relative z-10 grid h-[82px] w-[82px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                          className="relative z-10 grid h-[84px] w-[84px] place-items-center pb-1.5 rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                         >
+                          <span
+                            aria-hidden="true"
+                            className="pointer-events-none absolute inset-1.5 rounded-full border border-dashed border-white/25 animate-spin"
+                            style={{ animationDuration: '14s' }}
+                          />
                           <JellyfishPet
                             asDiv
                             size="xs"
@@ -418,10 +428,10 @@ export const UnitsPathView: React.FC<UnitsPathViewProps> = ({
                             caption=""
                           />
                           {isDone && (
-                            <Crown className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-[#0C0C0C] p-0.5 text-[#C49B57] border border-[#C49B57]/70" />
+                            <Crown className="absolute -right-1 -top-1 z-20 h-5 w-5 rounded-full bg-[#0C0C0C] p-0.5 text-[#C49B57] border border-[#C49B57]/70" />
                           )}
                           <span
-                            className="absolute -bottom-2 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[10px] font-extrabold text-[#F4EFE6]"
+                            className="absolute -bottom-2 z-20 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[10px] font-extrabold text-[#F4EFE6]"
                             style={{ borderColor: isActive ? '#8B5CF6' : pet.accent }}
                           >
                             Unit {unit.unit}
@@ -691,8 +701,13 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
                         ? '0 6px 0 #4C1D95, 0 8px 18px rgba(139,92,246,0.28)'
                         : `0 6px 0 ${pet.skirt}, 0 8px 18px ${pet.auraOuter}`,
                     }}
-                    className="relative z-10 grid h-[80px] w-[80px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                    className="relative z-10 grid h-[82px] w-[82px] place-items-center pb-1.5 rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                   >
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-1.5 rounded-full border border-dashed border-white/25 animate-spin"
+                      style={{ animationDuration: '14s' }}
+                    />
                     <StageBotPet
                       asDiv
                       size="xs"
@@ -701,10 +716,10 @@ export const UnitStagesView: React.FC<UnitStagesViewProps> = ({
                       motionStyle={unit.petMotion}
                     />
                     {stage.isQuizStage && (
-                      <Trophy className="absolute -right-1 -top-1 h-5 w-5 rounded-full bg-[#0C0C0C] p-0.5 text-[#C49B57] border border-[#8B5CF6]/70" />
+                      <Trophy className="absolute -right-1 -top-1 z-20 h-5 w-5 rounded-full bg-[#0C0C0C] p-0.5 text-[#C49B57] border border-[#8B5CF6]/70" />
                     )}
                     <span
-                      className="absolute -bottom-2 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-[#F4EFE6]"
+                      className="absolute -bottom-2 z-20 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-[#F4EFE6]"
                       style={{ borderColor: stage.isQuizStage ? '#8B5CF6' : pet.accent }}
                     >
                       Stage {stage.stageNumber}
@@ -880,8 +895,13 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                             ? `0 6px 0 ${pet.skirt}, 0 8px 18px ${pet.auraOuter}`
                             : `0 6px 0 ${pet.skirt}`,
                       }}
-                      className="relative z-10 grid h-[74px] w-[74px] place-items-center rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
+                      className="relative z-10 grid h-[76px] w-[76px] place-items-center pb-1.5 rounded-full border-2 ring-2 ring-inset ring-white/45 text-[#F4EFE6] transition active:translate-y-1 hover:scale-105 touch-manipulation"
                     >
+                      <span
+                        aria-hidden="true"
+                        className="pointer-events-none absolute inset-1.5 rounded-full border border-dashed border-white/25 animate-spin"
+                        style={{ animationDuration: '14s' }}
+                      />
                       <LevelOrbBotPet
                         asDiv
                         size="xs"
@@ -890,7 +910,7 @@ export const StageLessonsView: React.FC<StageLessonsViewProps> = ({
                         motionStyle={unit.petMotion}
                       />
                       <span
-                        className="absolute -bottom-2 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-[#F4EFE6]"
+                        className="absolute -bottom-2 z-20 rounded-full bg-[#0C0C0C]/95 border px-2 py-0.5 font-mono-tech text-[9px] font-extrabold text-[#F4EFE6]"
                         style={{ borderColor: isSelected ? '#8B5CF6' : pet.accent }}
                       >
                         {lessonNum}

@@ -18,10 +18,10 @@ interface BotPetProps {
 }
 
 const SIZE_MAP = {
-  xs: 54,
-  sm: 72,
-  md: 112,
-  lg: 148,
+  xs: 46,
+  sm: 68,
+  md: 92,
+  lg: 132,
 };
 
 function getBotMotion(style: PetMotionStyle, bouncing: boolean, variant: 'stage' | 'level') {
@@ -32,29 +32,46 @@ function getBotMotion(style: PetMotionStyle, bouncing: boolean, variant: 'stage'
     };
   }
   if (variant === 'stage') {
-    // Spectral Ghost float
+    // Spectral Ghost orbiting figure-8 motion inside its ring
     switch (style) {
       case 'hop':
         return {
-          animate: { y: [0, -8, 0], rotate: [-3, 3, -3] },
-          transition: { duration: 2.0, repeat: Infinity, ease: 'easeInOut' as const },
+          animate: {
+            x: [-8, 0, 8, 0, -8],
+            y: [3, -8, 3, -6, 3],
+            rotate: [-8, 4, 8, -4, -8],
+          },
+          transition: { duration: 2.8, repeat: Infinity, ease: 'easeInOut' as const },
         };
       case 'sway':
         return {
-          animate: { x: [-2.5, 2.5, -2.5], y: [0, -5, 0], rotate: [-4, 4, -4] },
-          transition: { duration: 2.6, repeat: Infinity, ease: 'easeInOut' as const },
+          animate: {
+            x: [-9, 0, 9, 0, -9],
+            y: [-5, 5, -5, 4, -5],
+            rotate: [-10, 0, 10, 0, -10],
+          },
+          transition: { duration: 3.1, repeat: Infinity, ease: 'easeInOut' as const },
         };
       default:
         return {
-          animate: { y: [0, -6, 0], scale: [1, 1.03, 1] },
-          transition: { duration: 2.4, repeat: Infinity, ease: 'easeInOut' as const },
+          animate: {
+            x: [0, 8, 4, -8, -4, 0],
+            y: [-6, 0, 6, 3, -6, -6],
+            rotate: [-5, 7, 3, -7, -3, -5],
+            scale: [0.97, 1.05, 0.98, 1.04, 0.97],
+          },
+          transition: { duration: 3.6, repeat: Infinity, ease: 'easeInOut' as const },
         };
     }
   }
-  // Agile Mouse scurry/bob
+  // Agile Mouse scurrying arc inside its Level ring
   return {
-    animate: { y: [0, -4, 0, -2, 0], rotate: [-2.5, 2.5, -2.5] },
-    transition: { duration: 1.9, repeat: Infinity, ease: 'easeInOut' as const },
+    animate: {
+      x: [-7, 4, 7, -3, -7],
+      y: [4, -6, 3, -5, 4],
+      rotate: [-7, 6, -5, 7, -7],
+    },
+    transition: { duration: 2.6, repeat: Infinity, ease: 'easeInOut' as const },
   };
 }
 
@@ -81,9 +98,9 @@ export const StageBotPet: React.FC<BotPetProps> = ({
 
   const body = (
     <motion.div
-      animate={prefersReduced ? undefined : anim.animate}
-      transition={prefersReduced ? undefined : anim.transition}
-      className="relative flex items-center justify-center"
+      animate={bouncing && !prefersReduced ? anim.animate : undefined}
+      transition={anim.transition}
+      className={`relative flex items-center justify-center ${bouncing ? '' : 'zv-pet-orbit-ghost'}`}
     >
       <svg
         viewBox="0 0 120 126"
@@ -109,7 +126,7 @@ export const StageBotPet: React.FC<BotPetProps> = ({
         <ellipse cx="60" cy="116" rx="26" ry="5" fill="rgba(0,0,0,0.32)" />
 
         {/* Floating Halo Ring above Ghost (Electric Purple & Sand accent) */}
-        <motion.ellipse
+        <ellipse
           cx="60"
           cy="14"
           rx="16"
@@ -117,28 +134,23 @@ export const StageBotPet: React.FC<BotPetProps> = ({
           fill="none"
           stroke="#8B5CF6"
           strokeWidth="2.4"
-          animate={prefersReduced ? undefined : { y: [0, -2.5, 0], opacity: [0.75, 1, 0.75] }}
-          transition={{ duration: 1.8, repeat: Infinity }}
+          className="zv-ghost-halo"
         />
 
         {/* Cute Floating Ghost Left & Right Arms */}
-        <motion.path
+        <path
           d="M28 60 Q14 55 18 68 Q22 76 31 71"
           fill={`url(#sg-body-${uid})`}
           stroke="rgba(255,255,255,0.7)"
           strokeWidth="1.4"
-          animate={prefersReduced ? undefined : { rotate: [-6, 8, -6] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ originX: '29px', originY: '65px' }}
+          className="zv-ghost-arm-l"
         />
-        <motion.path
+        <path
           d="M92 60 Q106 55 102 68 Q98 76 89 71"
           fill={`url(#sg-body-${uid})`}
           stroke="rgba(255,255,255,0.7)"
           strokeWidth="1.4"
-          animate={prefersReduced ? undefined : { rotate: [6, -8, 6] }}
-          transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ originX: '91px', originY: '65px' }}
+          className="zv-ghost-arm-r"
         />
 
         {/* Main 3D Ghost Silhouette with Wavy Scalloped Cloak Hem */}
@@ -230,9 +242,9 @@ export const LevelOrbBotPet: React.FC<BotPetProps> = ({
 
   const body = (
     <motion.div
-      animate={prefersReduced ? undefined : anim.animate}
-      transition={prefersReduced ? undefined : anim.transition}
-      className="relative flex items-center justify-center"
+      animate={bouncing && !prefersReduced ? anim.animate : undefined}
+      transition={anim.transition}
+      className={`relative flex items-center justify-center ${bouncing ? '' : 'zv-pet-orbit-mouse'}`}
     >
       <svg
         viewBox="0 0 120 120"
@@ -259,34 +271,24 @@ export const LevelOrbBotPet: React.FC<BotPetProps> = ({
         <ellipse cx="60" cy="111" rx="26" ry="4.5" fill="rgba(0,0,0,0.34)" />
 
         {/* Curled Kinetic Mouse Tail */}
-        <motion.path
+        <path
           d="M 86 92 C 106 94, 112 72, 100 66 C 92 62, 91 74, 98 76"
           fill="none"
           stroke={palette.bellMid}
           strokeWidth="4.2"
           strokeLinecap="round"
-          animate={prefersReduced ? undefined : { rotate: [-6, 8, -6] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ originX: '86px', originY: '92px' }}
+          className="zv-mouse-tail"
         />
 
         {/* Big Sculpted Round 3D Mouse Ears */}
-        <motion.g
-          animate={prefersReduced ? undefined : { rotate: [-4, 3, -4] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ originX: '34px', originY: '36px' }}
-        >
+        <g className="zv-mouse-ear-l">
           <circle cx="30" cy="29" r="18" fill={`url(#lm-head-${uid})`} stroke="rgba(255,255,255,0.75)" strokeWidth="1.6" />
           <circle cx="31" cy="30" r="11" fill={`url(#lm-ear-${uid})`} />
-        </motion.g>
-        <motion.g
-          animate={prefersReduced ? undefined : { rotate: [4, -3, 4] }}
-          transition={{ duration: 2.2, repeat: Infinity, ease: 'easeInOut' }}
-          style={{ originX: '86px', originY: '36px' }}
-        >
+        </g>
+        <g className="zv-mouse-ear-r">
           <circle cx="90" cy="29" r="18" fill={`url(#lm-head-${uid})`} stroke="rgba(255,255,255,0.75)" strokeWidth="1.6" />
           <circle cx="89" cy="30" r="11" fill={`url(#lm-ear-${uid})`} />
-        </motion.g>
+        </g>
 
         {/* Rounded 3D Mouse Body + Chubby Head */}
         <ellipse

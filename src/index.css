@@ -887,3 +887,165 @@ dialog::backdrop {
     opacity: 0;
   }
 }
+
+/* ZENVORA Language Matrix — GPU In-Ring Orbital Pet Animations */
+@media (prefers-reduced-motion: no-preference) {
+  .zv-pet-orbit-float {
+    animation: zv-orbit-float 4.2s ease-in-out infinite;
+    will-change: transform;
+  }
+  .zv-pet-orbit-hop {
+    animation: zv-orbit-hop 2.8s cubic-bezier(0.37, 0, 0.63, 1) infinite;
+    will-change: transform;
+  }
+  .zv-pet-orbit-sway {
+    animation: zv-orbit-sway 3.4s ease-in-out infinite;
+    will-change: transform;
+  }
+  .zv-pet-orbit-pulse {
+    animation: zv-orbit-pulse 3.6s ease-in-out infinite;
+    will-change: transform;
+  }
+  .zv-pet-orbit-glide {
+    animation: zv-orbit-glide 3.4s ease-in-out infinite;
+    will-change: transform;
+  }
+  .zv-pet-orbit-ghost {
+    animation: zv-orbit-ghost 3.2s ease-in-out infinite;
+    will-change: transform;
+  }
+  .zv-pet-orbit-mouse {
+    animation: zv-orbit-mouse 2.5s ease-in-out infinite;
+    will-change: transform;
+  }
+  .zv-tentacle-l {
+    transform-origin: 56px 96px;
+    animation: zv-sway-pos 1.9s ease-in-out infinite;
+  }
+  .zv-tentacle-ml {
+    transform-origin: 72px 98px;
+    animation: zv-sway-neg 2.1s ease-in-out infinite;
+  }
+  .zv-tentacle-mr {
+    transform-origin: 89px 98px;
+    animation: zv-sway-pos 2.2s ease-in-out infinite;
+  }
+  .zv-tentacle-r {
+    transform-origin: 105px 95px;
+    animation: zv-sway-neg 1.85s ease-in-out infinite;
+  }
+  .zv-ghost-halo {
+    animation: zv-bob-y 1.8s ease-in-out infinite;
+  }
+  .zv-ghost-arm-l {
+    transform-origin: 29px 65px;
+    animation: zv-sway-pos 1.5s ease-in-out infinite;
+  }
+  .zv-ghost-arm-r {
+    transform-origin: 91px 65px;
+    animation: zv-sway-neg 1.5s ease-in-out infinite;
+  }
+  .zv-mouse-tail {
+    transform-origin: 86px 92px;
+    animation: zv-tail-wag 1.1s ease-in-out infinite;
+  }
+  .zv-mouse-ear-l {
+    transform-origin: 34px 36px;
+    animation: zv-ear-wig-l 2.2s ease-in-out infinite;
+  }
+  .zv-mouse-ear-r {
+    transform-origin: 86px 36px;
+    animation: zv-ear-wig-r 2.2s ease-in-out infinite;
+  }
+  .zv-bubble-rise {
+    animation: zv-bubble-up 2.5s ease-out infinite;
+  }
+  .zv-bubble-rise-delay {
+    animation: zv-bubble-up 2.8s ease-out 1.1s infinite;
+  }
+}
+
+@keyframes zv-orbit-float {
+  0%, 100% { transform: translate3d(0px, -2px, 0) rotate(-4deg) scale(1); }
+  25% { transform: translate3d(9px, -7px, 0) rotate(7deg) scale(1.04, 0.96); }
+  50% { transform: translate3d(4px, 6px, 0) rotate(4deg) scale(0.97, 1.04); }
+  75% { transform: translate3d(-9px, 3px, 0) rotate(-8deg) scale(1.03, 0.97); }
+}
+
+@keyframes zv-orbit-hop {
+  0%, 100% { transform: translate3d(-8px, 4px, 0) rotate(-8deg) scaleY(0.95); }
+  25% { transform: translate3d(0px, -9px, 0) rotate(0deg) scaleY(1.07); }
+  50% { transform: translate3d(8px, 4px, 0) rotate(8deg) scaleY(0.95); }
+  75% { transform: translate3d(0px, -7px, 0) rotate(-2deg) scaleY(1.05); }
+}
+
+@keyframes zv-orbit-sway {
+  0%, 100% { transform: translate3d(-10px, -3px, 0) rotate(-11deg); }
+  25% { transform: translate3d(0px, 6px, 0) rotate(0deg); }
+  50% { transform: translate3d(10px, -3px, 0) rotate(11deg); }
+  75% { transform: translate3d(0px, -7px, 0) rotate(-2deg); }
+}
+
+@keyframes zv-orbit-pulse {
+  0%, 100% { transform: translate3d(0px, -8px, 0) scale(0.96); }
+  25% { transform: translate3d(8px, 0px, 0) scale(1.07); }
+  50% { transform: translate3d(0px, 7px, 0) scale(0.97); }
+  75% { transform: translate3d(-8px, 0px, 0) scale(1.07); }
+}
+
+@keyframes zv-orbit-glide {
+  0%, 100% { transform: translate3d(-9px, -6px, 0) rotate(-7deg); }
+  25% { transform: translate3d(0px, 5px, 0) rotate(3deg); }
+  50% { transform: translate3d(9px, -6px, 0) rotate(7deg); }
+  75% { transform: translate3d(0px, 5px, 0) rotate(-3deg); }
+}
+
+@keyframes zv-orbit-ghost {
+  0%, 100% { transform: translate3d(-8px, -6px, 0) rotate(-7deg) scale(0.98); }
+  25% { transform: translate3d(8px, -2px, 0) rotate(6deg) scale(1.04); }
+  50% { transform: translate3d(4px, 6px, 0) rotate(4deg) scale(0.99); }
+  75% { transform: translate3d(-7px, 3px, 0) rotate(-6deg) scale(1.03); }
+}
+
+@keyframes zv-orbit-mouse {
+  0%, 100% { transform: translate3d(-8px, 4px, 0) rotate(-6deg); }
+  25% { transform: translate3d(2px, -7px, 0) rotate(6deg); }
+  50% { transform: translate3d(8px, 3px, 0) rotate(-4deg); }
+  75% { transform: translate3d(-3px, -5px, 0) rotate(5deg); }
+}
+
+@keyframes zv-sway-pos {
+  0%, 100% { transform: rotate(-10deg); }
+  50% { transform: rotate(11deg); }
+}
+
+@keyframes zv-sway-neg {
+  0%, 100% { transform: rotate(11deg); }
+  50% { transform: rotate(-10deg); }
+}
+
+@keyframes zv-bob-y {
+  0%, 100% { transform: translateY(0px); opacity: 0.78; }
+  50% { transform: translateY(-3px); opacity: 1; }
+}
+
+@keyframes zv-tail-wag {
+  0%, 100% { transform: rotate(-14deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes zv-ear-wig-l {
+  0%, 100% { transform: rotate(-5deg); }
+  50% { transform: rotate(4deg); }
+}
+
+@keyframes zv-ear-wig-r {
+  0%, 100% { transform: rotate(5deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+@keyframes zv-bubble-up {
+  0% { transform: translateY(0px); opacity: 0; }
+  25% { opacity: 0.85; }
+  100% { transform: translateY(-42px); opacity: 0; }
+}
