@@ -536,6 +536,42 @@ interface WorkspaceState {
   logFocusSession: (label: string, durationMin: number) => void;
   addRecentSearch: (q: string) => void;
   logActivity: (workspaceId: string, action: string, actor?: string) => void;
+
+  // Cloud Sync Hydration / Reset
+  hydrateWorkspaceState: (payload: Partial<SerializableWorkspaceState>) => void;
+  resetWorkspaceState: () => void;
+}
+
+export interface SerializableWorkspaceState {
+  workspaces: Workspace[];
+  activeWorkspaceId: string;
+  pages: WorkspacePage[];
+  activePageId: string | null;
+  databases: SmartDatabase[];
+  activeDatabaseId: string | null;
+  records: DbRecord[];
+  tasks: PlannerTask[];
+  customTemplates: WorkspaceTemplate[];
+  focusSessions: FocusSession[];
+  recentSearches: string[];
+  activity: ActivityEntry[];
+}
+
+export function extractSerializableWorkspaceState(s: WorkspaceState): SerializableWorkspaceState {
+  return {
+    workspaces: s.workspaces,
+    activeWorkspaceId: s.activeWorkspaceId,
+    pages: s.pages,
+    activePageId: s.activePageId,
+    databases: s.databases,
+    activeDatabaseId: s.activeDatabaseId,
+    records: s.records,
+    tasks: s.tasks,
+    customTemplates: s.customTemplates,
+    focusSessions: s.focusSessions,
+    recentSearches: s.recentSearches,
+    activity: s.activity,
+  };
 }
 
 export const useWorkspaceStore = create<WorkspaceState>()(
@@ -967,6 +1003,48 @@ export const useWorkspaceStore = create<WorkspaceState>()(
             ...s.activity.slice(0, 59),
           ],
         }));
+      },
+
+      hydrateWorkspaceState: (payload) => {
+        set((s) => ({
+          workspaces: Array.isArray(payload.workspaces) && payload.workspaces.length > 0 ? payload.workspaces : s.workspaces,
+          activeWorkspaceId: typeof payload.activeWorkspaceId === 'string' ? payload.activeWorkspaceId : s.activeWorkspaceId,
+          pages: Array.isArray(payload.pages) ? payload.pages : s.pages,
+          activePageId: payload.activePageId !== undefined ? payload.activePageId : s.activePageId,
+          databases: Array.isArray(payload.databases) ? payload.databases : s.databases,
+          activeDatabaseId: payload.activeDatabaseId !== undefined ? payload.activeDatabaseId : s.activeDatabaseId,
+          records: Array.isArray(payload.records) ? payload.records : s.records,
+          tasks: Array.isArray(payload.tasks) ? payload.tasks : s.tasks,
+          customTemplates: Array.isArray(payload.customTemplates) ? payload.customTemplates : s.customTemplates,
+          focusSessions: Array.isArray(payload.focusSessions) ? payload.focusSessions : s.focusSessions,
+          recentSearches: Array.isArray(payload.recentSearches) ? payload.recentSearches : s.recentSearches,
+          activity: Array.isArray(payload.activity) ? payload.activity : s.activity,
+        }));
+      },
+
+      resetWorkspaceState: () => {
+        set({
+          workspaces: seedWorkspaces,
+          activeWorkspaceId: 'ws-personal',
+          pages: seedPages,
+          activePageId: 'pg-welcome',
+          databases: seedDatabases,
+          activeDatabaseId: 'db-tasks',
+          records: seedRecords,
+          tasks: seedTasks,
+          customTemplates: [],
+          focusSessions: [],
+          recentSearches: [],
+          activity: [
+            {
+              id: 'act-1',
+              workspaceId: 'ws-personal',
+              actor: 'You',
+              action: 'Initialized Smart Workspace with starter pages & database',
+              createdAt: nowIso(),
+            },
+          ],
+        });
       },
     }),
     { name: 'slh-workspace-v1' }

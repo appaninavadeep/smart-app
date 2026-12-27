@@ -80,9 +80,6 @@ import { DaysStreakModal } from '@/components/language/DaysStreakModal';
 import {
   getLocalDayKey,
   getRollingSevenDayStrip,
-  loadDayStreakState,
-  recordLanguagePracticeDay,
-  type DayStreakState,
 } from '@/utils/streak';
 import {
   ScrollFollowerPet,
@@ -123,6 +120,8 @@ export const Language: React.FC = () => {
   const unlockedLevel = useAppStore((s) => s.unlockedLevel);
   const completedLevels = useAppStore((s) => s.completedLevels);
   const levelStars = useAppStore((s) => s.levelStars);
+  const stageRecords = useAppStore((s) => s.stageRecords);
+  const dayStreak = useAppStore((s) => s.dayStreak);
 
   const toggleFavoriteWord = useAppStore((s) => s.toggleFavoriteWord);
   const markWordLearned = useAppStore((s) => s.markWordLearned);
@@ -130,6 +129,8 @@ export const Language: React.FC = () => {
   const submitVocabCorrection = useAppStore((s) => s.submitVocabCorrection);
   const recordLanguageAnswer = useAppStore((s) => s.recordLanguageAnswer);
   const completeLearningLevel = useAppStore((s) => s.completeLearningLevel);
+  const saveStageRecord = useAppStore((s) => s.saveStageRecord);
+  const recordPracticeDay = useAppStore((s) => s.recordPracticeDay);
 
   const activeLangCodes: LanguageCode[] = (
     user?.selected_languages && user.selected_languages.length > 0
@@ -165,18 +166,11 @@ export const Language: React.FC = () => {
     nextUnit: CurriculumUnit;
     overallUnitPct: number;
   } | null>(null);
-  const [dayStreak, setDayStreak] = useState<DayStreakState>(() =>
-    loadDayStreakState(user?.id)
-  );
   const [streakModal, setStreakModal] = useState<{
     previousStreak: number;
     newStreak: number;
   } | null>(null);
   const [guidebookTab, setGuidebookTab] = useState<'items' | 'notes'>('items');
-
-  useEffect(() => {
-    setDayStreak(loadDayStreakState(user?.id));
-  }, [user?.id]);
 
   const weekStrip = useMemo(
     () => getRollingSevenDayStrip(dayStreak.activeDates),
@@ -190,36 +184,6 @@ export const Language: React.FC = () => {
   const [notesScope, setNotesScope] = useState<'catalog' | 'active' | 'all'>('catalog');
   const [notesFilter, setNotesFilter] = useState<'all' | 'words' | 'sentences'>('all');
   const [notesSearch, setNotesSearch] = useState('');
-  const [stageRecords, setStageRecords] = useState<Record<string, StageCompletionRecord>>(() => {
-    try {
-      const raw = localStorage.getItem('slh-unit-stage-records-v2');
-      return raw ? (JSON.parse(raw) as Record<string, StageCompletionRecord>) : {};
-    } catch {
-      return {};
-    }
-  });
-
-  const saveStageRecord = (unitNum: number, stageNum: number, nextRec: StageCompletionRecord) => {
-    const key = `${unitNum}-${stageNum}`;
-    setStageRecords((prev) => {
-      const old = prev[key];
-      const merged: StageCompletionRecord = {
-        completed: true,
-        correct: Math.max(old?.correct ?? 0, nextRec.correct),
-        total: nextRec.total,
-        scorePct: Math.max(old?.scorePct ?? 0, nextRec.scorePct),
-        spokenCount: (old?.spokenCount ?? 0) + nextRec.spokenCount,
-        stars: Math.max(old?.stars ?? 0, nextRec.stars),
-      };
-      const next = { ...prev, [key]: merged };
-      try {
-        localStorage.setItem('slh-unit-stage-records-v2', JSON.stringify(next));
-      } catch {
-        // ignore storage quota errors
-      }
-      return next;
-    });
-  };
 
   // Matrix search across all 520 non-repeating curriculum items
   const [query, setQuery] = useState('');
@@ -761,8 +725,7 @@ export const Language: React.FC = () => {
           stars: earnedStars,
         });
 
-        const streakRes = recordLanguagePracticeDay(user?.id);
-        setDayStreak(streakRes.state);
+        const streakRes = recordPracticeDay();
         if (streakRes.extendedToday) {
           setStreakModal({
             previousStreak: streakRes.previousStreak,

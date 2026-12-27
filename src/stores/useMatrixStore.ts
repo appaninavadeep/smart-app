@@ -27,6 +27,8 @@ interface MatrixStoreState {
     targetLang: MatrixLangCode;
   }) => void;
   removeVocabWord: (id: string) => void;
+  hydrateMatrixState: (payload: { history?: MatrixHistoryItem[]; savedVocab?: MatrixSavedVocab[] }) => void;
+  resetMatrixState: () => void;
 }
 
 const makeId = () => `mx-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
@@ -105,6 +107,14 @@ export const useMatrixStore = create<MatrixStoreState>()(
         set((state) => ({
           savedVocab: state.savedVocab.filter((v) => v.id !== id),
         })),
+
+      hydrateMatrixState: (payload) =>
+        set({
+          history: Array.isArray(payload.history) ? payload.history.slice(0, 100) : [],
+          savedVocab: Array.isArray(payload.savedVocab) ? payload.savedVocab.slice(0, 300) : [],
+        }),
+
+      resetMatrixState: () => set({ history: [], savedVocab: [] }),
     }),
     {
       name: 'slh-matrix-v1',

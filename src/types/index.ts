@@ -293,3 +293,12 @@ export interface NotificationItem {
   created_at: string;
   link?: string;
 }
+
+export interface StageCompletionRecord {
+  completed: boolean;
+  correct: number;
+  total: number;
+  scorePct: number;
+  spokenCount: number;
+  stars: number;
+}

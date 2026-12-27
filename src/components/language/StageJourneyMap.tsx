@@ -44,18 +44,11 @@ import {
   type CurriculumStage,
   type CurriculumUnit,
 } from '@/data/levels';
-import type { LanguageCode, LanguageMeta, VocabEntry } from '@/types';
+import type { LanguageCode, LanguageMeta, StageCompletionRecord, VocabEntry } from '@/types';
 
 const NODE_SHIFT_X = [-12, 18, 26, -4, -30, -34, -12, 16, 22, -6];
 
-export interface StageCompletionRecord {
-  completed: boolean;
-  correct: number;
-  total: number;
-  scorePct: number;
-  spokenCount: number;
-  stars: number;
-}
+export type { StageCompletionRecord };
 
 /** Segmented dashed active ring matching the Pet's unit color */
 const ActiveSegmentedRing: React.FC<{ color: string }> = ({ color }) => (

@@ -33,53 +33,68 @@ function getStorageKey(userId?: string | null): string {
   return `slh-lang-day-streak-v1:${userId || 'guest'}`;
 }
 
-export function loadDayStreakState(userId?: string | null): DayStreakState {
-  const defaultState: DayStreakState = {
-    currentStreak: 0,
-    longestStreak: 0,
-    lastActiveDate: null,
-    activeDates: [],
+export const EMPTY_DAY_STREAK_STATE: DayStreakState = {
+  currentStreak: 0,
+  longestStreak: 0,
+  lastActiveDate: null,
+  activeDates: [],
+};
+
+export function normalizeDayStreakState(input?: Partial<DayStreakState> | null): DayStreakState {
+  if (!input) return { ...EMPTY_DAY_STREAK_STATE };
+  const activeDates = Array.isArray(input.activeDates)
+    ? Array.from(new Set(input.activeDates.filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d)))).sort().slice(-120)
+    : [];
+  const today = getLocalDayKey();
+  const yesterday = addCalendarDays(today, -1);
+  const last =
+    typeof input.lastActiveDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(input.lastActiveDate)
+      ? input.lastActiveDate
+      : activeDates[activeDates.length - 1] ?? null;
+  const streakAlive = last === today || last === yesterday;
+
+  // Recompute consecutive streak from activeDates ending at last (if alive) so merged dates stay accurate
+  let computedStreak = 0;
+  if (streakAlive && last) {
+    const dateSet = new Set(activeDates);
+    let cursor = last;
+    while (dateSet.has(cursor)) {
+      computedStreak += 1;
+      cursor = addCalendarDays(cursor, -1);
+    }
+  }
+  const currentStreak = streakAlive
+    ? Math.max(computedStreak, Math.max(0, Number(input.currentStreak) || 0))
+    : 0;
+  const longestStreak = Math.max(currentStreak, Number(input.longestStreak) || 0);
+  return {
+    currentStreak,
+    longestStreak,
+    lastActiveDate: last,
+    activeDates,
   };
-  if (typeof window === 'undefined') return defaultState;
-  try {
-    const raw = localStorage.getItem(getStorageKey(userId));
-    if (!raw) return defaultState;
-    const parsed = JSON.parse(raw) as Partial<DayStreakState>;
-    const activeDates = Array.isArray(parsed.activeDates)
-      ? Array.from(new Set(parsed.activeDates.filter((d): d is string => typeof d === 'string'))).sort()
-      : [];
-    const today = getLocalDayKey();
-    const yesterday = addCalendarDays(today, -1);
-    const last = typeof parsed.lastActiveDate === 'string' ? parsed.lastActiveDate : null;
-    // If streak was broken (neither today nor yesterday practiced), active streak resets to 0
-    const streakAlive = last === today || last === yesterday;
-    const currentStreak = streakAlive ? Math.max(0, Number(parsed.currentStreak) || 0) : 0;
-    const longestStreak = Math.max(currentStreak, Number(parsed.longestStreak) || 0);
-    return {
-      currentStreak,
-      longestStreak,
-      lastActiveDate: last,
-      activeDates,
-    };
-  } catch {
-    return defaultState;
-  }
 }
 
-export function saveDayStreakState(state: DayStreakState, userId?: string | null): void {
-  if (typeof window === 'undefined') return;
-  try {
-    localStorage.setItem(getStorageKey(userId), JSON.stringify(state));
-  } catch {
-    // ignore storage quota errors
-  }
+export function mergeDayStreakStates(
+  a?: Partial<DayStreakState> | null,
+  b?: Partial<DayStreakState> | null
+): DayStreakState {
+  const normA = normalizeDayStreakState(a);
+  const normB = normalizeDayStreakState(b);
+  const mergedDates = Array.from(new Set([...normA.activeDates, ...normB.activeDates])).sort().slice(-120);
+  const lastActiveDate =
+    mergedDates[mergedDates.length - 1] ??
+    [normA.lastActiveDate, normB.lastActiveDate].filter((d): d is string => Boolean(d)).sort().pop() ??
+    null;
+  return normalizeDayStreakState({
+    currentStreak: Math.max(normA.currentStreak, normB.currentStreak),
+    longestStreak: Math.max(normA.longestStreak, normB.longestStreak),
+    lastActiveDate,
+    activeDates: mergedDates,
+  });
 }
 
-/**
- * Records today's completed practice in Language Matrix.
- * Increments the day streak when today hasn't been logged yet.
- */
-export function recordLanguagePracticeDay(userId?: string | null): {
+export function applyPracticeDayToState(currentInput?: Partial<DayStreakState> | null): {
   extendedToday: boolean;
   previousStreak: number;
   newStreak: number;
@@ -87,7 +102,7 @@ export function recordLanguagePracticeDay(userId?: string | null): {
 } {
   const today = getLocalDayKey();
   const yesterday = addCalendarDays(today, -1);
-  const current = loadDayStreakState(userId);
+  const current = normalizeDayStreakState(currentInput);
 
   if (current.lastActiveDate === today) {
     return {
@@ -110,13 +125,49 @@ export function recordLanguagePracticeDay(userId?: string | null): {
     activeDates: Array.from(activeSet).sort().slice(-120),
   };
 
-  saveDayStreakState(nextState, userId);
   return {
     extendedToday: true,
     previousStreak: prev,
     newStreak: nextStreak,
     state: nextState,
   };
+}
+
+export function loadDayStreakState(userId?: string | null): DayStreakState {
+  if (typeof window === 'undefined') return { ...EMPTY_DAY_STREAK_STATE };
+  try {
+    const raw = localStorage.getItem(getStorageKey(userId));
+    if (!raw) return { ...EMPTY_DAY_STREAK_STATE };
+    return normalizeDayStreakState(JSON.parse(raw) as Partial<DayStreakState>);
+  } catch {
+    return { ...EMPTY_DAY_STREAK_STATE };
+  }
+}
+
+export function saveDayStreakState(state: DayStreakState, userId?: string | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(getStorageKey(userId), JSON.stringify(state));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+/**
+ * Records today's completed practice in Language Matrix.
+ * Increments the day streak when today hasn't been logged yet.
+ */
+export function recordLanguagePracticeDay(userId?: string | null): {
+  extendedToday: boolean;
+  previousStreak: number;
+  newStreak: number;
+  state: DayStreakState;
+} {
+  const res = applyPracticeDayToState(loadDayStreakState(userId));
+  if (res.extendedToday) {
+    saveDayStreakState(res.state, userId);
+  }
+  return res;
 }
 
 /**

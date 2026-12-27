@@ -8,14 +8,25 @@ import type {
   LanguageCode,
   NotificationItem,
   QuizResult,
+  StageCompletionRecord,
   ThemePreference,
   UserProfile,
   VaultDocument,
   ViewMode,
   VocabCorrection,
 } from '@/types';
+import type { MatrixHistoryItem, MatrixSavedVocab } from '@/types/matrix';
 import { DEFAULT_VAULT_FOLDERS } from '@/data/vocabulary';
 import { addDays, recalculateGoalSchedule, todayKey } from '@/utils/planner';
+import {
+  EMPTY_DAY_STREAK_STATE,
+  applyPracticeDayToState,
+  loadDayStreakState,
+  mergeDayStreakStates,
+  normalizeDayStreakState,
+  saveDayStreakState,
+  type DayStreakState,
+} from '@/utils/streak';
 import {
   isSupabaseConfigured,
   OAUTH_NEXT_STORAGE_KEY,
@@ -23,6 +34,12 @@ import {
   supabase,
 } from '@/services/supabase';
 import { useStatusStore } from '@/stores/useStatusStore';
+import { useMatrixStore } from '@/stores/useMatrixStore';
+import {
+  extractSerializableWorkspaceState,
+  useWorkspaceStore,
+  type SerializableWorkspaceState,
+} from '@/stores/useWorkspaceStore';
 import {
   deleteVaultBlob,
   deleteSessionVaultBlob,
@@ -95,10 +112,101 @@ let authSubscriptionRegistered = false;
 let initAuthPromise: Promise<void> | null = null;
 let googleAuthInFlight = false;
 const attemptedOAuthCodes = new Set<string>();
+const LEGACY_STAGE_RECORDS_KEY = 'slh-unit-stage-records-v2';
+
+let isHydratingFromCloud = false;
+let crossStoreSyncRegistered = false;
+let pendingLearningPersistUid: string | null = null;
+let pendingWorkspacePersistUid: string | null = null;
+let learningPersistTimer: number | null = null;
+let workspacePersistTimer: number | null = null;
+let lastCloudSyncAt = 0;
+
+function mergeStageRecords(
+  a?: Record<string, StageCompletionRecord> | null,
+  b?: Record<string, StageCompletionRecord> | null
+): Record<string, StageCompletionRecord> {
+  const out: Record<string, StageCompletionRecord> = {};
+  const keys = new Set([...Object.keys(a ?? {}), ...Object.keys(b ?? {})]);
+  for (const key of keys) {
+    const ra = a?.[key];
+    const rb = b?.[key];
+    if (!ra && !rb) continue;
+    out[key] = {
+      completed: Boolean(ra?.completed || rb?.completed),
+      correct: Math.max(ra?.correct ?? 0, rb?.correct ?? 0),
+      total: Math.max(ra?.total ?? 0, rb?.total ?? 0),
+      scorePct: Math.max(ra?.scorePct ?? 0, rb?.scorePct ?? 0),
+      spokenCount: Math.max(ra?.spokenCount ?? 0, rb?.spokenCount ?? 0),
+      stars: Math.max(ra?.stars ?? 0, rb?.stars ?? 0),
+    };
+  }
+  return out;
+}
+
+function mergeLevelStars(
+  a?: Record<number, number> | null,
+  b?: Record<number, number> | null
+): Record<number, number> {
+  const out: Record<number, number> = { ...(a ?? {}) };
+  for (const [k, v] of Object.entries(b ?? {})) {
+    const numKey = Number(k);
+    if (!Number.isNaN(numKey)) {
+      out[numKey] = Math.max(out[numKey] ?? 0, Number(v) || 0);
+    }
+  }
+  return out;
+}
+
+function readLegacyStageRecords(): Record<string, StageCompletionRecord> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(LEGACY_STAGE_RECORDS_KEY);
+    return raw ? (JSON.parse(raw) as Record<string, StageCompletionRecord>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function clearLegacyStageRecords(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(LEGACY_STAGE_RECORDS_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
+async function ensureProfileRow(uid: string, email: string, fallbackName: string): Promise<void> {
+  if (!supabase || !uid) return;
+  const cleanEmail = email?.trim() ? email.trim() : null;
+  const { error } = await supabase.from('profiles').upsert(
+    {
+      id: uid,
+      full_name: fallbackName.trim() || 'Learner',
+      email: cleanEmail,
+      onboarding_completed: true,
+    },
+    { onConflict: 'id' }
+  );
+  if (error && cleanEmail) {
+    // Retry without email if an orphaned profile row holds a duplicate email constraint
+    await supabase.from('profiles').upsert(
+      {
+        id: uid,
+        full_name: fallbackName.trim() || 'Learner',
+        onboarding_completed: true,
+      },
+      { onConflict: 'id' }
+    );
+  }
+}
 
 interface AppState {
   user: UserProfile | null;
   authInitialized: boolean;
+  syncedUserId: string | null;
+  cloudSyncReadyUid: string | null;
   lastSyncError: string | null;
   localAccounts: Record<string, LocalCredential>;
 
@@ -119,6 +227,8 @@ interface AppState {
   unlockedLevel: number;
   completedLevels: number[];
   levelStars: Record<number, number>;
+  stageRecords: Record<string, StageCompletionRecord>;
+  dayStreak: DayStreakState;
 
   folders: DocumentFolder[];
   documents: VaultDocument[];
@@ -151,7 +261,8 @@ interface AppState {
   ) => Promise<{ ok: boolean; error?: string }>;
   updatePassword: (newPassword: string) => Promise<{ ok: boolean; error?: string }>;
   sendPasswordReset: (email: string) => Promise<{ ok: boolean; error?: string; message?: string }>;
-  persistLearningProgress: () => Promise<void>;
+  persistLearningProgress: (immediate?: boolean) => Promise<void>;
+  persistWorkspaceState: (immediate?: boolean) => Promise<void>;
   logout: () => Promise<void>;
   updateProfile: (patch: Partial<UserProfile>) => Promise<void>;
   deleteAccount: () => Promise<void>;
@@ -180,6 +291,13 @@ interface AppState {
   submitVocabCorrection: (correction: Omit<VocabCorrection, 'submitted_at'>) => void;
   recordLanguageAnswer: (correct: boolean) => { pointsEarned: number; comboPackUnlocked: boolean; newCombo: number };
   completeLearningLevel: (level: number, scorePct: number, xpBonus: number) => void;
+  saveStageRecord: (unitNum: number, stageNum: number, nextRec: StageCompletionRecord) => void;
+  recordPracticeDay: () => {
+    extendedToday: boolean;
+    previousStreak: number;
+    newStreak: number;
+    state: DayStreakState;
+  };
 
   createFolder: (name: string) => Promise<DocumentFolder>;
   uploadDocument: (input: {
@@ -211,6 +329,8 @@ export const useAppStore = create<AppState>()(
     (set, get) => ({
       user: null,
       authInitialized: false,
+      syncedUserId: null,
+      cloudSyncReadyUid: null,
       lastSyncError: null,
       localAccounts: {},
       goals: [],
@@ -228,6 +348,8 @@ export const useAppStore = create<AppState>()(
       unlockedLevel: 1,
       completedLevels: [],
       levelStars: {},
+      stageRecords: {},
+      dayStreak: { ...EMPTY_DAY_STREAK_STATE },
       folders: [],
       documents: [],
       notifications: [],
@@ -239,8 +361,48 @@ export const useAppStore = create<AppState>()(
       syncFromSupabase: async (uid, email, fallbackName, createdAt) => {
         if (!supabase) return;
 
-        // Immediately unblock UI & route guards with session user (zero waiting for 10 DB queries!)
         const existingUser = get().user;
+        const isSameUser =
+          get().syncedUserId === uid ||
+          (existingUser?.id === uid && existingUser?.auth_mode === 'supabase');
+
+        if (!isSameUser) {
+          // Clear any previous account's local progress immediately to prevent cross-account leakage
+          pendingLearningPersistUid = null;
+          pendingWorkspacePersistUid = null;
+          isHydratingFromCloud = true;
+          try {
+            useMatrixStore.getState().resetMatrixState();
+            useWorkspaceStore.getState().resetWorkspaceState();
+          } finally {
+            isHydratingFromCloud = false;
+          }
+          clearLegacyStageRecords();
+          set({
+            cloudSyncReadyUid: null,
+            goals: [],
+            dailyTasks: [],
+            progressLogs: [],
+            favorites: [],
+            learnedWords: [],
+            searchHistory: [],
+            quizResults: [],
+            vocabCorrections: [],
+            langXp: 0,
+            currentCombo: 0,
+            bestCombo: 0,
+            comboPacks: 0,
+            unlockedLevel: 1,
+            completedLevels: [],
+            levelStars: {},
+            stageRecords: {},
+            dayStreak: { ...EMPTY_DAY_STREAK_STATE },
+            folders: createInitialFolders(uid),
+            documents: [],
+          });
+        }
+
+        // Immediately unblock UI & route guards with session user
         if (!existingUser || existingUser.id !== uid) {
           const fastProfile: UserProfile = {
             id: uid,
@@ -273,7 +435,7 @@ export const useAppStore = create<AppState>()(
         activeSyncUid = uid;
 
         try {
-          const withTimeout = <T,>(p: PromiseLike<T>, ms = 6000): Promise<T> =>
+          const withTimeout = <T,>(p: PromiseLike<T>, ms = 8000): Promise<T> =>
             Promise.race([
               Promise.resolve(p),
               new Promise<T>((_, reject) =>
@@ -292,6 +454,7 @@ export const useAppStore = create<AppState>()(
             { data: docRows },
             { data: notifPref },
             { data: ulpRow },
+            { data: wsRow },
           ] = await withTimeout(
             Promise.all([
               supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
@@ -304,16 +467,13 @@ export const useAppStore = create<AppState>()(
               supabase.from('documents').select('*').eq('user_id', uid).order('created_at', { ascending: false }),
               supabase.from('notification_preferences').select('*').eq('user_id', uid).maybeSingle(),
               supabase.from('user_learning_progress').select('*').eq('user_id', uid).maybeSingle(),
+              supabase.from('user_workspace_state').select('*').eq('user_id', uid).maybeSingle(),
             ])
           );
 
+          // Ensure profile row exists BEFORE any child table upserts (prevents FK errors)
           if (!profileRow && uid) {
-            void supabase.from('profiles').upsert({
-              id: uid,
-              full_name: fallbackName,
-              email,
-              onboarding_completed: true,
-            });
+            await ensureProfileRow(uid, email, fallbackName);
           }
 
           const langs = (langRows?.map((r) => r.language_code as LanguageCode) ?? ['en', 'hi', 'kn', 'ml', 'ta', 'te']).slice(0, 6);
@@ -327,15 +487,110 @@ export const useAppStore = create<AppState>()(
             daily_reminder_time: profileRow?.daily_reminder_time?.slice(0, 5) ?? '08:00',
             notifications_enabled: Boolean(notifPref?.browser_enabled),
             push_enabled: Boolean(notifPref?.push_enabled),
-            theme_preference: (profileRow?.theme_preference as ThemePreference) ?? 'dark',
-            view_mode: (profileRow?.view_mode as ViewMode) ?? '3d',
+            theme_preference: (profileRow?.theme_preference as ThemePreference) ?? get().theme,
+            view_mode: (profileRow?.view_mode as ViewMode) ?? get().viewMode,
             onboarding_completed: profileRow?.onboarding_completed ?? true,
             created_at: profileRow?.created_at ?? createdAt,
             auth_mode: 'supabase',
           };
 
+          const cloudStageRecords = (ulpRow?.stage_records as Record<string, StageCompletionRecord> | null) ?? {};
+          const cloudDayStreak = normalizeDayStreakState(ulpRow?.day_streak as Partial<DayStreakState> | null);
+          const cloudMatrixHistory = Array.isArray(ulpRow?.matrix_history)
+            ? (ulpRow.matrix_history as MatrixHistoryItem[])
+            : [];
+          const cloudMatrixSavedVocab = Array.isArray(ulpRow?.matrix_saved_vocab)
+            ? (ulpRow.matrix_saved_vocab as MatrixSavedVocab[])
+            : [];
+
+          const localBefore = get();
+          const legacyStageRecords = isSameUser ? readLegacyStageRecords() : {};
+          const localUidStreak = loadDayStreakState(uid);
+          const hasPendingLocalWrite = pendingLearningPersistUid === uid;
+          const needsStageMigration =
+            isSameUser &&
+            Object.keys(cloudStageRecords).length === 0 &&
+            (Object.keys(localBefore.stageRecords).length > 0 || Object.keys(legacyStageRecords).length > 0);
+          const needsStreakMigration =
+            cloudDayStreak.activeDates.length === 0 &&
+            (localUidStreak.activeDates.length > 0 || (isSameUser && localBefore.dayStreak.activeDates.length > 0));
+          const shouldMergeLocalLearning =
+            hasPendingLocalWrite ||
+            !ulpRow ||
+            needsStageMigration ||
+            needsStreakMigration;
+
+          let nextLangXp = ulpRow?.lang_xp ?? 0;
+          let nextCurrentCombo = ulpRow?.current_combo ?? 0;
+          let nextBestCombo = ulpRow?.best_combo ?? 0;
+          let nextComboPacks = ulpRow?.combo_packs ?? 0;
+          let nextUnlockedLevel = ulpRow?.unlocked_level ?? 1;
+          let nextCompletedLevels = (ulpRow?.completed_levels as number[]) ?? [];
+          let nextLevelStars = (ulpRow?.level_stars as Record<number, number>) ?? {};
+          let nextFavorites = (ulpRow?.favorite_slugs as string[]) ?? [];
+          let nextLearnedWords = (ulpRow?.learned_slugs as string[]) ?? [];
+          let nextSearchHistory = (ulpRow?.search_history as string[]) ?? [];
+          let nextStageRecords = cloudStageRecords;
+          let nextDayStreak = cloudDayStreak;
+          let nextMatrixHistory = cloudMatrixHistory;
+          let nextMatrixSavedVocab = cloudMatrixSavedVocab;
+
+          if (shouldMergeLocalLearning) {
+            const localStages = isSameUser
+              ? mergeStageRecords(localBefore.stageRecords, legacyStageRecords)
+              : {};
+            nextStageRecords = mergeStageRecords(cloudStageRecords, localStages);
+
+            const localStreak = isSameUser
+              ? mergeDayStreakStates(localBefore.dayStreak, localUidStreak)
+              : localUidStreak;
+            nextDayStreak = mergeDayStreakStates(cloudDayStreak, localStreak);
+
+            if (isSameUser) {
+              nextLangXp = Math.max(nextLangXp, localBefore.langXp);
+              nextCurrentCombo = hasPendingLocalWrite ? localBefore.currentCombo : Math.max(nextCurrentCombo, localBefore.currentCombo);
+              nextBestCombo = Math.max(nextBestCombo, localBefore.bestCombo);
+              nextComboPacks = Math.max(nextComboPacks, localBefore.comboPacks);
+              nextUnlockedLevel = Math.max(nextUnlockedLevel, localBefore.unlockedLevel);
+              nextCompletedLevels = Array.from(new Set([...nextCompletedLevels, ...localBefore.completedLevels]));
+              nextLevelStars = mergeLevelStars(nextLevelStars, localBefore.levelStars);
+              nextFavorites = Array.from(new Set([...nextFavorites, ...localBefore.favorites]));
+              nextLearnedWords = Array.from(new Set([...nextLearnedWords, ...localBefore.learnedWords]));
+              nextSearchHistory = Array.from(new Set([...nextSearchHistory, ...localBefore.searchHistory])).slice(0, 12);
+
+              const localMatrix = useMatrixStore.getState();
+              if (nextMatrixHistory.length === 0 && localMatrix.history.length > 0) {
+                nextMatrixHistory = localMatrix.history;
+              }
+              if (nextMatrixSavedVocab.length === 0 && localMatrix.savedVocab.length > 0) {
+                nextMatrixSavedVocab = localMatrix.savedVocab;
+              }
+            }
+          }
+
+          if (Object.keys(legacyStageRecords).length > 0 && isSameUser) {
+            clearLegacyStageRecords();
+          }
+          saveDayStreakState(nextDayStreak, uid);
+
+          isHydratingFromCloud = true;
+          try {
+            useMatrixStore.getState().hydrateMatrixState({
+              history: nextMatrixHistory,
+              savedVocab: nextMatrixSavedVocab,
+            });
+            const cloudWorkspaceState = wsRow?.state as Partial<SerializableWorkspaceState> | undefined;
+            if (cloudWorkspaceState && Array.isArray(cloudWorkspaceState.workspaces) && cloudWorkspaceState.workspaces.length > 0) {
+              useWorkspaceStore.getState().hydrateWorkspaceState(cloudWorkspaceState);
+            }
+          } finally {
+            isHydratingFromCloud = false;
+          }
+
           set({
             user: profile,
+            syncedUserId: uid,
+            cloudSyncReadyUid: uid,
             theme: profile.theme_preference,
             viewMode: profile.view_mode,
             goals: (goalRows as Goal[]) ?? [],
@@ -347,21 +602,50 @@ export const useAppStore = create<AppState>()(
                 ? (folderRows as DocumentFolder[])
                 : createInitialFolders(uid),
             documents: (docRows as VaultDocument[]) ?? [],
-            langXp: ulpRow?.lang_xp ?? 0,
-            currentCombo: ulpRow?.current_combo ?? 0,
-            bestCombo: ulpRow?.best_combo ?? 0,
-            comboPacks: ulpRow?.combo_packs ?? 0,
-            unlockedLevel: ulpRow?.unlocked_level ?? 1,
-            completedLevels: (ulpRow?.completed_levels as number[]) ?? [],
-            levelStars: (ulpRow?.level_stars as Record<number, number>) ?? {},
-            favorites: (ulpRow?.favorite_slugs as string[]) ?? [],
-            learnedWords: (ulpRow?.learned_slugs as string[]) ?? [],
-            searchHistory: (ulpRow?.search_history as string[]) ?? [],
+            langXp: nextLangXp,
+            currentCombo: nextCurrentCombo,
+            bestCombo: nextBestCombo,
+            comboPacks: nextComboPacks,
+            unlockedLevel: nextUnlockedLevel,
+            completedLevels: nextCompletedLevels,
+            levelStars: nextLevelStars,
+            favorites: nextFavorites,
+            learnedWords: nextLearnedWords,
+            searchHistory: nextSearchHistory,
+            stageRecords: nextStageRecords,
+            dayStreak: nextDayStreak,
             lastSyncError: null,
             authInitialized: true,
           });
           applyThemeToDocument(profile.theme_preference);
+          lastCloudSyncAt = Date.now();
           useStatusStore.getState().reportNetworkSuccess();
+
+          // Flush any pending local edits or newly migrated progress to Supabase immediately
+          if (
+            hasPendingLocalWrite ||
+            needsStageMigration ||
+            needsStreakMigration ||
+            (!ulpRow &&
+              (nextLangXp > 0 ||
+                Object.keys(nextStageRecords).length > 0 ||
+                nextDayStreak.activeDates.length > 0 ||
+                nextMatrixHistory.length > 0 ||
+                nextMatrixSavedVocab.length > 0))
+          ) {
+            pendingLearningPersistUid = null;
+            await get().persistLearningProgress(true);
+          }
+
+          const hasCloudWorkspace = Boolean(
+            wsRow?.state &&
+              Array.isArray((wsRow.state as Partial<SerializableWorkspaceState>).workspaces) &&
+              (wsRow.state as Partial<SerializableWorkspaceState>).workspaces!.length > 0
+          );
+          if (pendingWorkspacePersistUid === uid || (!hasCloudWorkspace && isSameUser)) {
+            pendingWorkspacePersistUid = null;
+            await get().persistWorkspaceState(true);
+          }
         } catch (err) {
           useStatusStore.getState().reportNetworkFailure(err, `sync-${uid}`, () =>
             get().syncFromSupabase(uid, email, fallbackName, createdAt)
@@ -378,6 +662,44 @@ export const useAppStore = create<AppState>()(
         if (get().user?.id === 'guest-local') {
           set({ user: null });
         }
+
+        if (!crossStoreSyncRegistered) {
+          crossStoreSyncRegistered = true;
+          useMatrixStore.subscribe(() => {
+            if (isHydratingFromCloud) return;
+            const u = get().user;
+            if (u?.auth_mode === 'supabase') {
+              void get().persistLearningProgress();
+            }
+          });
+          useWorkspaceStore.subscribe(() => {
+            if (isHydratingFromCloud) return;
+            const u = get().user;
+            if (u?.auth_mode === 'supabase') {
+              void get().persistWorkspaceState();
+            }
+          });
+          if (typeof window !== 'undefined') {
+            const handleVisibleOrFocus = () => {
+              if (document.visibilityState === 'hidden') {
+                if (learningPersistTimer !== null) void get().persistLearningProgress(true);
+                if (workspacePersistTimer !== null) void get().persistWorkspaceState(true);
+                return;
+              }
+              const u = get().user;
+              if (
+                document.visibilityState === 'visible' &&
+                u?.auth_mode === 'supabase' &&
+                Date.now() - lastCloudSyncAt > 4000
+              ) {
+                void get().syncFromSupabase(u.id, u.email, u.full_name, u.created_at);
+              }
+            };
+            document.addEventListener('visibilitychange', handleVisibleOrFocus);
+            window.addEventListener('focus', handleVisibleOrFocus);
+          }
+        }
+
         if (!isSupabaseConfigured || !supabase) {
           set({ authInitialized: true });
           return;
@@ -388,7 +710,7 @@ export const useAppStore = create<AppState>()(
           supabase.auth.onAuthStateChange((event, session) => {
             if (event === 'SIGNED_OUT') {
               activeSyncUid = null;
-              set({ user: null, authInitialized: true });
+              set({ user: null, cloudSyncReadyUid: null, authInitialized: true });
             } else if (
               session?.user &&
               (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'INITIAL_SESSION')
@@ -599,6 +921,8 @@ export const useAppStore = create<AppState>()(
           };
           set((s) => ({
             user: profile,
+            syncedUserId: uid,
+            cloudSyncReadyUid: uid,
             folders: (insertedFolders as DocumentFolder[]) ?? createInitialFolders(uid),
             goals: [starter.goal],
             dailyTasks: starter.tasks,
@@ -698,22 +1022,112 @@ export const useAppStore = create<AppState>()(
         return { ok: true };
       },
 
-      persistLearningProgress: async () => {
+      persistLearningProgress: async (immediate = false) => {
         const s = get();
         if (!isSupabaseConfigured || !supabase || s.user?.auth_mode !== 'supabase') return;
-        await supabase.from('user_learning_progress').upsert({
-          user_id: s.user.id,
-          lang_xp: s.langXp,
-          current_combo: s.currentCombo,
-          best_combo: s.bestCombo,
-          combo_packs: s.comboPacks,
-          unlocked_level: s.unlockedLevel,
-          completed_levels: s.completedLevels,
-          level_stars: s.levelStars,
-          favorite_slugs: s.favorites,
-          learned_slugs: s.learnedWords,
-          search_history: s.searchHistory,
-        });
+        const uid = s.user.id;
+        if (s.cloudSyncReadyUid !== uid) {
+          pendingLearningPersistUid = uid;
+          return;
+        }
+
+        const flushNow = async () => {
+          const cur = get();
+          if (!supabase || cur.user?.auth_mode !== 'supabase' || cur.user.id !== uid) return;
+          const matrixState = useMatrixStore.getState();
+          const payload = {
+            user_id: uid,
+            lang_xp: cur.langXp,
+            current_combo: cur.currentCombo,
+            best_combo: cur.bestCombo,
+            combo_packs: cur.comboPacks,
+            unlocked_level: Math.max(1, cur.unlockedLevel),
+            completed_levels: cur.completedLevels,
+            level_stars: cur.levelStars,
+            favorite_slugs: cur.favorites,
+            learned_slugs: cur.learnedWords,
+            search_history: cur.searchHistory,
+            stage_records: cur.stageRecords,
+            day_streak: cur.dayStreak,
+            matrix_history: matrixState.history,
+            matrix_saved_vocab: matrixState.savedVocab,
+          };
+          let { error } = await supabase.from('user_learning_progress').upsert(payload);
+          if (error?.code === '23503') {
+            await ensureProfileRow(uid, cur.user.email, cur.user.full_name);
+            const retry = await supabase.from('user_learning_progress').upsert(payload);
+            error = retry.error;
+          }
+          if (error) {
+            set({ lastSyncError: error.message });
+          } else {
+            lastCloudSyncAt = Date.now();
+          }
+        };
+
+        if (immediate) {
+          if (learningPersistTimer !== null) {
+            window.clearTimeout(learningPersistTimer);
+            learningPersistTimer = null;
+          }
+          await flushNow();
+          return;
+        }
+
+        if (learningPersistTimer !== null) {
+          window.clearTimeout(learningPersistTimer);
+        }
+        learningPersistTimer = window.setTimeout(() => {
+          learningPersistTimer = null;
+          void flushNow();
+        }, 120);
+      },
+
+      persistWorkspaceState: async (immediate = false) => {
+        const s = get();
+        if (!isSupabaseConfigured || !supabase || s.user?.auth_mode !== 'supabase') return;
+        const uid = s.user.id;
+        if (s.cloudSyncReadyUid !== uid) {
+          pendingWorkspacePersistUid = uid;
+          return;
+        }
+
+        const flushNow = async () => {
+          const cur = get();
+          if (!supabase || cur.user?.auth_mode !== 'supabase' || cur.user.id !== uid) return;
+          const wsPayload = {
+            user_id: uid,
+            state: extractSerializableWorkspaceState(useWorkspaceStore.getState()),
+          };
+          let { error } = await supabase.from('user_workspace_state').upsert(wsPayload);
+          if (error?.code === '23503') {
+            await ensureProfileRow(uid, cur.user.email, cur.user.full_name);
+            const retry = await supabase.from('user_workspace_state').upsert(wsPayload);
+            error = retry.error;
+          }
+          if (error) {
+            set({ lastSyncError: error.message });
+          } else {
+            lastCloudSyncAt = Date.now();
+          }
+        };
+
+        if (immediate) {
+          if (workspacePersistTimer !== null) {
+            window.clearTimeout(workspacePersistTimer);
+            workspacePersistTimer = null;
+          }
+          await flushNow();
+          return;
+        }
+
+        if (workspacePersistTimer !== null) {
+          window.clearTimeout(workspacePersistTimer);
+        }
+        workspacePersistTimer = window.setTimeout(() => {
+          workspacePersistTimer = null;
+          void flushNow();
+        }, 450);
       },
 
       continueAsGuest: () => {
@@ -905,6 +1319,24 @@ export const useAppStore = create<AppState>()(
         const currentAuthMode = get().user?.auth_mode;
         activeSyncUid = null;
         googleAuthInFlight = false;
+        pendingLearningPersistUid = null;
+        pendingWorkspacePersistUid = null;
+        if (learningPersistTimer !== null) {
+          window.clearTimeout(learningPersistTimer);
+          learningPersistTimer = null;
+        }
+        if (workspacePersistTimer !== null) {
+          window.clearTimeout(workspacePersistTimer);
+          workspacePersistTimer = null;
+        }
+        clearLegacyStageRecords();
+        isHydratingFromCloud = true;
+        try {
+          useMatrixStore.getState().resetMatrixState();
+          useWorkspaceStore.getState().resetWorkspaceState();
+        } finally {
+          isHydratingFromCloud = false;
+        }
         try {
           sessionStorage.removeItem(OAUTH_NEXT_STORAGE_KEY);
         } catch {
@@ -912,6 +1344,8 @@ export const useAppStore = create<AppState>()(
         }
         set({
           user: null,
+          syncedUserId: null,
+          cloudSyncReadyUid: null,
           authInitialized: true,
           goals: [],
           dailyTasks: [],
@@ -929,6 +1363,8 @@ export const useAppStore = create<AppState>()(
           unlockedLevel: 1,
           completedLevels: [],
           levelStars: {},
+          stageRecords: {},
+          dayStreak: { ...EMPTY_DAY_STREAK_STATE },
           lastSyncError: null,
         });
         if (isSupabaseConfigured && supabase && currentAuthMode === 'supabase') {
@@ -999,14 +1435,34 @@ export const useAppStore = create<AppState>()(
         }
         const remaining = { ...get().localAccounts };
         delete remaining[current.email];
+        clearLegacyStageRecords();
+        isHydratingFromCloud = true;
+        try {
+          useMatrixStore.getState().resetMatrixState();
+          useWorkspaceStore.getState().resetWorkspaceState();
+        } finally {
+          isHydratingFromCloud = false;
+        }
         set({
           user: null,
+          syncedUserId: null,
+          cloudSyncReadyUid: null,
           localAccounts: remaining,
           goals: [],
           dailyTasks: [],
           progressLogs: [],
           favorites: [],
           learnedWords: [],
+          searchHistory: [],
+          langXp: 0,
+          currentCombo: 0,
+          bestCombo: 0,
+          comboPacks: 0,
+          unlockedLevel: 1,
+          completedLevels: [],
+          levelStars: {},
+          stageRecords: {},
+          dayStreak: { ...EMPTY_DAY_STREAK_STATE },
           documents: [],
           folders: [],
           quizResults: [],
@@ -1387,6 +1843,35 @@ export const useAppStore = create<AppState>()(
         void get().persistLearningProgress();
       },
 
+      saveStageRecord: (unitNum, stageNum, nextRec) => {
+        const key = `${unitNum}-${stageNum}`;
+        set((s) => {
+          const old = s.stageRecords[key];
+          const merged: StageCompletionRecord = {
+            completed: true,
+            correct: Math.max(old?.correct ?? 0, nextRec.correct),
+            total: Math.max(old?.total ?? 0, nextRec.total),
+            scorePct: Math.max(old?.scorePct ?? 0, nextRec.scorePct),
+            spokenCount: (old?.spokenCount ?? 0) + nextRec.spokenCount,
+            stars: Math.max(old?.stars ?? 0, nextRec.stars),
+          };
+          return {
+            stageRecords: { ...s.stageRecords, [key]: merged },
+          };
+        });
+        void get().persistLearningProgress();
+      },
+
+      recordPracticeDay: () => {
+        const currentUid = get().user?.id;
+        const mergedCurrent = mergeDayStreakStates(get().dayStreak, loadDayStreakState(currentUid));
+        const res = applyPracticeDayToState(mergedCurrent);
+        saveDayStreakState(res.state, currentUid);
+        set({ dayStreak: res.state });
+        void get().persistLearningProgress();
+        return res;
+      },
+
       createFolder: async (name) => {
         const uid = get().user?.id ?? 'guest';
         const folder: DocumentFolder = {
@@ -1591,6 +2076,7 @@ export const useAppStore = create<AppState>()(
       name: 'smart-life-hub-storage-v2',
       partialize: (state) => ({
         user: state.user,
+        syncedUserId: state.syncedUserId,
         localAccounts: state.localAccounts,
         goals: state.goals,
         dailyTasks: state.dailyTasks,
@@ -1607,6 +2093,8 @@ export const useAppStore = create<AppState>()(
         unlockedLevel: state.unlockedLevel,
         completedLevels: state.completedLevels,
         levelStars: state.levelStars,
+        stageRecords: state.stageRecords,
+        dayStreak: state.dayStreak,
         folders: state.folders,
         documents: state.documents,
         notifications: state.notifications,
