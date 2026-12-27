@@ -177,7 +177,7 @@ export const FooterNavBar: React.FC<FooterNavBarProps> = ({ items, onItemNavigat
   const activeItem = items[activeIndex];
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex justify-center px-2 sm:px-3 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))] md:bottom-3">
+    <div className="pointer-events-none fixed inset-x-0 bottom-0 z-50 flex md:hidden justify-center px-2 sm:px-3 pb-[max(0.5rem,env(safe-area-inset-bottom,0px))]">
       <div
         ref={containerRef}
         className="zv-footer-shell pointer-events-auto relative w-full max-w-[440px]"

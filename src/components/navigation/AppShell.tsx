@@ -6,7 +6,6 @@ import {
   FolderLock,
   Globe2,
   Moon,
-  Settings,
   Sun,
   User,
   X,
@@ -111,7 +110,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             ))}
           </nav>
 
-          {/* Right Controls: Theme Switch & Settings */}
+          {/* Right Controls: Theme Switch */}
           <div className="flex items-center gap-1.5 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-card)]/95 p-1 shadow-sm">
             <button
               type="button"
@@ -122,23 +121,12 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             >
               {resolvedLight ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
             </button>
-            <button
-              type="button"
-              aria-label="Settings"
-              title="Settings"
-              onClick={() => {
-                useStatusStore.getState().runPetGateNavigation(() => navigate('/settings'));
-              }}
-              className="slh-mobile-target inline-flex h-9 w-9 items-center justify-center rounded-lg text-[var(--fg-secondary)] transition hover:bg-[#1F3D2B] hover:text-[#F4EFE6] touch-manipulation"
-            >
-              <Settings className="h-4 w-4" />
-            </button>
           </div>
         </div>
       </header>
 
       {/* Main Content */}
-      <main className={fullBleed ? 'flex-1 w-full pb-28 md:pb-24' : 'flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-20 pb-28 md:pb-24'}>
+      <main className={fullBleed ? 'flex-1 w-full pb-28 md:pb-8' : 'flex-1 w-full max-w-7xl mx-auto px-3.5 sm:px-6 pt-20 pb-28 md:pb-10'}>
         {lastSyncError && (
           <div
             role="alert"
@@ -158,7 +146,7 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
         {children}
       </main>
 
-      {/* Liquid-Notch Footer Navigation Bar (Responsive Desktop, Tablet & Mobile) */}
+      {/* Liquid-Notch Footer Navigation Bar (Mobile Only) */}
       <FooterNavBar items={NAV_ITEMS} onItemNavigate={handleSectionHomeClick} />
     </div>
   );
