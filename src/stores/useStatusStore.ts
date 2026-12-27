@@ -19,6 +19,7 @@ export interface StatusOperation {
   title: string;
   messages: string[];
   startedAt: number;
+  silent?: boolean;
   error?: string | null;
   retryable?: boolean;
   onRetry?: () => void;
@@ -40,6 +41,7 @@ const OFFLINE_MESSAGES = [
 const RESTORED_MESSAGES = ['Connection restored!', 'Checking pending workspace sync...'];
 
 let navGateTimerId: number | null = null;
+let navSafetyTimerId: number | null = null;
 let restoredTimerId: number | null = null;
 let offlineProbeTimerId: number | null = null;
 let listenersBound = false;
@@ -64,7 +66,9 @@ function ensureOfflineProbe(verifyFn: () => Promise<boolean>, active: boolean) {
 interface StatusStoreState {
   operations: Record<string, StatusOperation>;
   navGateActive: boolean;
+  navMinPending: boolean;
   navGateKey: number;
+  routeLoadingCount: number;
   networkState: NetworkConnectivityState;
   networkMessage: string | null;
   networkIssueCount: number;
@@ -74,6 +78,8 @@ interface StatusStoreState {
   startOperation: (op: Omit<StatusOperation, 'startedAt'>) => void;
   updateOperation: (key: string, patch: Partial<Omit<StatusOperation, 'key'>>) => void;
   finishOperation: (key: string) => void;
+  incrementRouteLoading: () => void;
+  decrementRouteLoading: () => void;
   runPetGateNavigation: (onComplete: () => void) => void;
   cancelPetGateNavigation: () => void;
 
@@ -136,7 +142,9 @@ const ROUTE_TRANSITION_META: Record<string, { title: string; messages: string[] 
 export const useStatusStore = create<StatusStoreState>((set, get) => ({
   operations: {},
   navGateActive: false,
+  navMinPending: false,
   navGateKey: 0,
+  routeLoadingCount: 0,
   networkState:
     typeof navigator !== 'undefined' && navigator.onLine === false ? 'offline' : 'online',
   networkMessage:
@@ -178,36 +186,97 @@ export const useStatusStore = create<StatusStoreState>((set, get) => ({
       return { operations: next };
     }),
 
-  runPetGateNavigation: (onComplete) => {
-    // Strictly single-instance: ignore duplicate triggers while the pet is already crossing
-    if (navGateTimerId !== null) return;
+  incrementRouteLoading: () =>
+    set((state) => ({
+      routeLoadingCount: state.routeLoadingCount + 1,
+    })),
 
+  decrementRouteLoading: () =>
+    set((state) => {
+      const nextCount = Math.max(0, state.routeLoadingCount - 1);
+      if (nextCount === 0 && state.navGateActive && !state.navMinPending) {
+        if (navSafetyTimerId !== null && typeof window !== 'undefined') {
+          window.clearTimeout(navSafetyTimerId);
+          navSafetyTimerId = null;
+        }
+        return { routeLoadingCount: 0, navGateActive: false };
+      }
+      return { routeLoadingCount: nextCount };
+    }),
+
+  runPetGateNavigation: (onComplete) => {
     if (typeof window === 'undefined') {
       onComplete();
       return;
     }
 
     const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
-    const durationMs = reduced ? 220 : 1000;
+    const minPassMs = reduced ? 160 : 720;
 
-    set((s) => ({
-      navGateActive: true,
-      navGateKey: s.navGateKey + 1,
-    }));
-
-    navGateTimerId = window.setTimeout(() => {
-      navGateTimerId = null;
-      set({ navGateActive: false });
-      onComplete();
-    }, durationMs);
-  },
-
-  cancelPetGateNavigation: () => {
-    if (navGateTimerId !== null && typeof window !== 'undefined') {
+    // Clear previous timers on rapid clicks so the single running pet keeps gliding seamlessly
+    if (navGateTimerId !== null) {
       window.clearTimeout(navGateTimerId);
       navGateTimerId = null;
     }
-    set({ navGateActive: false });
+    if (navSafetyTimerId !== null) {
+      window.clearTimeout(navSafetyTimerId);
+      navSafetyTimerId = null;
+    }
+
+    set((s) => ({
+      navGateActive: true,
+      navMinPending: true,
+      // Only increment key on initial activation so rapid clicks reuse the exact same pet DOM node
+      navGateKey: s.navGateActive ? s.navGateKey : s.navGateKey + 1,
+    }));
+
+    // Trigger route navigation / lazy import immediately in background with zero artificial delay
+    queueMicrotask(() => {
+      try {
+        onComplete();
+      } catch (err) {
+        console.error('Navigation callback error:', err);
+        get().cancelPetGateNavigation();
+      }
+    });
+
+    navGateTimerId = window.setTimeout(() => {
+      navGateTimerId = null;
+      const state = get();
+      if (state.routeLoadingCount === 0) {
+        if (navSafetyTimerId !== null) {
+          window.clearTimeout(navSafetyTimerId);
+          navSafetyTimerId = null;
+        }
+        set({ navMinPending: false, navGateActive: false });
+      } else {
+        set({ navMinPending: false });
+      }
+    }, minPassMs);
+
+    // Safety guard prevents indefinite running if a route load stalls unexpectedly
+    navSafetyTimerId = window.setTimeout(() => {
+      navSafetyTimerId = null;
+      if (navGateTimerId !== null) {
+        window.clearTimeout(navGateTimerId);
+        navGateTimerId = null;
+      }
+      set({ navMinPending: false, navGateActive: false, routeLoadingCount: 0 });
+    }, 15000);
+  },
+
+  cancelPetGateNavigation: () => {
+    if (typeof window !== 'undefined') {
+      if (navGateTimerId !== null) {
+        window.clearTimeout(navGateTimerId);
+        navGateTimerId = null;
+      }
+      if (navSafetyTimerId !== null) {
+        window.clearTimeout(navSafetyTimerId);
+        navSafetyTimerId = null;
+      }
+    }
+    set({ navMinPending: false, navGateActive: false });
   },
 
   setNetworkState: (networkState, networkMessage = null) => {

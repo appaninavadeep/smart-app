@@ -213,12 +213,14 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
   };
 
   const openModuleRoute = (to: string) => {
-    if (!user || user.id === 'guest-local') {
-      navigate('/login', { state: { from: to } });
-      return;
-    }
-    skipAutoRedirectRef.current = true;
-    navigate(to);
+    useStatusStore.getState().runPetGateNavigation(() => {
+      if (!user || user.id === 'guest-local') {
+        navigate('/login', { state: { from: to } });
+        return;
+      }
+      skipAutoRedirectRef.current = true;
+      navigate(to);
+    });
   };
 
   const handleLoginSubmit = async (values: LoginForm) => {
@@ -234,7 +236,16 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       // ignore storage errors
     }
 
+    startOperation({
+      key: 'auth-login',
+      mode: 'fullscreen',
+      category: 'auth',
+      silent: true,
+      title: 'Signing In',
+      messages: ['Verifying credentials...'],
+    });
     const res = await loginUser(values.email, values.password);
+    finishOperation('auth-login');
     if (!res.ok) {
       const msg = res.error ?? 'Sign in failed.';
       setAuthError(
@@ -244,7 +255,9 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       );
       return;
     }
-    navigate(from, { replace: true });
+    useStatusStore.getState().runPetGateNavigation(() => {
+      navigate(from, { replace: true });
+    });
   };
 
   const handleRegisterSubmit = async (values: RegisterForm) => {
@@ -255,6 +268,14 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       const perm = await requestBrowserNotificationPermission();
       notificationsGranted = perm === 'granted';
     }
+    startOperation({
+      key: 'auth-register',
+      mode: 'fullscreen',
+      category: 'auth',
+      silent: true,
+      title: 'Creating Account',
+      messages: ['Setting up account...'],
+    });
     const res = await registerUser({
       fullName: values.fullName,
       email: values.email,
@@ -263,11 +284,14 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       dailyReminderTime: values.dailyReminderTime,
       notificationsEnabled: notificationsGranted,
     });
+    finishOperation('auth-register');
     if (!res.ok) {
       setAuthError(res.error ?? 'Could not create account.');
       return;
     }
-    navigate(from, { replace: true });
+    useStatusStore.getState().runPetGateNavigation(() => {
+      navigate(from, { replace: true });
+    });
   };
 
   const handleSendOtp = async (e?: React.FormEvent) => {
@@ -284,7 +308,16 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       return;
     }
     setOtpLoading(true);
+    startOperation({
+      key: 'auth-otp-send',
+      mode: 'fullscreen',
+      category: 'auth',
+      silent: true,
+      title: 'Sending Email OTP',
+      messages: ['Sending verification code...'],
+    });
     const res = await sendEmailOtp(clean, authMode === 'signup' ? otpName.trim() : undefined);
+    finishOperation('auth-otp-send');
     setOtpLoading(false);
     if (!res.ok) {
       setAuthError(res.error ?? 'Failed to send Email OTP.');
@@ -298,18 +331,29 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
     e.preventDefault();
     setAuthError(null);
     setOtpLoading(true);
+    startOperation({
+      key: 'auth-otp-verify',
+      mode: 'fullscreen',
+      category: 'auth',
+      silent: true,
+      title: 'Verifying Code',
+      messages: ['Signing you in...'],
+    });
     const res = await verifyEmailOtp(
       otpEmail,
       otpCode,
       authMode === 'signup' ? otpName.trim() : undefined,
       authMode === 'signup' ? selectedLangs : undefined
     );
+    finishOperation('auth-otp-verify');
     setOtpLoading(false);
     if (!res.ok) {
       setAuthError(res.error ?? 'Invalid or expired Email OTP code.');
       return;
     }
-    navigate(from, { replace: true });
+    useStatusStore.getState().runPetGateNavigation(() => {
+      navigate(from, { replace: true });
+    });
   };
 
   const handleGoogleAuth = async () => {
@@ -321,6 +365,7 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       key: 'google-auth',
       mode: 'fullscreen',
       category: 'auth',
+      silent: true,
       title: 'Google Authentication',
       messages: [
         'Connecting to Google...',
@@ -584,7 +629,17 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
       {/* Preserved Top Navigation Header */}
       <header className="sticky top-0 z-30 border-b border-[var(--border-editorial)] bg-[var(--bg-base)]/72 backdrop-blur-md pt-safe">
         <div className="mx-auto flex h-14 sm:h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
-          <Link to="/" state={{ showLanding: true }} className="inline-flex items-center gap-2.5 min-h-[44px]">
+          <Link
+            to="/"
+            state={{ showLanding: true }}
+            onClick={(e) => {
+              e.preventDefault();
+              useStatusStore.getState().runPetGateNavigation(() => {
+                navigate('/', { state: { showLanding: true } });
+              });
+            }}
+            className="inline-flex items-center gap-2.5 min-h-[44px]"
+          >
             <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-md" />
             <span className="font-display text-xs sm:text-sm font-semibold tracking-[0.14em] text-[var(--fg-primary)]">
               ZEN<span className="text-[#1F3D2B] dark:text-[#E8DCC4]">VORA</span>
@@ -595,6 +650,12 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
             <Link
               to="/"
               state={{ showLanding: true }}
+              onClick={(e) => {
+                e.preventDefault();
+                useStatusStore.getState().runPetGateNavigation(() => {
+                  navigate('/', { state: { showLanding: true } });
+                });
+              }}
               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-xs font-medium text-[var(--fg-secondary)] transition hover:bg-black/5 dark:hover:bg-white/5 hover:text-[var(--fg-primary)]"
             >
               <Home className="h-3.5 w-3.5" /> Home
@@ -822,6 +883,10 @@ export const AuthExperience: React.FC<AuthExperienceProps> = ({ initialMode }) =
                       </label>
                       <Link
                         to="/forgot-password"
+                        onClick={(e) => {
+                          e.preventDefault();
+                          useStatusStore.getState().runPetGateNavigation(() => navigate('/forgot-password'));
+                        }}
                         className="font-medium text-[#5B564C] dark:text-[#B5AC9D] hover:text-[#1F3D2B] dark:hover:text-white hover:underline"
                       >
                         Forgot password?

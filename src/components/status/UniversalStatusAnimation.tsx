@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { RefreshCw, WifiOff, CheckCircle2, AlertCircle, X } from 'lucide-react';
+import { RefreshCw, WifiOff, CheckCircle2, AlertCircle, Loader2, X } from 'lucide-react';
 import type { StatusMode } from '@/stores/useStatusStore';
 
 const VIDEO_ASSET_SRC = '/media/status-bird.mp4';
@@ -244,34 +244,19 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
     return () => window.clearInterval(id);
   }, [messagesKey, safeMessages.length, cycleMs, error, isRestored]);
 
-  // Compact mini-badge inside buttons (zero button size distortion)
+  // Compact button indicator (keeps single shared pet exclusively centered on GlobalStatusHost)
   if (variant === 'button') {
     return (
-      <span
+      <Loader2
         aria-hidden="true"
-        className={`relative inline-flex h-4 w-4 shrink-0 overflow-hidden rounded-full ${className}`}
-      >
-        {prefersReduced ? (
-          <span className="m-auto h-2 w-2 rounded-full bg-[#8B5CF6]" />
-        ) : (
-          <video
-            src={cachedVideoObjectUrl || VIDEO_ASSET_SRC}
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="auto"
-            className="h-full w-full object-cover"
-            style={{ transform: 'scaleX(-1)' }}
-          />
-        )}
-      </span>
+        className={`h-3.5 w-3.5 shrink-0 ${prefersReduced ? '' : 'animate-spin'} ${className}`}
+      />
     );
   }
 
   const activeMessage = error || safeMessages[msgIndex % safeMessages.length];
 
-  // Inline status strip: compact static pet icon only (keeps Left->Right movement exclusively centered)
+  // Inline status strip (without spawning duplicate pet sprite)
   if (variant === 'inline') {
     return (
       <motion.div
@@ -290,11 +275,16 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
             : 'border-[var(--border-editorial)] text-[var(--fg-primary)]'
         } ${className}`}
       >
-        <div className="h-14 w-14 sm:h-16 sm:w-16 shrink-0">
-          <TransparentPetSprite
-            reducedMotion={prefersReduced}
-            className="h-full w-full"
-          />
+        <div className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#1F3D2B]/12 dark:bg-[#1F3D2B]/40">
+          {error ? (
+            <AlertCircle className="h-4 w-4 text-rose-500" />
+          ) : isOffline ? (
+            <WifiOff className="h-4 w-4 text-amber-500" />
+          ) : isRestored ? (
+            <CheckCircle2 className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" />
+          ) : (
+            <Loader2 className={`h-4 w-4 text-[#1F3D2B] dark:text-[#8B5CF6] ${prefersReduced ? '' : 'animate-spin'}`} />
+          )}
         </div>
 
         <div className="min-w-0 flex-1">

@@ -8,7 +8,6 @@ import { PwaInstallPrompt } from '@/components/common/PwaInstallPrompt';
 import { BrandIntroSplash } from '@/components/common/BrandIntroSplash';
 import { TopographicBackground } from '@/components/common/TopographicBackground';
 import { BubbleThemeProvider } from '@/components/common/BubbleThemeProvider';
-import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { GlobalStatusHost } from '@/components/status/GlobalStatusHost';
 import { useAppStore } from '@/stores/useAppStore';
 import { useStatusStore } from '@/stores/useStatusStore';
@@ -33,25 +32,17 @@ const queryClient = new QueryClient({
 });
 
 const RouteLoader: React.FC = () => {
-  const hasFullscreenOp = useStatusStore((s) =>
-    s.navGateActive || Object.values(s.operations).some((op) => op.mode === 'fullscreen')
-  );
-  // Prevent brief flicker during fast (<220ms) internal route chunk loads
-  const [delayedShow, setDelayedShow] = useState(false);
+  const incrementRouteLoading = useStatusStore((s) => s.incrementRouteLoading);
+  const decrementRouteLoading = useStatusStore((s) => s.decrementRouteLoading);
 
   useEffect(() => {
-    const id = window.setTimeout(() => setDelayedShow(true), 220);
-    return () => window.clearTimeout(id);
-  }, []);
+    incrementRouteLoading();
+    return () => {
+      decrementRouteLoading();
+    };
+  }, [incrementRouteLoading, decrementRouteLoading]);
 
-  if (hasFullscreenOp || !delayedShow) return null;
-  return (
-    <UniversalStatusAnimation
-      variant="fullscreen"
-      hideCaption
-      messages={[]}
-    />
-  );
+  return null;
 };
 
 class AppErrorBoundary extends Component<
