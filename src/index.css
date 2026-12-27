@@ -1049,3 +1049,70 @@ dialog::backdrop {
   25% { opacity: 0.85; }
   100% { transform: translateY(-42px); opacity: 0; }
 }
+
+/* ZENVORA Split-Screen Auth Slider (700ms GPU compositor transition) */
+.zv-auth-slider {
+  transition: opacity 220ms ease;
+}
+
+.zv-auth-bg-pan {
+  transform: scale(1.04);
+}
+
+.zv-auth-pane {
+  transition: opacity 260ms ease;
+}
+
+@media (min-width: 768px) and (prefers-reduced-motion: no-preference) {
+  .zv-auth-slider {
+    transition:
+      translate 700ms cubic-bezier(0.65, 0, 0.35, 1),
+      transform 700ms cubic-bezier(0.65, 0, 0.35, 1),
+      opacity 320ms ease;
+    will-change: translate, transform;
+  }
+
+  .zv-auth-bg-pan {
+    transition:
+      translate 750ms cubic-bezier(0.65, 0, 0.35, 1),
+      scale 750ms cubic-bezier(0.65, 0, 0.35, 1),
+      transform 750ms cubic-bezier(0.65, 0, 0.35, 1);
+    will-change: translate, transform;
+  }
+
+  .zv-auth-pane {
+    transition:
+      opacity 540ms cubic-bezier(0.4, 0, 0.2, 1),
+      translate 680ms cubic-bezier(0.65, 0, 0.35, 1),
+      transform 680ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zv-auth-overlay-copy {
+    transition:
+      opacity 480ms cubic-bezier(0.4, 0, 0.2, 1),
+      translate 640ms cubic-bezier(0.65, 0, 0.35, 1),
+      transform 640ms cubic-bezier(0.65, 0, 0.35, 1);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .zv-auth-mobile-slide {
+    animation: zv-mobile-auth-in 540ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+@keyframes zv-mobile-auth-in {
+  from { opacity: 0; transform: translate3d(20px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .zv-auth-slider,
+  .zv-auth-bg-pan,
+  .zv-auth-pane,
+  .zv-auth-overlay-copy {
+    transition: opacity 160ms ease;
+  }
+}

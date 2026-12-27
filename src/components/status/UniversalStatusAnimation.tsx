@@ -206,6 +206,7 @@ interface UniversalStatusAnimationProps {
   retryLabel?: string;
   onDismiss?: () => void;
   dismissLabel?: string;
+  hideCaption?: boolean;
   className?: string;
 }
 
@@ -225,6 +226,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
   retryLabel = 'Try Again',
   onDismiss,
   dismissLabel = 'Dismiss',
+  hideCaption = false,
   className = '',
 }) => {
   const prefersReduced = Boolean(useReducedMotion());
@@ -369,7 +371,8 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
         </div>
       </div>
 
-      {/* Editorial Status Caption Card */}
+      {/* Editorial Status Caption Card (hidden for silent route/app loads unless error/offline) */}
+      {(!hideCaption || Boolean(error) || isOffline || isRestored) && (
       <div className="mt-3 flex max-w-md flex-col items-center rounded-xl border border-[rgba(232,220,196,0.2)] bg-[#0C0C0C]/92 px-5 py-3.5 text-center shadow-xl">
         {(isOffline || isRestored || error) && (
           <div
@@ -443,6 +446,7 @@ export const UniversalStatusAnimation: React.FC<UniversalStatusAnimationProps> =
           </div>
         )}
       </div>
+      )}
     </motion.div>
   );
 };

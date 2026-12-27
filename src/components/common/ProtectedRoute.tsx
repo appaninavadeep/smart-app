@@ -25,7 +25,8 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
     return (
       <UniversalStatusAnimation
         variant="fullscreen"
-        title={hasPendingOAuth ? 'Completing Google Sign-In' : 'Restoring Session'}
+        hideCaption={!hasPendingOAuth}
+        title={hasPendingOAuth ? 'Completing Google Sign-In' : undefined}
         messages={
           hasPendingOAuth
             ? [
@@ -34,7 +35,7 @@ export const ProtectedRoute: React.FC<{ children: React.ReactNode }> = ({ childr
                 'Establishing a secure connection...',
                 'Completing authentication...',
               ]
-            : ['Fetching your information...', 'Verifying your session...', 'Almost there...']
+            : []
         }
       />
     );

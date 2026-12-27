@@ -16,7 +16,6 @@ import { registerServiceWorker } from '@/utils/notifications';
 
 const Login = lazy(() => import('@/pages/Login').then((m) => ({ default: m.Login })));
 const AuthCallback = lazy(() => import('@/pages/AuthCallback').then((m) => ({ default: m.AuthCallback })));
-const Register = lazy(() => import('@/pages/Register').then((m) => ({ default: m.Register })));
 const ForgotPassword = lazy(() => import('@/pages/ForgotPassword').then((m) => ({ default: m.ForgotPassword })));
 const ResetPassword = lazy(() => import('@/pages/ResetPassword').then((m) => ({ default: m.ResetPassword })));
 const Onboarding = lazy(() => import('@/pages/Onboarding').then((m) => ({ default: m.Onboarding })));
@@ -49,8 +48,8 @@ const RouteLoader: React.FC = () => {
   return (
     <UniversalStatusAnimation
       variant="fullscreen"
-      title="Loading Workspace"
-      messages={['Preparing your Zenvora section...', 'Almost ready...']}
+      hideCaption
+      messages={[]}
     />
   );
 };
@@ -156,7 +155,7 @@ const AnimatedRoutes: React.FC<{ introReady: boolean }> = ({ introReady }) => {
           <Route path="/" element={<RootLandingOrLanguage introReady={introReady} />} />
           <Route path="/login" element={<Login />} />
           <Route path="/auth/callback" element={<AuthCallback />} />
-          <Route path="/register" element={<Register />} />
+          <Route path="/register" element={<Login />} />
           <Route path="/forgot-password" element={<ForgotPassword />} />
           <Route path="/reset-password" element={<ResetPassword />} />
           <Route

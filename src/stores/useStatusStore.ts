@@ -129,7 +129,7 @@ const ROUTE_TRANSITION_META: Record<string, { title: string; messages: string[] 
   },
   '/settings': {
     title: 'Opening Settings',
-    messages: ['Loading workspace preferences...', 'Applying your configuration...'],
+    messages: ['Applying your preferences...'],
   },
 };
 
