@@ -13,6 +13,7 @@ import { AppShell } from '@/components/navigation/AppShell';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
 import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 import { type LanguageCode } from '@/types';
 import { LanguagePicker } from '@/components/common/LanguagePicker';
 import {
@@ -67,11 +68,13 @@ export const Settings: React.FC = () => {
   };
 
   const closeSettings = () => {
-    if ((window.history.state as { idx?: number } | null)?.idx && (window.history.state as { idx: number }).idx > 0) {
-      navigate(-1);
-    } else {
-      navigate('/language');
-    }
+    useStatusStore.getState().runPetGateNavigation(() => {
+      if ((window.history.state as { idx?: number } | null)?.idx && (window.history.state as { idx: number }).idx > 0) {
+        navigate(-1);
+      } else {
+        navigate('/language');
+      }
+    });
   };
 
   const saveProfile = async (e: React.FormEvent) => {
@@ -80,6 +83,14 @@ export const Settings: React.FC = () => {
     const activeUser = useAppStore.getState().user;
     if (!activeUser || activeUser.id === 'guest-local') return;
     setSavingPrefs(true);
+    useStatusStore.getState().startOperation({
+      key: 'settings-save',
+      mode: 'fullscreen',
+      category: 'settings',
+      silent: true,
+      title: 'Saving Preferences',
+      messages: ['Applying preferences...'],
+    });
     try {
       const cleanLangs: LanguageCode[] = Array.from(new Set(langs)).slice(0, 6);
       const nextLangs: LanguageCode[] = cleanLangs.length
@@ -93,6 +104,7 @@ export const Settings: React.FC = () => {
       });
       closeSettings();
     } finally {
+      useStatusStore.getState().finishOperation('settings-save');
       setSavingPrefs(false);
     }
   };
@@ -134,7 +146,7 @@ export const Settings: React.FC = () => {
                 Switch between Warm Sand Beige (light), Obsidian Black (dark), or your system preference.
               </p>
             </div>
-            <span className="h-2 w-2 rounded-full bg-[#8B5CF6]" aria-hidden="true" />
+            <span className="h-2 w-2 shrink-0 rounded-full bg-[#8B5CF6]" aria-hidden="true" />
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -216,14 +228,6 @@ export const Settings: React.FC = () => {
             <span className="block text-xs text-[var(--fg-secondary)] mb-2">Active Indian languages (all 23 supported)</span>
             <LanguagePicker selected={langs} onChange={setLangs} compact />
           </div>
-
-          {savingPrefs && (
-            <UniversalStatusAnimation
-              variant="inline"
-              title="Saving Preferences"
-              messages={['Updating profile & language preferences...', 'Syncing settings...']}
-            />
-          )}
 
           <button
             type="submit"
@@ -379,7 +383,7 @@ export const Settings: React.FC = () => {
             type="button"
             onClick={async () => {
               await logout();
-              navigate('/login');
+              useStatusStore.getState().runPetGateNavigation(() => navigate('/login'));
             }}
             className="zv-btn-secondary inline-flex items-center gap-2 rounded-xl px-4 py-2.5 text-xs font-medium"
           >
@@ -403,7 +407,7 @@ export const Settings: React.FC = () => {
         onCancel={() => setConfirmDelete(false)}
         onConfirm={async () => {
           await deleteAccount();
-          navigate('/');
+          useStatusStore.getState().runPetGateNavigation(() => navigate('/', { state: { showLanding: true } }));
         }}
       />
     </AppShell>

@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff, Lock } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 import { supabase } from '@/services/supabase';
 import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 
@@ -50,14 +51,26 @@ export const ResetPassword: React.FC = () => {
       return;
     }
     setLoading(true);
+    useStatusStore.getState().startOperation({
+      key: 'reset-password',
+      mode: 'fullscreen',
+      category: 'auth',
+      title: 'Updating password',
+      silent: true,
+      messages: ['Updating password...'],
+    });
     const res = await updatePassword(password);
+    useStatusStore.getState().finishOperation('reset-password');
     setLoading(false);
     if (!res.ok) {
       setError(res.error ?? 'Could not update password.');
       return;
     }
     setDone(true);
-    window.setTimeout(() => navigate('/language', { replace: true }), 1400);
+    window.setTimeout(
+      () => useStatusStore.getState().runPetGateNavigation(() => navigate('/language', { replace: true })),
+      1400
+    );
   };
 
   return (
@@ -88,11 +101,22 @@ export const ResetPassword: React.FC = () => {
             </div>
             <Link
               to="/forgot-password"
+              onClick={(e) => {
+                e.preventDefault();
+                useStatusStore.getState().runPetGateNavigation(() => navigate('/forgot-password'));
+              }}
               className="zv-btn-primary block w-full text-center rounded-xl py-2.5 text-xs font-semibold"
             >
               Request New Reset Link
             </Link>
-            <Link to="/login" className="block text-center text-xs text-[#1F3D2B] dark:text-[#E8DCC4] hover:underline">
+            <Link
+              to="/login"
+              onClick={(e) => {
+                e.preventDefault();
+                useStatusStore.getState().runPetGateNavigation(() => navigate('/login'));
+              }}
+              className="block text-center text-xs text-[#1F3D2B] dark:text-[#E8DCC4] hover:underline"
+            >
               Back to Sign In
             </Link>
           </div>

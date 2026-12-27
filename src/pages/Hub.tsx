@@ -1,5 +1,5 @@
 import React from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   ArrowRight,
   CalendarCheck2,
@@ -10,9 +10,11 @@ import {
 } from 'lucide-react';
 import { AppShell } from '@/components/navigation/AppShell';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 import { computeStreak, todayKey } from '@/utils/planner';
 
 export const Hub: React.FC = () => {
+  const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
   const goals = useAppStore((s) => s.goals);
   const dailyTasks = useAppStore((s) => s.dailyTasks);
@@ -23,6 +25,11 @@ export const Hub: React.FC = () => {
   const todayTasks = dailyTasks.filter((t) => t.task_date === today && t.target_amount > 0);
   const activeGoals = goals.filter((g) => g.status === 'active').length;
   const streak = computeStreak(dailyTasks, today);
+
+  const openWithPet = (e: React.MouseEvent<HTMLAnchorElement>, to: string) => {
+    e.preventDefault();
+    useStatusStore.getState().runPetGateNavigation(() => navigate(to));
+  };
 
   return (
     <AppShell>
@@ -41,7 +48,7 @@ export const Hub: React.FC = () => {
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <Link to="/planner" className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
+          <Link to="/planner" onClick={(e) => openWithPet(e, '/planner')} className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
             <div className="flex items-center justify-between">
               <div className="zv-icon-badge grid h-10 w-10 place-items-center rounded-xl">
                 <CalendarCheck2 className="h-5 w-5" />
@@ -54,7 +61,7 @@ export const Hub: React.FC = () => {
             </p>
           </Link>
 
-          <Link to="/language" className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
+          <Link to="/language" onClick={(e) => openWithPet(e, '/language')} className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
             <div className="flex items-center justify-between">
               <div className="zv-icon-badge grid h-10 w-10 place-items-center rounded-xl">
                 <Globe2 className="h-5 w-5" />
@@ -67,7 +74,7 @@ export const Hub: React.FC = () => {
             </p>
           </Link>
 
-          <Link to="/scanner" className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
+          <Link to="/scanner" onClick={(e) => openWithPet(e, '/scanner')} className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
             <div className="flex items-center justify-between">
               <div className="zv-icon-badge grid h-10 w-10 place-items-center rounded-xl">
                 <Camera className="h-5 w-5" />
@@ -78,7 +85,7 @@ export const Hub: React.FC = () => {
             <p className="mt-1 text-xs text-[var(--fg-secondary)]">Scan &amp; export crisp A4 PDFs</p>
           </Link>
 
-          <Link to="/vault" className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
+          <Link to="/vault" onClick={(e) => openWithPet(e, '/vault')} className="group block glass-panel rounded-2xl p-5 transition hover:border-[#8B5CF6]/55 hover:-translate-y-0.5">
             <div className="flex items-center justify-between">
               <div className="zv-icon-badge grid h-10 w-10 place-items-center rounded-xl">
                 <FolderLock className="h-5 w-5" />

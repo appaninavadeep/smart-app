@@ -67,6 +67,14 @@ export const AppShell: React.FC<AppShellProps> = ({ children, fullBleed = false 
             />
             <Link
               to="/"
+              state={{ showLanding: true }}
+              onClick={(e) => {
+                e.preventDefault();
+                useStatusStore.getState().runPetGateNavigation(() => {
+                  navigate('/', { state: { showLanding: true } });
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                });
+              }}
               aria-label="Zenvora landing page"
               title="Zenvora Home"
               className="flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-card)]/95 transition hover:border-[#1F3D2B]"

@@ -130,7 +130,9 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
   const handleGoHome = () => {
     closeMenu(false);
     if (location.pathname !== '/') {
-      navigate('/');
+      useStatusStore.getState().runPetGateNavigation(() => {
+        navigate('/', { state: { showLanding: true } });
+      });
     }
   };
 
@@ -139,11 +141,15 @@ export const FullscreenMenu: React.FC<FullscreenMenuProps> = ({
       closeMenu(false);
       await logout();
       if (window.location.pathname !== '/login' && window.location.pathname !== '/register') {
-        navigate('/login', { replace: true });
+        useStatusStore.getState().runPetGateNavigation(() => {
+          navigate('/login', { replace: true });
+        });
       }
     } else {
       closeMenu(false);
-      navigate('/login');
+      useStatusStore.getState().runPetGateNavigation(() => {
+        navigate('/login');
+      });
     }
   };
 

@@ -18,6 +18,7 @@ export const AuthCallback: React.FC = () => {
   const initAuth = useAppStore((s) => s.initAuth);
   const loginWithGoogle = useAppStore((s) => s.loginWithGoogle);
   const reportNetworkFailure = useStatusStore((s) => s.reportNetworkFailure);
+  const startOperation = useStatusStore((s) => s.startOperation);
   const finishOperation = useStatusStore((s) => s.finishOperation);
 
   const [urlError] = useState<string | null>(() => extractOAuthErrorFromUrl());
@@ -61,10 +62,13 @@ export const AuthCallback: React.FC = () => {
     }
 
     const timer = window.setTimeout(() => {
-      navigate(target, { replace: true });
-    }, 120);
+      finishOperation('auth-callback');
+      useStatusStore.getState().runPetGateNavigation(() => {
+        navigate(target, { replace: true });
+      });
+    }, 80);
     return () => window.clearTimeout(timer);
-  }, [authInitialized, user, urlError, navigate]);
+  }, [authInitialized, user, urlError, navigate, finishOperation]);
 
   const displayedError =
     urlError ||
@@ -72,6 +76,22 @@ export const AuthCallback: React.FC = () => {
     (authInitialized && !user
       ? lastSyncError || 'Google authentication did not finish or the session could not be verified. Please try again.'
       : null);
+
+  useEffect(() => {
+    if (displayedError || user) {
+      finishOperation('auth-callback');
+      return;
+    }
+    startOperation({
+      key: 'auth-callback',
+      mode: 'fullscreen',
+      category: 'auth',
+      silent: true,
+      title: 'Google Sign-In',
+      messages: ['Verifying account...'],
+    });
+    return () => finishOperation('auth-callback');
+  }, [displayedError, user, startOperation, finishOperation]);
 
   const handleRetryGoogle = async () => {
     if (retrying) return;
@@ -98,10 +118,14 @@ export const AuthCallback: React.FC = () => {
   };
 
   return (
-    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[var(--bg-base)] px-4 py-10">
+    <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-transparent px-4 py-10">
       <div className="zv-surface relative z-10 w-full max-w-md rounded-2xl p-7 sm:p-9 shadow-xl">
         <div className="text-center">
-          <Link to="/" className="inline-flex items-center gap-2.5 justify-center">
+          <Link
+            to="/"
+            state={{ showLanding: true }}
+            className="inline-flex items-center gap-2.5 justify-center"
+          >
             <img src="/icons/icon.svg" alt="Zenvora logo" className="h-8 w-8 rounded-md" />
             <span className="font-display text-lg font-bold tracking-[0.12em] text-[var(--fg-primary)]">
               ZEN<span className="text-[#1F3D2B] dark:text-[#E8DCC4]">VORA</span>
@@ -145,23 +169,8 @@ export const AuthCallback: React.FC = () => {
               <p className="text-sm font-semibold text-[var(--fg-primary)]">
                 Signed in as {user.email || user.full_name}
               </p>
-              <p className="text-xs text-[var(--fg-secondary)]">Opening your Zenvora workspace...</p>
             </div>
-          ) : (
-            <div className="mt-6">
-              <UniversalStatusAnimation
-                variant="inline"
-                title="Completing Google Sign-In"
-                messages={[
-                  'Connecting to Google...',
-                  'Verifying your account...',
-                  'Establishing a secure connection...',
-                  'Fetching your information...',
-                  'Almost there...',
-                ]}
-              />
-            </div>
-          )}
+          ) : null}
         </div>
       </div>
     </div>

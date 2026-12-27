@@ -26,6 +26,7 @@ import {
   AlertCircle,
 } from 'lucide-react';
 import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
+import { useStatusStore } from '@/stores/useStatusStore';
 import {
   MATRIX_LANG_MAP,
   MATRIX_LANGUAGES,
@@ -450,6 +451,14 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
     setLoading(true);
     setError(null);
     setShowPractice(false);
+    useStatusStore.getState().startOperation({
+      key: 'translate-matrix',
+      mode: 'fullscreen',
+      category: 'translation',
+      silent: true,
+      title: 'Translating',
+      messages: ['Translating message...'],
+    });
     try {
       const data = await translateText({
         text: clean,
@@ -479,6 +488,7 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       if ((err as Error)?.name === 'AbortError') return;
       setError(err instanceof Error ? err.message : 'Translation failed. Please try again.');
     } finally {
+      useStatusStore.getState().finishOperation('translate-matrix');
       setLoading(false);
     }
   };
@@ -839,17 +849,6 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
                   </button>
                 </div>
               </div>
-              {loading && (
-                <UniversalStatusAnimation
-                  variant="inline"
-                  title="Language Translation"
-                  messages={[
-                    'Translating your message...',
-                    'Refining tone & natural phrasing...',
-                    'Almost ready...',
-                  ]}
-                />
-              )}
             </div>
           </div>
 

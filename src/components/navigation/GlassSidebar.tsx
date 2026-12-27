@@ -159,8 +159,8 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
                   <Icon
                     className={`h-[18px] w-[18px] shrink-0 transition-transform duration-200 group-hover:scale-110 ${
                       !isCollapsedMode ? 'group-hover:translate-x-0.5' : ''
-                    } ${item.iconClassName || ''}`}
-                    style={item.iconColor ? { color: item.iconColor } : undefined}
+                    } ${isActive ? 'text-current' : item.iconClassName || ''}`}
+                    style={!isActive && item.iconColor ? { color: item.iconColor } : undefined}
                   />
                   {!isCollapsedMode && (
                     <span className="truncate leading-tight">{item.label}</span>
@@ -329,8 +329,8 @@ export const GlassSidebar: React.FC<GlassSidebarProps> = ({
                     />
                   )}
                   <Icon
-                    className={`relative z-10 h-4 w-4 shrink-0 ${item.iconClassName || ''}`}
-                    style={item.iconColor ? { color: item.iconColor } : undefined}
+                    className={`relative z-10 h-4 w-4 shrink-0 ${isActive ? 'text-current' : item.iconClassName || ''}`}
+                    style={!isActive && item.iconColor ? { color: item.iconColor } : undefined}
                   />
                   <span className="relative z-10">{item.label}</span>
                   {item.badge && <span className="relative z-10">{item.badge}</span>}

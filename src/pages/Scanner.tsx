@@ -44,6 +44,7 @@ import { PerspectiveCornerEditor } from '@/components/scanner/PerspectiveCornerE
 import { QrScannerPanel } from '@/components/scanner/QrScannerPanel';
 import { ScannerDocumentsPanel } from '@/components/scanner/ScannerDocumentsPanel';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 import type {
   CornerPoint,
   EnhancementMode,
@@ -349,6 +350,14 @@ export const Scanner: React.FC = () => {
 
     setSavingToVault(true);
     setSaveError(null);
+    useStatusStore.getState().startOperation({
+      key: 'scanner-save',
+      mode: 'fullscreen',
+      category: 'scanner',
+      silent: true,
+      title: 'Saving Document',
+      messages: ['Saving to Vault...'],
+    });
     try {
       let chosenFolderId = saveFolderId || folders[0]?.id || null;
       if (creatingFolder && newFolderName.trim()) {
@@ -419,6 +428,7 @@ export const Scanner: React.FC = () => {
     } catch (err) {
       setSaveError(err instanceof Error ? err.message : 'Failed to save document to Vault.');
     } finally {
+      useStatusStore.getState().finishOperation('scanner-save');
       setSavingToVault(false);
     }
   };
@@ -907,7 +917,7 @@ export const Scanner: React.FC = () => {
             label,
             hint,
             icon,
-            iconClassName: accent,
+            iconClassName: active ? 'text-[#E8DCC4]' : accent,
             active,
             onClick,
             badge:
@@ -980,18 +990,6 @@ export const Scanner: React.FC = () => {
               </button>
             </div>
           </div>
-
-          {savingToVault && (
-            <UniversalStatusAnimation
-              variant="inline"
-              title="Saving to Document Vault"
-              messages={[
-                'Securing document pages...',
-                'Storing directly inside your Vault...',
-                'Almost finished...',
-              ]}
-            />
-          )}
 
           {statusMsg && !savingToVault && (
             <div className="cam-surface rounded-xl border border-[#8B5CF6]/45 px-4 py-2.5 text-xs font-medium text-[var(--fg-primary)]">
@@ -2076,14 +2074,6 @@ export const Scanner: React.FC = () => {
                 )}
               </div>
             </div>
-
-            {savingToVault && (
-              <UniversalStatusAnimation
-                variant="inline"
-                title="Saving to Vault"
-                messages={['Uploading document safely...', 'Syncing folder index...']}
-              />
-            )}
 
             <div className="flex justify-end gap-2 pt-2">
               <button

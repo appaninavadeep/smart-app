@@ -412,6 +412,12 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
     });
   };
 
+  const navigateWithPet = (to: string, state?: Record<string, unknown>) => {
+    useStatusStore.getState().runPetGateNavigation(() => {
+      navigate(to, state ? { state } : undefined);
+    });
+  };
+
   useEffect(() => {
     const hasOAuthReturn =
       window.location.search.includes('code=') ||
@@ -495,7 +501,7 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
             </button>
             <button
               type="button"
-              onClick={() => navigate('/login', { state: { allowAuthSwitch: true } })}
+              onClick={() => navigateWithPet('/login', { allowAuthSwitch: true })}
               className="slh-mobile-target rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-card)]/70 px-3.5 sm:px-4 py-2 min-h-[40px] text-xs font-semibold text-[var(--fg-primary)] transition duration-200 hover:border-[#1F3D2B] hover:bg-[var(--bg-card)] active:scale-[0.97] touch-manipulation"
             >
               Sign In
@@ -658,7 +664,7 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
             </button>
             <button
               type="button"
-              onClick={() => navigate('/login', { state: { allowAuthSwitch: true } })}
+              onClick={() => navigateWithPet('/login', { allowAuthSwitch: true })}
               className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-[var(--border-editorial)] bg-[var(--bg-card)]/92 px-6 text-xs sm:text-sm font-semibold text-[var(--fg-primary)] transition hover:border-[#1F3D2B] hover:bg-[var(--bg-subcard)] active:scale-[0.98]"
             >
               <span>Sign In</span>
@@ -1016,7 +1022,7 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
             </button>
             <button
               type="button"
-              onClick={() => navigate('/login', { state: { allowAuthSwitch: true } })}
+              onClick={() => navigateWithPet('/login', { allowAuthSwitch: true })}
               className="rounded-xl border border-[#E8DCC4]/30 px-6 py-3 text-sm font-semibold text-[#F4EFE6] transition duration-200 hover:bg-white/10 active:scale-[0.98]"
             >
               Sign In
@@ -1029,7 +1035,14 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
       <footer className="border-t border-[rgba(232,220,196,0.14)] bg-[#0C0C0C] px-4 sm:px-8 py-14 text-[#F4EFE6]">
         <div className="mx-auto max-w-6xl flex flex-col md:flex-row items-start md:items-center justify-between gap-10">
           <div className="space-y-3 max-w-sm">
-            <Link to="/" className="inline-flex items-center gap-2.5">
+            <Link
+              to="/"
+              onClick={(e) => {
+                e.preventDefault();
+                navigateWithPet('/', { showLanding: true });
+              }}
+              className="inline-flex items-center gap-2.5"
+            >
               <img src="/icons/icon.svg" alt="Zenvora logo" className="h-7 w-7 rounded-lg" />
               <span className="font-display text-sm font-semibold tracking-[0.14em] text-[#F4EFE6]">
                 ZEN<span className="text-[#E8DCC4]">VORA</span>
@@ -1053,8 +1066,8 @@ export const LandingPage: React.FC<{ introReady?: boolean }> = ({
             <div className="space-y-2.5">
               <p className="font-semibold uppercase tracking-[0.16em] !text-[#E8DCC4]">Account</p>
               <ul className="space-y-2 !text-[#B5AC9D]">
-                <li><Link to="/login" className="hover:text-[#F4EFE6] transition">Sign In</Link></li>
-                <li><Link to="/register" className="hover:text-[#F4EFE6] transition">Create Account</Link></li>
+                <li><button type="button" onClick={() => navigateWithPet('/login', { allowAuthSwitch: true })} className="hover:text-[#F4EFE6] transition">Sign In</button></li>
+                <li><button type="button" onClick={() => navigateWithPet('/register', { allowAuthSwitch: true })} className="hover:text-[#F4EFE6] transition">Create Account</button></li>
                 <li><a href="#features" className="hover:text-[#F4EFE6] transition">Features</a></li>
                 <li><a href="#languages" className="hover:text-[#F4EFE6] transition">Languages</a></li>
               </ul>

@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
+import { useStatusStore } from '@/stores/useStatusStore';
 import type { ScannedPage } from '@/types';
 import { OCR_LANGUAGES, runOcrOnImage } from '@/utils/scannerTools';
 
@@ -50,6 +51,14 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
     setErrorMsg(null);
     setProgressPct(4);
     setProgressStatus('Initializing browser OCR worker...');
+    useStatusStore.getState().startOperation({
+      key: 'scanner-ocr',
+      mode: 'fullscreen',
+      category: 'scanner',
+      silent: true,
+      title: 'Extracting Text',
+      messages: ['Reading document locally...'],
+    });
     try {
       const result = await runOcrOnImage(activePage.processedDataUrl, ocrLang, (pct, status) => {
         setProgressPct(pct);
@@ -68,6 +77,7 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
           : 'OCR engine failed to process this page.'
       );
     } finally {
+      useStatusStore.getState().finishOperation('scanner-ocr');
       setRunning(false);
     }
   };
@@ -153,14 +163,6 @@ export const OcrPanel: React.FC<OcrPanelProps> = ({
 
       {running && (
         <div className="space-y-2.5">
-          <UniversalStatusAnimation
-            variant="inline"
-            title={`Extracting Text (${progressPct}%)`}
-            messages={[
-              progressStatus || 'Reading document locally...',
-              'Recognizing characters & preserving spacing...',
-            ]}
-          />
           <div className="h-2 w-full overflow-hidden rounded-full bg-[var(--bg-subcard)]">
             <div
               className="h-full rounded-full bg-[#1F3D2B] dark:bg-[#8B5CF6] transition-all"

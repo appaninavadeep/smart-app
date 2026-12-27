@@ -1,5 +1,5 @@
-/* Zenvora Service Worker v10 — New Zenvora PNG/SVG Icons, Offline Media & Safe Fallback */
-const CACHE_NAME = 'zenvora-v11';
+/* Zenvora Service Worker v12 — Zenvora Icons, Offline Media, Auth Backdrop & Safe Fallback */
+const CACHE_NAME = 'zenvora-v12';
 const APP_SHELL = [
   '/',
   '/offline.html',
@@ -10,6 +10,7 @@ const APP_SHELL = [
   '/icons/zenvora-192.png',
   '/icons/zenvora-512.png',
   '/icons/zenvora-maskable-512.png',
+  '/images/auth-mountains.jpg',
   '/media/status-bird.mp4',
   '/sounds/level-win.mp3',
   '/sounds/stage-win.mp3',

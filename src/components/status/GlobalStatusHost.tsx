@@ -12,8 +12,8 @@ import {
 } from '@/stores/useStatusStore';
 
 /**
- * Global host that guarantees AT MOST ONE centered pet animation instance renders
- * at any time in the exact middle of the webpage (network, async ops, or 2s nav gate).
+ * Single centralized global host guaranteeing AT MOST ONE pet animation instance
+ * runs smoothly left-to-right across navigation, lazy loading, and background tasks.
  */
 export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
   suppressFullscreen = false,
@@ -21,7 +21,7 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
   const prefersReduced = Boolean(useReducedMotion());
   const operations = useStatusStore((s) => s.operations);
   const navGateActive = useStatusStore((s) => s.navGateActive);
-  const navGateKey = useStatusStore((s) => s.navGateKey);
+  const routeLoadingCount = useStatusStore((s) => s.routeLoadingCount);
   const networkState = useStatusStore((s) => s.networkState);
   const offlineOverlayDismissed = useStatusStore((s) => s.offlineOverlayDismissed);
   const initNetworkListeners = useStatusStore((s) => s.initNetworkListeners);
@@ -50,63 +50,75 @@ export const GlobalStatusHost: React.FC<{ suppressFullscreen?: boolean }> = ({
       (networkState === 'unstable' && !offlineOverlayDismissed) ||
       networkState === 'restored');
 
+  const isSilentPetLoading =
+    !suppressFullscreen &&
+    !showNetworkModal &&
+    (navGateActive || routeLoadingCount > 0 || Boolean(activeFullscreenOp?.silent && !activeFullscreenOp.error));
+
+  const showFullStatusCard =
+    !suppressFullscreen &&
+    (showNetworkModal || Boolean(activeFullscreenOp && (!activeFullscreenOp.silent || activeFullscreenOp.error)));
+
   return (
     <AnimatePresence mode="wait">
-      {!suppressFullscreen && showNetworkModal ? (
+      {showFullStatusCard ? (
         <UniversalStatusAnimation
-          key={`network-${networkState}`}
+          key={showNetworkModal ? `network-${networkState}` : `op-${activeFullscreenOp?.key}`}
           variant="fullscreen"
           title={
-            networkState === 'restored'
-              ? 'Connection Restored'
-              : networkState === 'unstable'
-              ? 'Reconnecting...'
-              : 'No Internet Connection'
+            showNetworkModal
+              ? networkState === 'restored'
+                ? 'Connection Restored'
+                : networkState === 'unstable'
+                ? 'Reconnecting...'
+                : 'No Internet Connection'
+              : activeFullscreenOp?.title
           }
           messages={
-            networkState === 'restored' ? RESTORED_MESSAGES : OFFLINE_MESSAGES
+            showNetworkModal
+              ? networkState === 'restored'
+                ? RESTORED_MESSAGES
+                : OFFLINE_MESSAGES
+              : activeFullscreenOp?.messages ?? ['Please wait...']
           }
-          isOffline={networkState === 'offline' || networkState === 'unstable'}
-          isRestored={networkState === 'restored'}
+          isOffline={showNetworkModal && (networkState === 'offline' || networkState === 'unstable')}
+          isRestored={showNetworkModal && networkState === 'restored'}
+          error={!showNetworkModal ? activeFullscreenOp?.error : undefined}
           onRetry={
-            networkState === 'restored'
-              ? undefined
-              : () => {
-                  void verifyConnectivity();
-                }
+            showNetworkModal
+              ? networkState === 'restored'
+                ? undefined
+                : () => {
+                    void verifyConnectivity();
+                  }
+              : activeFullscreenOp?.onRetry
           }
-          retryLabel="Retry Connection"
+          retryLabel={showNetworkModal ? 'Retry Connection' : 'Try Again'}
           onDismiss={
-            networkState === 'restored' ? undefined : dismissOfflineOverlay
+            showNetworkModal
+              ? networkState === 'restored'
+                ? undefined
+                : dismissOfflineOverlay
+              : activeFullscreenOp?.onDismiss
           }
-          dismissLabel="Continue Offline"
+          dismissLabel={showNetworkModal ? 'Continue Offline' : 'Dismiss'}
         />
-      ) : !suppressFullscreen && activeFullscreenOp ? (
-        <UniversalStatusAnimation
-          key={`op-${activeFullscreenOp.key}`}
-          variant="fullscreen"
-          title={activeFullscreenOp.title}
-          messages={activeFullscreenOp.messages}
-          error={activeFullscreenOp.error}
-          onRetry={activeFullscreenOp.onRetry}
-          onDismiss={activeFullscreenOp.onDismiss}
-        />
-      ) : !suppressFullscreen && navGateActive ? (
-        /* Single Bigger Centered Left -> Right Pet Gate (1s, blurred transparent backdrop) */
+      ) : isSilentPetLoading ? (
+        /* Single Shared Continuous Left->Right Running Pet (navigation + background loading) */
         <motion.div
-          key={`nav-gate-${navGateKey}`}
+          key="global-pet-overlay"
           role="status"
           aria-live="polite"
-          aria-label="Opening section"
+          aria-label="Loading"
           data-zv-nav-pet="true"
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
-          transition={{ duration: prefersReduced ? 0.1 : 0.16, ease: 'easeOut' }}
-          className="fixed inset-0 z-[150] flex items-center justify-center px-3 sm:px-6 bg-black/25 backdrop-blur-md"
+          transition={{ duration: prefersReduced ? 0.08 : 0.16, ease: 'easeOut' }}
+          className="fixed inset-0 z-[150] flex items-center justify-center px-3 sm:px-6 bg-black/25 backdrop-blur-md pointer-events-none"
         >
           <div className="zv-pet-lane mx-auto max-w-4xl h-40 sm:h-52 md:h-60 flex items-center">
-            <div className="zv-pet-runner zv-pet-runner-once h-40 w-40 sm:h-52 sm:w-52 md:h-60 md:w-60">
+            <div className="zv-pet-runner zv-pet-runner-fullscreen h-40 w-40 sm:h-52 sm:w-52 md:h-60 md:w-60">
               <TransparentPetSprite
                 reducedMotion={prefersReduced}
                 className="h-full w-full"

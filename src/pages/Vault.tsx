@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import {
   Camera,
   Download,
@@ -17,14 +17,15 @@ import {
 import { AppShell } from '@/components/navigation/AppShell';
 import { GlassSidebar } from '@/components/navigation/GlassSidebar';
 import { ConfirmDialog } from '@/components/common/ConfirmDialog';
-import { UniversalStatusAnimation } from '@/components/status/UniversalStatusAnimation';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 import { formatBytes } from '@/utils/imageProcessor';
 import { getVaultBlob } from '@/utils/vaultDb';
 import { isSupabaseConfigured, supabase } from '@/services/supabase';
 import type { VaultDocument } from '@/types';
 
 export const Vault: React.FC = () => {
+  const navigate = useNavigate();
   const user = useAppStore((s) => s.user);
   const folders = useAppStore((s) => s.folders);
   const documents = useAppStore((s) => s.documents);
@@ -94,6 +95,14 @@ export const Vault: React.FC = () => {
 
   const handlePreview = async (doc: VaultDocument) => {
     setVaultBusyMsg(`Loading "${doc.title}"...`);
+    useStatusStore.getState().startOperation({
+      key: 'vault-busy',
+      mode: 'fullscreen',
+      category: 'vault',
+      silent: true,
+      title: 'Vault',
+      messages: [`Loading "${doc.title}"...`],
+    });
     try {
       const url = await resolveDocUrl(doc);
       if (!url) {
@@ -102,12 +111,21 @@ export const Vault: React.FC = () => {
       }
       setPreviewDoc({ doc, url });
     } finally {
+      useStatusStore.getState().finishOperation('vault-busy');
       setVaultBusyMsg(null);
     }
   };
 
   const handleDownload = async (doc: VaultDocument) => {
     setVaultBusyMsg(`Preparing download for "${doc.title}"...`);
+    useStatusStore.getState().startOperation({
+      key: 'vault-busy',
+      mode: 'fullscreen',
+      category: 'vault',
+      silent: true,
+      title: 'Vault',
+      messages: [`Preparing download for "${doc.title}"...`],
+    });
     try {
       const url = await resolveDocUrl(doc);
       if (!url) {
@@ -121,6 +139,7 @@ export const Vault: React.FC = () => {
       a.click();
       if (url.startsWith('blob:')) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
     } finally {
+      useStatusStore.getState().finishOperation('vault-busy');
       setVaultBusyMsg(null);
     }
   };
@@ -130,6 +149,14 @@ export const Vault: React.FC = () => {
     const targetFolder = selectedFolder === 'all' ? folders[0]?.id ?? null : selectedFolder;
     if (!files.length) return;
     setVaultBusyMsg(`Uploading ${files.length} document${files.length > 1 ? 's' : ''} securely...`);
+    useStatusStore.getState().startOperation({
+      key: 'vault-busy',
+      mode: 'fullscreen',
+      category: 'vault',
+      silent: true,
+      title: 'Vault Upload',
+      messages: ['Uploading documents securely...'],
+    });
     try {
       for (const file of files) {
         await uploadDocument({
@@ -143,6 +170,7 @@ export const Vault: React.FC = () => {
       }
       showToast(`Uploaded ${files.length} document(s) securely.`);
     } finally {
+      useStatusStore.getState().finishOperation('vault-busy');
       setVaultBusyMsg(null);
       e.target.value = '';
     }
@@ -151,13 +179,6 @@ export const Vault: React.FC = () => {
   return (
     <AppShell>
       <div className="theme-vault space-y-6 lg:pl-[240px]">
-        {vaultBusyMsg && (
-          <UniversalStatusAnimation
-            variant="inline"
-            title="Vault Operation"
-            messages={[vaultBusyMsg, 'Securing your files...', 'Almost ready...']}
-          />
-        )}
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <p className="font-mono-tech text-[11px] tracking-[0.22em] text-[#1F3D2B] dark:text-[#62AD80]">
@@ -182,12 +203,13 @@ export const Vault: React.FC = () => {
               onChange={handleUploadFiles}
               className="hidden"
             />
-            <Link
-              to="/scanner"
+            <button
+              type="button"
+              onClick={() => useStatusStore.getState().runPetGateNavigation(() => navigate('/scanner'))}
               className="zv-btn-secondary inline-flex items-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-medium"
             >
               <Camera className="h-4 w-4 text-[#1F3D2B] dark:text-[#62AD80]" /> Scan New
-            </Link>
+            </button>
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
@@ -240,7 +262,7 @@ export const Vault: React.FC = () => {
                     value={newFolderName}
                     onChange={(e) => setNewFolderName(e.target.value)}
                     placeholder="Folder name"
-                    className="flex-1 min-w-0 rounded-lg border border-[var(--border-editorial)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
+                    className="flex-1 min-w-0 rounded-lg border border-[var(--border-editorial)] bg-[var(--bg-base)] px-2.5 py-1.5 text-xs text-[var(--fg-primary)]"
                   />
                   <button
                     type="submit"
@@ -296,7 +318,7 @@ export const Vault: React.FC = () => {
                 type="search"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search vault documents by title..."
+                placeholder="Search vault documents..."
                 className="glass-panel w-full rounded-2xl py-3 pl-11 pr-4 text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-placeholder)] focus:border-[#8B5CF6] focus:outline-none"
               />
             </div>

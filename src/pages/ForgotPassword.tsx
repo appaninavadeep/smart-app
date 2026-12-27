@@ -1,9 +1,11 @@
 import React, { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Mail } from 'lucide-react';
 import { useAppStore } from '@/stores/useAppStore';
+import { useStatusStore } from '@/stores/useStatusStore';
 
 export const ForgotPassword: React.FC = () => {
+  const navigate = useNavigate();
   const sendPasswordReset = useAppStore((s) => s.sendPasswordReset);
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<{ type: 'idle' | 'ok' | 'err'; msg?: string }>({ type: 'idle' });
@@ -14,14 +16,30 @@ export const ForgotPassword: React.FC = () => {
       setStatus({ type: 'err', msg: 'Please enter a valid email address.' });
       return;
     }
+    useStatusStore.getState().startOperation({
+      key: 'forgot-password',
+      mode: 'fullscreen',
+      category: 'auth',
+      title: 'Sending recovery link',
+      silent: true,
+      messages: ['Sending recovery email...'],
+    });
     const res = await sendPasswordReset(email);
+    useStatusStore.getState().finishOperation('forgot-password');
     setStatus(res.ok ? { type: 'ok', msg: res.message } : { type: 'err', msg: res.error });
   };
 
   return (
     <div className="relative min-h-dvh grid place-items-center bg-[var(--bg-base)] px-4">
       <div className="relative z-10 w-full max-w-md zv-surface rounded-2xl p-7 shadow-xl">
-        <Link to="/login" className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1F3D2B] dark:text-[#E8DCC4] hover:underline">
+        <Link
+          to="/login"
+          onClick={(e) => {
+            e.preventDefault();
+            useStatusStore.getState().runPetGateNavigation(() => navigate('/login'));
+          }}
+          className="inline-flex items-center gap-1.5 text-xs font-medium text-[#1F3D2B] dark:text-[#E8DCC4] hover:underline"
+        >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to Sign In
         </Link>
         <h1 className="mt-4 font-display text-2xl font-bold text-[var(--fg-primary)]">Reset password</h1>
