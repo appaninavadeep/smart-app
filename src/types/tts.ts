@@ -46,7 +46,7 @@ export interface TtsVoiceMeta {
 
 export interface TtsSynthesisRequest {
   text: string;
-  language: TtsLanguageCode;
+  language: TtsLanguageCode | (string & {});
   voice: string;
   speed: number;
   signal?: AbortSignal;

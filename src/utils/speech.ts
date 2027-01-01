@@ -4,10 +4,11 @@ import { getCachedSpeech, prefetchSpeech, synthesizeSpeech } from '@/services/tt
 
 const TTS_LANG_SET = new Set([
   'en', 'hi', 'kn', 'ta', 'te', 'ml', 'bn', 'mr', 'gu', 'pa', 'or', 'as',
+  'ur', 'sa', 'kok', 'mai', 'ne', 'doi', 'brx',
 ]);
 
-function toTtsLang(lang: LanguageCode): 'en' | 'hi' | 'kn' | 'ta' | 'te' | 'ml' | 'bn' | 'mr' | 'gu' | 'pa' | 'or' | 'as' {
-  return (TTS_LANG_SET.has(lang) ? lang : 'hi') as 'en' | 'hi' | 'kn' | 'ta' | 'te' | 'ml' | 'bn' | 'mr' | 'gu' | 'pa' | 'or' | 'as';
+function toTtsLang(lang: LanguageCode): string {
+  return TTS_LANG_SET.has(lang) ? lang : 'hi';
 }
 
 /** Pre-warms audio silently so Speak responds instantaneously when pressed. */
@@ -222,6 +223,7 @@ export function speakText(
 
   stopNeuralAudio();
   stopVerbaAudio();
+  getSharedAudio();
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel();
@@ -279,19 +281,8 @@ export function speakText(
     return { ok: true, mode: 'neural-indic', voiceName: voiceId };
   }
 
-  // 2. INSTANT NATIVE VOICE -> If OS/Browser already has a native voice for this script,
-  // speak immediately on the spot (0ms!) while quietly warming the Neural cache for future taps.
-  const voices = refreshVoices();
-  const targetCode = meta?.speechCode ?? 'en-US';
-  const nativeMatch = findBestNativeVoice(voices, lang, targetCode, verbaCfg.gender);
-  if (nativeMatch.voice) {
-    const res = speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
-    void prefetchSpeech({ text: nativeText, language: ttsLang, voice: voiceId, speed: clampedRate });
-    return res;
-  }
-
-  // 3. COLD NON-LOCAL SCRIPT -> Race /api/tts for up to 450ms; if still waiting, speak phonetic
-  // browser voice right away so user NEVER waits in silence, and let neural TTS cache silently.
+  // 2. Always prefer studio-grade Neural TTS (/api/tts) on the first click too so the 1st voice
+  // matches every subsequent click instead of falling back to a robotic OS voice.
   const controller = new AbortController();
   activeNeuralAbort = controller;
   let settled = false;
@@ -300,9 +291,8 @@ export function speakText(
     if (settled || controller.signal.aborted) return;
     settled = true;
     speakWithNativeBrowser(nativeText, lang, clampedRate, phoneticFallback, onComplete);
-    // Keep silent warmup going in background without overlapping current speech
     void prefetchSpeech({ text: nativeText, language: ttsLang, voice: voiceId, speed: clampedRate });
-  }, 450);
+  }, 3500);
 
   void synthesizeSpeech({
     text: nativeText,

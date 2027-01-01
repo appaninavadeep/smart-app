@@ -119,31 +119,43 @@ async function synthesizeWithNeuralIndic(
   const cached = serverAudioCache.get(cacheKey);
   if (cached) return cached;
 
-  const tts = new MsEdgeTTS();
-  try {
-    await tts.setMetadata(neuralVoice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
-    const { audioStream } = tts.toStream(text, { rate: rateStr });
-    const chunks: Buffer[] = [];
-    for await (const chunk of audioStream) {
-      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
-    }
-    const buf = Buffer.concat(chunks);
-    if (!buf.length) {
-      throw new Error('Neural TTS returned empty audio stream.');
-    }
-    serverAudioCache.set(cacheKey, buf);
-    if (serverAudioCache.size > MAX_SERVER_CACHE) {
-      const firstKey = serverAudioCache.keys().next().value;
-      if (firstKey) serverAudioCache.delete(firstKey);
-    }
-    return buf;
-  } finally {
+  const runOnce = async (): Promise<Buffer> => {
+    const tts = new MsEdgeTTS();
     try {
-      tts.close();
-    } catch {
-      // ignore close errors
+      await tts.setMetadata(neuralVoice, OUTPUT_FORMAT.AUDIO_24KHZ_48KBITRATE_MONO_MP3);
+      const { audioStream } = tts.toStream(text, { rate: rateStr });
+      const chunks: Buffer[] = [];
+      for await (const chunk of audioStream) {
+        chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk));
+      }
+      const buf = Buffer.concat(chunks);
+      if (!buf.length) {
+        throw new Error('Neural TTS returned empty audio stream.');
+      }
+      return buf;
+    } finally {
+      try {
+        tts.close();
+      } catch {
+        // ignore close errors
+      }
     }
+  };
+
+  let buf: Buffer;
+  try {
+    buf = await runOnce();
+  } catch {
+    // Cold WebSocket handshakes occasionally drop on the very first call; retry once cleanly
+    buf = await runOnce();
   }
+
+  serverAudioCache.set(cacheKey, buf);
+  if (serverAudioCache.size > MAX_SERVER_CACHE) {
+    const firstKey = serverAudioCache.keys().next().value;
+    if (firstKey) serverAudioCache.delete(firstKey);
+  }
+  return buf;
 }
 
 export default async function handler(

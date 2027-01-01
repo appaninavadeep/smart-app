@@ -276,13 +276,13 @@ export const Language: React.FC = () => {
       const next = activeLesson.steps[activeLesson.index + 1];
       [current, next].forEach((step) => {
         if (!step) return;
-        activeLanguages.slice(0, 4).forEach((l) => {
+        activeLanguages.forEach((l) => {
           const tr = getTranslation(step.word, l.code);
           if (tr?.native_script) itemsToWarm.push({ text: tr.native_script, lang: l.code, rate: 0.92 });
         });
       });
     } else if (section === 'matrix' && selectedWord) {
-      activeLanguages.slice(0, 4).forEach((l) => {
+      activeLanguages.forEach((l) => {
         const tr = getTranslation(selectedWord, l.code);
         if (tr?.native_script) itemsToWarm.push({ text: tr.native_script, lang: l.code, rate: 0.92 });
       });

@@ -39,7 +39,7 @@ import {
   readSupportedTextFile,
   translateText,
 } from '@/services/translateService';
-import { synthesizeSpeech } from '@/services/ttsService';
+import { prefetchSpeech, synthesizeSpeech } from '@/services/ttsService';
 import type { TtsLanguageCode } from '@/types/tts';
 import { useMatrixStore } from '@/stores/useMatrixStore';
 import { MatrixPracticePanel } from './MatrixPracticePanel';
@@ -280,6 +280,9 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
   };
 
   useEffect(() => {
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.getVoices();
+    }
     return () => {
       stopAudio();
       translateAbortRef.current?.abort();
@@ -288,6 +291,28 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
     };
   }, []);
 
+  const pickBestBrowserVoice = (voices: SpeechSynthesisVoice[], lang: MatrixLangCode, bcp47: string) => {
+    const lc = bcp47.toLowerCase();
+    const pool = voices.filter((v) => v.lang.toLowerCase() === lc);
+    const candidates =
+      pool.length > 0
+        ? pool
+        : voices.filter((v) => v.lang.toLowerCase().startsWith(lang.toLowerCase()));
+    if (!candidates.length) return undefined;
+    const femaleHints = ['female', 'woman', 'swara', 'sapna', 'sobhana', 'pallavi', 'shruti', 'tanishaa', 'aarohi', 'dhwani', 'gul', 'neerja', 'aira', 'zira', 'aria', 'jenny', 'samantha', 'veena', 'lekha', 'heera'];
+    const maleHints = ['male', 'man', 'madhur', 'gagan', 'midhun', 'valluvar', 'mohan', 'bashkar', 'manohar', 'niranjan', 'salman', 'prabhat', 'david', 'guy', 'mark', 'ravi', 'george', 'daniel', 'rishi'];
+    const preferred = voiceGender === 'f' ? femaleHints : maleHints;
+    const opposite = voiceGender === 'f' ? maleHints : femaleHints;
+    const score = (v: SpeechSynthesisVoice) => {
+      const n = v.name.toLowerCase();
+      const quality = n.includes('online') || n.includes('natural') || n.includes('neural') || n.includes('google') ? 4 : 0;
+      if (preferred.some((h) => n.includes(h))) return 10 + quality;
+      if (opposite.some((h) => n.includes(h))) return -5 + quality;
+      return quality;
+    };
+    return [...candidates].sort((a, b) => score(b) - score(a))[0];
+  };
+
   const speakWithBrowserFallback = (text: string, lang: MatrixLangCode, rate: number) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
       setAudioNotice('Speech playback is not supported in this browser.');
@@ -295,38 +320,55 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       return;
     }
     const meta = MATRIX_LANG_MAP[lang];
-    const utt = new SpeechSynthesisUtterance(text);
-    utt.lang = meta?.bcp47 ?? 'en-US';
-    utt.rate = rate;
-    const voices = window.speechSynthesis.getVoices();
-    const lc = (meta?.bcp47 ?? 'en-US').toLowerCase();
-    const match =
-      voices.find((v) => v.lang.toLowerCase() === lc) ??
-      voices.find((v) => v.lang.toLowerCase().startsWith(lang));
-    if (match) utt.voice = match;
-    utt.onstart = () => {
-      setAudioProgress(0);
-      setAudioStatus('playing');
+    const bcp47 = meta?.bcp47 ?? 'en-US';
+
+    const dispatch = (voices: SpeechSynthesisVoice[]) => {
+      const utt = new SpeechSynthesisUtterance(text);
+      utt.lang = bcp47;
+      utt.rate = rate;
+      const match = pickBestBrowserVoice(voices, lang, bcp47);
+      if (match) utt.voice = match;
+      utt.onstart = () => {
+        setAudioProgress(0);
+        setAudioStatus('playing');
+      };
+      utt.onboundary = (ev) => {
+        if (text.length > 0 && typeof ev.charIndex === 'number') {
+          const len = Math.max(1, ev.charLength || 1);
+          setAudioProgress(Math.min(0.99, (ev.charIndex + len) / text.length));
+        }
+      };
+      utt.onend = () => {
+        usingSpeechSynthRef.current = false;
+        setAudioProgress(1);
+        setAudioStatus('idle');
+      };
+      utt.onerror = () => {
+        usingSpeechSynthRef.current = false;
+        setAudioProgress(0);
+        setAudioStatus('idle');
+        setAudioNotice('No voice available for this language in your browser.');
+      };
+      usingSpeechSynthRef.current = true;
+      window.speechSynthesis.speak(utt);
     };
-    utt.onboundary = (ev) => {
-      if (text.length > 0 && typeof ev.charIndex === 'number') {
-        const len = Math.max(1, ev.charLength || 1);
-        setAudioProgress(Math.min(0.99, (ev.charIndex + len) / text.length));
-      }
+
+    const initialVoices = window.speechSynthesis.getVoices();
+    if (initialVoices.length > 0) {
+      dispatch(initialVoices);
+      return;
+    }
+
+    // First call before browser finishes loading voice list: wait briefly for voiceschanged
+    let fired = false;
+    const onVoices = () => {
+      if (fired) return;
+      fired = true;
+      window.speechSynthesis.removeEventListener?.('voiceschanged', onVoices);
+      dispatch(window.speechSynthesis.getVoices());
     };
-    utt.onend = () => {
-      usingSpeechSynthRef.current = false;
-      setAudioProgress(1);
-      setAudioStatus('idle');
-    };
-    utt.onerror = () => {
-      usingSpeechSynthRef.current = false;
-      setAudioProgress(0);
-      setAudioStatus('idle');
-      setAudioNotice('No voice available for this language in your browser.');
-    };
-    usingSpeechSynthRef.current = true;
-    window.speechSynthesis.speak(utt);
+    window.speechSynthesis.addEventListener?.('voiceschanged', onVoices);
+    window.setTimeout(onVoices, 250);
   };
 
   const handleSpeak = async (text: string, lang: MatrixLangCode, customRate?: number) => {
@@ -334,11 +376,15 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
     if (!clean) return;
     stopAudio();
     setAudioNotice(null);
+    if (!audioElRef.current) {
+      audioElRef.current = new Audio();
+      audioElRef.current.preload = 'auto';
+    }
     const rate = customRate ?? playbackSpeed;
     const resolvedLang = lang === 'auto' ? 'en' : lang;
     const meta = MATRIX_LANG_MAP[resolvedLang];
 
-    // Use existing Neural Indian TTS (/api/tts) for Indian + English languages
+    // Use Neural TTS (/api/tts) for all supported languages
     if (meta?.ttsSupported) {
       setAudioStatus('loading');
       const ctrl = new AbortController();
@@ -480,9 +526,16 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       });
       setActiveHistoryId(hid);
       onRewardXp?.(5);
-      // Automatically speak the translated result in the selected language & voice
+      // Automatically speak or pre-warm the translated result in the selected language & voice
       if (shouldSpeak && data.translatedText.trim()) {
         void handleSpeak(data.translatedText, data.targetLang, playbackSpeed);
+      } else if (data.translatedText.trim() && MATRIX_LANG_MAP[data.targetLang]?.ttsSupported) {
+        void prefetchSpeech({
+          text: data.translatedText.trim().slice(0, 1000),
+          language: data.targetLang,
+          voice: `${data.targetLang}_${voiceGender}`,
+          speed: Math.max(0.75, Math.min(1.5, playbackSpeed)),
+        });
       }
     } catch (err) {
       if ((err as Error)?.name === 'AbortError') return;
@@ -542,6 +595,15 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       setError('Speech-to-text is not supported in this browser. Please try Chrome or Edge.');
       return;
     }
+    // Starting a new spoken input always begins a clean slate so previous completed tasks/commands never bleed in
+    translateAbortRef.current?.abort();
+    stopAudio();
+    setSourceText('');
+    setResult(null);
+    setActiveHistoryId(null);
+    setShowPractice(false);
+    setAudioNotice(null);
+
     try {
       const rec = new Ctor();
       const langMeta = MATRIX_LANG_MAP[sourceLang === 'auto' ? 'en' : sourceLang];
@@ -549,9 +611,14 @@ export const AiLanguageMatrix: React.FC<AiLanguageMatrixProps> = ({
       rec.interimResults = false;
       rec.maxAlternatives = 1;
       rec.onresult = (e) => {
-        const transcript = e.results?.[0]?.[0]?.transcript ?? '';
+        const parts: string[] = [];
+        for (let i = 0; i < e.results.length; i += 1) {
+          const piece = e.results[i]?.[0]?.transcript?.trim();
+          if (piece) parts.push(piece);
+        }
+        const transcript = parts.join(' ').trim();
         if (transcript) {
-          setSourceText((prev) => (prev ? `${prev} ${transcript}` : transcript).slice(0, 5000));
+          setSourceText(transcript.slice(0, 5000));
           flashNotice('Speech captured! Ready to translate.');
         }
       };

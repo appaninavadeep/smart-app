@@ -20,10 +20,10 @@ const CHARS = Array.from(
   'ابپتٹجچحخدڈرزژسشصضطظعغفقکگلمنوہی'
 );
 // ZENVORA Editorial Wave Matrix Palette:
-// - Dark (Obsidian #0C0C0C): Sand Beige #E8DCC4 + muted Forest #4C7C5E + selective Electric Purple #8B5CF6
-// - Light (Sand Beige #E8DCC4): Forest Green #1F3D2B + Deep Charcoal #2E2B24 + selective Electric Purple #8B5CF6
-const DARK_PALETTE = ['#E8DCC4', '#6E997F', '#E8DCC4', '#8B5CF6'] as const;
-const LIGHT_PALETTE = ['#1F3D2B', '#4B4539', '#1F3D2B', '#8B5CF6'] as const;
+// - Dark (Obsidian #0C0C0C): Luminous Sand Champagne #F4EFE6 + Emerald Sage #62AD80 + Warm Gold #E2C692 + Electric Violet #A78BFA
+// - Light (Sand Beige #E8DCC4): Rich Forest Green #173524 + Deep Obsidian #1B1915 + Emerald #26593C + Royal Violet #7C3AED
+const DARK_PALETTE = ['#F4EFE6', '#62AD80', '#E2C692', '#A78BFA'] as const;
+const LIGHT_PALETTE = ['#173524', '#1E1B16', '#26593C', '#7C3AED'] as const;
 
 const TARGET_FPS = 30;
 const FRAME_INTERVAL_MS = 1000 / TARGET_FPS;
@@ -130,11 +130,11 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ containerRef }) 
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      // Comfortable cell spacing so Indic, Arabic, CJK & Latin alphabets stay crisp
+      // Comfortable cell spacing so Indic, Arabic & Latin alphabets stay razor-sharp
       const isMobile = width < 640;
-      cellW = isMobile ? 28 : 24;
-      cellH = isMobile ? 32 : 28;
-      fontSize = isMobile ? 14 : 15;
+      cellW = isMobile ? 28 : 26;
+      cellH = isMobile ? 32 : 30;
+      fontSize = isMobile ? 16 : 17;
 
       cols = Math.ceil(width / cellW) + 1;
       rows = Math.ceil(height / cellH) + 1;
@@ -178,9 +178,46 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ containerRef }) 
       ctx.fillStyle = lightMode ? '#E8DCC4' : '#0C0C0C';
       ctx.fillRect(0, 0, width, height);
 
+      // Subtle dual-tone editorial ambient wash (Forest Green & Electric Purple) for depth
+      const topLeftGlow = ctx.createRadialGradient(
+        width * 0.16,
+        height * 0.18,
+        0,
+        width * 0.16,
+        height * 0.18,
+        Math.max(width, height) * 0.55
+      );
+      if (lightMode) {
+        topLeftGlow.addColorStop(0, 'rgba(31, 61, 43, 0.10)');
+        topLeftGlow.addColorStop(1, 'rgba(31, 61, 43, 0)');
+      } else {
+        topLeftGlow.addColorStop(0, 'rgba(98, 173, 128, 0.13)');
+        topLeftGlow.addColorStop(1, 'rgba(98, 173, 128, 0)');
+      }
+      ctx.fillStyle = topLeftGlow;
+      ctx.fillRect(0, 0, width, height);
+
+      const bottomRightGlow = ctx.createRadialGradient(
+        width * 0.84,
+        height * 0.82,
+        0,
+        width * 0.84,
+        height * 0.82,
+        Math.max(width, height) * 0.52
+      );
+      if (lightMode) {
+        bottomRightGlow.addColorStop(0, 'rgba(124, 58, 237, 0.08)');
+        bottomRightGlow.addColorStop(1, 'rgba(124, 58, 237, 0)');
+      } else {
+        bottomRightGlow.addColorStop(0, 'rgba(139, 92, 246, 0.14)');
+        bottomRightGlow.addColorStop(1, 'rgba(139, 92, 246, 0)');
+      }
+      ctx.fillStyle = bottomRightGlow;
+      ctx.fillRect(0, 0, width, height);
+
       const paletteRgb = lightMode ? LIGHT_RGB : DARK_RGB;
 
-      ctx.font = `500 ${fontSize}px "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Arabic", "Noto Sans JP", "JetBrains Mono", system-ui, sans-serif`;
+      ctx.font = `600 ${fontSize}px "Noto Sans Telugu", "Noto Sans Devanagari", "Noto Sans Kannada", "Noto Sans Tamil", "Noto Sans Malayalam", "Noto Sans Bengali", "Noto Sans Gujarati", "Noto Sans Gurmukhi", "Noto Sans Arabic", "Noto Sans JP", "JetBrains Mono", system-ui, sans-serif`;
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
 
@@ -217,11 +254,11 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ containerRef }) 
             const dx = baseX - pointerX;
             const dy = baseY - pointerY;
             const distSq = dx * dx + dy * dy;
-            const radius = width < 640 ? 110 : 170;
+            const radius = width < 640 ? 120 : 185;
             if (distSq < radius * radius) {
               const falloff = Math.exp(-distSq / (radius * radius * 0.38)) * pointerActive;
               offsetY -= falloff * 10;
-              boost += falloff * 0.35;
+              boost += falloff * 0.42;
             }
           }
 
@@ -232,12 +269,12 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ containerRef }) 
             const band = dist - rippleRadius;
             const ring = Math.exp(-(band * band) / (46 * 46)) * rippleFade;
             offsetY -= ring * 9;
-            boost += ring * 0.4;
+            boost += ring * 0.45;
           }
 
-          const baseAlpha = lightMode ? 0.08 : 0.08;
-          const peakScale = lightMode ? 0.28 : 0.36;
-          const alpha = Math.max(baseAlpha, Math.min(0.65, baseAlpha + crestSharp * peakScale + boost));
+          const baseAlpha = lightMode ? 0.17 : 0.19;
+          const peakScale = lightMode ? 0.42 : 0.46;
+          const alpha = Math.max(baseAlpha, Math.min(0.86, baseAlpha + crestSharp * peakScale + boost));
 
           const cell = cells[r * cols + c];
           const cA = paletteRgb[cell.colorIndex];
@@ -248,27 +285,35 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ containerRef }) 
           const gg = Math.round(cA[1] + (cB[1] - cA[1]) * m);
           const bb = Math.round(cA[2] + (cB[2] - cA[2]) * m);
 
+          if (!lightMode && (crestSharp > 0.72 || boost > 0.18)) {
+            ctx.shadowColor = `rgba(${rr},${gg},${bb},0.45)`;
+            ctx.shadowBlur = 7;
+          } else {
+            ctx.shadowBlur = 0;
+          }
+
           ctx.fillStyle = `rgba(${rr},${gg},${bb},${alpha.toFixed(3)})`;
           ctx.fillText(cell.char, baseX, baseY + offsetY);
         }
       }
+      ctx.shadowBlur = 0;
 
-      // Soft center scrim behind typography so foreground text stays effortless to read
+      // Restrained center scrim directly behind hero typography so glyphs stay vivid around it
       const centerGrad = ctx.createRadialGradient(
         cx,
         cy,
-        Math.min(width, height) * 0.05,
+        Math.min(width, height) * 0.04,
         cx,
         cy,
-        Math.min(width, height) * 0.56
+        Math.min(width, height) * 0.48
       );
       if (lightMode) {
-        centerGrad.addColorStop(0, 'rgba(232, 220, 196, 0.92)');
-        centerGrad.addColorStop(0.55, 'rgba(232, 220, 196, 0.56)');
+        centerGrad.addColorStop(0, 'rgba(232, 220, 196, 0.72)');
+        centerGrad.addColorStop(0.5, 'rgba(232, 220, 196, 0.28)');
         centerGrad.addColorStop(1, 'rgba(232, 220, 196, 0)');
       } else {
-        centerGrad.addColorStop(0, 'rgba(12, 12, 12, 0.88)');
-        centerGrad.addColorStop(0.55, 'rgba(12, 12, 12, 0.52)');
+        centerGrad.addColorStop(0, 'rgba(12, 12, 12, 0.68)');
+        centerGrad.addColorStop(0.5, 'rgba(12, 12, 12, 0.24)');
         centerGrad.addColorStop(1, 'rgba(12, 12, 12, 0)');
       }
       ctx.fillStyle = centerGrad;
@@ -277,17 +322,17 @@ export const HeroBackground: React.FC<HeroBackgroundProps> = ({ containerRef }) 
       const vig = ctx.createRadialGradient(
         cx,
         cy,
-        Math.min(width, height) * 0.3,
+        Math.min(width, height) * 0.36,
         cx,
         cy,
-        Math.max(width, height) * 0.82
+        Math.max(width, height) * 0.88
       );
       if (lightMode) {
         vig.addColorStop(0, 'rgba(232, 220, 196, 0)');
-        vig.addColorStop(1, 'rgba(218, 203, 174, 0.85)');
+        vig.addColorStop(1, 'rgba(218, 203, 174, 0.34)');
       } else {
         vig.addColorStop(0, 'rgba(12, 12, 12, 0)');
-        vig.addColorStop(1, 'rgba(12, 12, 12, 0.9)');
+        vig.addColorStop(1, 'rgba(12, 12, 12, 0.42)');
       }
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, width, height);
